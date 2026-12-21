@@ -1,0 +1,92 @@
+world built; buffers 492 MB 44.488288
+PASS five selected-reference motorcycles
+{"routes":9,"lengths":[7701,2345,2860,1274,1717,1910,2354,2145,1463],"coarse":224,"near":9,"points":9}
+PASS distinct wheels, motor and suspension values
+PASS nine connected route collections and nine locations
+PASS original Honda triangle count, all textures loaded
+PASS garage confirms bike choice
+PASS garage cancel restores previous bike
+{"name":"Ténéré 700","kmh":45.63175530638319,"gear":2,"front":-0.060489276620638646,"rear":0.047381523327189784,"game":"playing","surface":"ASPHALTE"}
+PASS acceleration 0
+PASS load transfer 0
+PASS braking front compression 0
+PASS full stop 0
+{"name":"KTM 790 Adventure R Rally","kmh":50.50914782172568,"gear":2,"front":-0.0668865913668463,"rear":0.05236226090421641,"game":"playing","surface":"ASPHALTE"}
+PASS acceleration 1
+PASS load transfer 1
+PASS braking front compression 1
+PASS full stop 1
+{"name":"BMW R 1200 GS","kmh":53.97297701641202,"gear":2,"front":-0.03953323886653722,"rear":0.055816827660877,"game":"playing","surface":"ASPHALTE"}
+PASS acceleration 2
+PASS load transfer 2
+PASS braking front compression 2
+PASS full stop 2
+{"name":"Yamaha Tracer 9","kmh":55.00631064735325,"gear":2,"front":-0.039,"rear":0.056756185053163384,"game":"playing","surface":"ASPHALTE"}
+PASS acceleration 3
+PASS load transfer 3
+PASS braking front compression 3
+PASS full stop 3
+{"name":"Honda CRF 450","kmh":54.263552717259024,"gear":3,"front":-0.06941946652765443,"rear":0.05402734869981359,"game":"playing","surface":"ASPHALTE"}
+PASS acceleration 4
+PASS load transfer 4
+PASS braking front compression 4
+PASS full stop 4
+PASS map destination and waypoint
+PASS reopen gameplay from map
+PASS free mode still active at point 1
+PASS free mode still active at point 2
+PASS free mode still active at point 3
+PASS free mode still active at point 4
+PASS free mode still active at point 5
+PASS free mode still active at point 6
+PASS free mode still active at point 7
+PASS free mode still active at point 8
+PASS discovery records island visits
+PASS stream cache is bounded
+PASS mountain trail has dirt surface
+PASS CABRER only at rest 0
+PASS CABRER lifts while coasting 0
+PASS GAZ and CABRER independently combine 0
+PASS CABRER only at rest 1
+PASS CABRER lifts while coasting 1
+PASS GAZ and CABRER independently combine 1
+PASS CABRER only at rest 2
+PASS CABRER lifts while coasting 2
+PASS GAZ and CABRER independently combine 2
+PASS CABRER only at rest 3
+PASS CABRER lifts while coasting 3
+PASS GAZ and CABRER independently combine 3
+PASS CABRER only at rest 4
+PASS CABRER lifts while coasting 4
+PASS GAZ and CABRER independently combine 4
+PASS articulated hybrid bike 1
+PASS stand visible in garage 1
+PASS customization 1
+PASS equipment actually drawn 1
+PASS seven independent body/steering/suspension/wheel transforms 1
+PASS stand retracted during ride 1
+PASS articulated hybrid bike 2
+PASS stand visible in garage 2
+PASS customization 2
+PASS equipment actually drawn 2
+PASS seven independent body/steering/suspension/wheel transforms 2
+PASS stand retracted during ride 2
+PASS articulated hybrid bike 3
+PASS stand visible in garage 3
+PASS customization 3
+PASS equipment actually drawn 3
+PASS seven independent body/steering/suspension/wheel transforms 3
+PASS stand retracted during ride 3
+{"angle":0.4388102295014592,"speed":10.716162953366812,"game":"playing"}
+PASS front lift
+PASS controlled return
+{"game":"crash","angle":1.0196737088365213,"reason":"Wheeling trop haut : perte de l’équilibre."}
+PASS overbalance triggers crash
+PASS fall state
+PASS recover motorcycle
+PASS ocean limit
+PASS out-of-order race point ignored
+PASS ordered circuit completes
+PASS Honda articulated meshes drawn in gameplay
+PASS full-screen inspection mode
+PASS exit inspection and return to menu
