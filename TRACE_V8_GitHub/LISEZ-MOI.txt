@@ -1,1 +1,0 @@
-Décompresser puis envoyer tous les fichiers à la racine du dépôt GitHub, sans envoyer le ZIP. Activer Pages sur la branche et le dossier racine. Les données 3D et audio sont inchangées. Les scripts sont chargés dans l’ordre et mis en cache par le service worker.
