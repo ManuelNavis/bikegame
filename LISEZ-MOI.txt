@@ -1,55 +1,17 @@
-TRACE — Île des Alizés V9.4 — Terrain, enduro et joystick
+TRACE — Île des Alizés V9.4.1
+Correctif joystick (depuis la V9.4).
 
-INSTALLATION — MISE À JOUR DE LA V9.3
-1. Décompresser le ZIP dans Fichiers (iPhone) ou sur ordinateur.
-2. Remplacer à la racine du dépôt GitHub Pages existant :
-   index.html, game.js, sw.js, manifest.webmanifest.
-3. Ajouter terrain-data.js (nouvelles textures).
-4. Garder absolument tous les autres fichiers existants, notamment
-   motos-data.js, honda-data.js, audio-data.js, vtt-data.js,
-   santa-cruz-data.js, cbr650r-data.js, enduro-dh-data.js et les icônes.
-Attendre le déploiement GitHub Pages. Fermer puis rouvrir TRACE.
-Si l'ancienne version apparaît, ouvrir le lien GitHub Pages dans le
-navigateur, actualiser la page, puis relancer l'application.
-Cette mise à jour nécessite la V9.3 (elle ne contient pas les modèles
-3D précédents).
+Décompresser l'archive et remplacer les 4 fichiers index.html,
+game.js, sw.js et manifest.webmanifest dans le dépôt GitHub Pages.
+Conserver toutes les données 3D, textures, sons et icônes existants.
+Attendre le déploiement, actualiser la page et relancer l'application.
 
-NOUVEAUX MATÉRIAUX
-Textures originales procédurales 1024 x 1024 : herbe, bitume,
-terre/gravier. Détails et variations à différentes échelles,
-peinture routière usée, bas-côtés, brins d'herbe et petites pierres.
-
-CIRCUITS ENDURO
-Depuis le menu principal : Circuits enduro > choisir une boucle
-(véhicule sélectionné dans le garage).
-- Enduro des Palmes : 736 m, facile, 26 passages.
-- Enduro des Ravines : 853 m, intermédiaire, 31 passages.
-- Enduro des Crêtes : 801 m, difficile, 29 passages.
-Ils restent accessibles en exploration libre, sur la carte en orange.
-En mode chronométré : suivre les piquets, passer les portes dans
-l'ordre ; le prochain passage est indiqué en vert et sur la carte.
-Les records sont enregistrés séparément par véhicule et circuit.
-Après une chute : retour au dernier passage, pénalité de 6 secondes.
-Le relief et la réponse des suspensions varient suivant le terrain.
-
-JOYSTICK — PAR DÉFAUT
-- À gauche/droite : direction proportionnelle à l'inclinaison.
-- Vers le haut : doser le cabrage, sans accélérer ni pédaler.
-- Vers le bas : abaisser la roue avant, sans action sur les freins.
+Joystick à gauche :
+- BAS : cabrer (sans accélérer).
+- HAUT : reposer la roue avant (sans freiner).
+- Gauche/droite : direction progressive.
 - Relâcher : revenir au neutre.
-- Pouce droit : GAZ / PÉDALER et FREIN.
-Les wheelings restent manuels : aucune assistance de maintien
-d'angle. Les chutes sont toujours possibles.
-Les virages serrés et demi-tours sont plus faciles à faible vitesse,
-et le braquage est progressif à grande vitesse.
-Pause > Direction / cabrage : choisir Joystick ou Boutons, au choix.
-La préférence est mémorisée localement.
-Commandes clavier inchangées.
-
-CONSERVATION DES VÉHICULES
-Les neuf véhicules et tous leurs crédits restent inchangés.
-Physique indicative pour le jeu, pas de simulation professionnelle.
-Tests : 200 vérifications automatisées (véhicules, physique, circuits,
-commandes, passages et retours au neutre) réussies sur ordinateur.
-Rendu OpenGL ES des textures et pistes vérifié. Installation et
-ergonomie réelle sur iPhone non testées.
+Joystick agrandi en portrait et paysage, commandes de gaz/frein à droite
+inchangées. Équilibre toujours manuel. Boutons et clavier inchangés.
+Tests automatisés du mapping tactile et des dimensions : OK.
+Ergonomie sur iPhone à vérifier.

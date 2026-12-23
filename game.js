@@ -788,7 +788,7 @@ function updateJoystick(e){
  let dx=(e.clientX-(r.left+(r.width||120)/2))/R,dy=((r.top||0)+(r.height||120)/2-e.clientY)/R,len=Math.hypot(dx,dy);
  if(len>1){dx/=len;dy/=len}
  function axis(n){let a=clamp((Math.abs(n)-.10)/.90,0,1);return Math.sign(n)*Math.pow(a,1.22)}
- joystick.x=axis(dx);joystick.lift=Math.max(0,axis(dy));joystick.down=Math.max(0,-axis(dy));
+ joystick.x=axis(dx);joystick.lift=Math.max(0,-axis(dy));joystick.down=Math.max(0,axis(dy));
  $('joystickThumb').style.transform='translate(calc(-50% + '+(dx*R).toFixed(1)+'px),calc(-50% + '+(-dy*R).toFixed(1)+'px))';
  pad.classList.toggle('engaged',Math.abs(dx)>.10||Math.abs(dy)>.10);
 }
