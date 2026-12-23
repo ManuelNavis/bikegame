@@ -1,19 +1,30 @@
-TRACE — Île des Alizés V9.4.2
-Mise à jour des commandes des VTT (depuis la V9.4 ou V9.4.1).
+TRACE — Île des Alizés V9.5
+Records et sons — mise à jour depuis la V9.4, V9.4.1 ou V9.4.2.
 
+INSTALLATION
 Décompresser l'archive et remplacer index.html, game.js, sw.js
 et manifest.webmanifest dans le dépôt GitHub Pages.
 Conserver tous les autres fichiers existants (3D, textures, sons, icônes).
-Attendre le déploiement, puis actualiser le jeu. Si nécessaire,
-fermer et rouvrir l'application installée.
+Attendre le déploiement, actualiser la page, fermer et rouvrir l'application.
 
-RELANCER (VTT uniquement) :
-- Bouton à droite, au-dessus de PÉDALER. Maintenir pour augmenter l'effort,
-  notamment dans les côtes. Pas besoin d'appuyer sur PÉDALER en même temps.
-- Le supplément d'effort reste limité par l'adhérence.
-- Aucun cabrage pendant la relance ; si la roue avant est déjà levée,
-  elle revient progressivement au sol. Le frein reste prioritaire.
-- Dès le relâchement, les commandes habituelles reprennent.
-- Joystick inchangé : bas = cabrer, haut = reposer, gauche/droite = tourner.
-- Clavier : maintenir E pour relancer un vélo.
-Les motos conservent leurs commandes et leur physique.
+RECORDS
+La rubrique est accessible depuis l'accueil, la pause et la fin d'un circuit.
+Choisir l'un des neuf véhicules pour consulter ses chronos, sa vitesse
+maximale, ses wheelings et sa distance cumulée. Le classement compare les
+véhicules pour le critère choisi. Les chronos des versions précédentes
+sont conservés ; les nouvelles statistiques commencent en V9.5.
+Les données sont stockées dans le navigateur, pas sur un serveur.
+Ne pas effacer les données du site si tu souhaites les conserver.
+
+SON
+Les trois VTT ont des signatures distinctes : roue libre en fonction de
+la vitesse, chaîne sous effort et relance, pneus, graviers, freinage,
+changements de rapport et bruits mécaniques liés aux impacts.
+Les moteurs reçoivent un mixage plus présent et une couche d'admission.
+Les sons restent générés par synthèse, pas des enregistrements réels.
+Sur iPhone : toucher « Activer le son » sur l'accueil pour lancer une
+démonstration. Tester avec le volume média suffisamment fort et, si
+nécessaire, désactiver le mode silencieux ou vérifier la sortie Bluetooth.
+Si le son est interrompu, reprendre la partie ou relancer le test.
+Le moteur audio réessaie l'activation après les gestes tactiles.
+La commande RELANCER, le joystick inversé et la physique restent inchangés.
