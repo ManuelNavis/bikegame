@@ -1,1 +1,23 @@
-Décompresser puis envoyer tous les fichiers à la racine du dépôt GitHub, sans envoyer le ZIP. Activer Pages sur la branche et le dossier racine. Les données 3D et audio sont inchangées. Les scripts sont chargés dans l’ordre et mis en cache par le service worker.
+TRACE — Île des Alizés V9 / VTT — 23 décembre 2026
+
+INSTALLATION GITHUB PAGES
+Décompresser l'archive dans Fichiers (iPhone) ou sur ordinateur.
+Si la V8 est déjà hébergée, déposer les fichiers de la mise à jour à la racine du dépôt (le même dossier que l'index.html actuel) :
+- Remplacer index.html, game.js, sw.js et manifest.webmanifest.
+- Ajouter vtt-data.js.
+- Garder audio-data.js, honda-data.js, motos-data.js et les deux icônes existants.
+Pour l'installation complète, envoyer tous les fichiers du ZIP complet, sauf ce mode d'emploi.
+Ne pas déposer le ZIP lui-même. Attendre la fin du déploiement GitHub Pages.
+Fermer puis rouvrir TRACE. Le service worker V9 renouvelle le cache hors connexion.
+Si la V8 persiste : ouvrir le lien GitHub Pages dans le navigateur, actualiser et relancer l'application.
+
+GARAGE
+Le VTT Trail s'ajoute aux cinq motos précédentes. Il est sélectionnable dans le garage et utilisable sur toute l'île.
+PÉDALER remplace GAZ lorsque le VTT est choisi. Les jambes, les manivelles, les pédales et les deux roues sont animées.
+CABRER reste du côté des commandes de direction et indépendant du pédalage/de l'accélération.
+Vitesses automatiques, roue libre, freinage, chute et suspensions avant/arrière. Son de transmission et de roue libre synthétisé.
+Les réglages physiques sont des estimations de jeu (pas une simulation professionnelle).
+
+MODÈLE
+Modèle fourni par l'utilisateur : fahrrad.obj. Fichier .mtl absent. Couleurs et matériaux reconstitués, vert foncé. Modèle allégé pour WebGL (environ 115 000 triangles, données 4,3 Mo). Licence du modèle non fournie : vérifier les droits avant tout partage public.
+Vérifications : simulation automatisée des six véhicules, son et rendu 3D contrôlés. Fluidité et installation non testées sur un iPhone réel.
