@@ -1,0 +1,36 @@
+TRACE V9.6 — CRÉDITS SONORES / AUDIO CREDITS
+
+Enregistrements fournis par le joueur, découpés, filtrés, normalisés,
+adaptés au régime et transformés en boucles (fragments PCM mono 24 kHz).
+Les sources originales ne sont pas redistribuées intégralement.
+
+- Bicycle Pedalling Rolling Braking_01 — Rudmer_Rotteveel (2024), CC0 1.0.
+  https://freesound.org/people/Rudmer_Rotteveel/sounds/719482/
+- bike-loop.wav — newagesoup (2016), CC0 1.0.
+  https://freesound.org/people/newagesoup/sounds/336733/
+  D'après Bike-wheel-free-looped par yurkobb, CC0 :
+  https://freesound.org/people/yurkobb/sounds/274481/
+- Bike Pedal and Gravel 2 — Geoff Bremner Audio (2024), CC BY 4.0.
+  https://freesound.org/people/Geoff-Bremner-Audio/sounds/730044/
+  https://creativecommons.org/licenses/by/4.0/
+  Modifications : choix d'extrait, mixage mono, rééchantillonnage,
+  filtrage, normalisation et fondu de bouclage ; vitesse de lecture
+  et volume variables selon la vitesse et la surface.
+- Single Cylinder Motorcycle — richwise (2016), CC0 1.0.
+  https://freesound.org/people/richwise/sounds/361407/
+  Honda CRF250, adaptée à la CRF450 du jeu.
+- Three cylinder motorcycle flyby — richwise (2018), CC0 1.0.
+  https://freesound.org/people/richwise/sounds/429491/
+  Yamaha MT-09, adaptée à la Tracer 9 (enregistrement de passage).
+- motorcytle-idle-and-reving-BMW.aif — thisisjoewells (2019), CC0 1.0.
+  https://freesound.org/people/thisisjoewells/sounds/463842/
+  BMW R1200GS, démarrage/ralenti/accélérations.
+
+Texte de licence CC0 : https://creativecommons.org/publicdomain/zero/1.0/
+Les créateurs de sons ne sont pas affiliés au projet TRACE.
+
+Les motos Ténéré 700, KTM 790 et Honda CBR650R conservent les sons moteurs
+synthétisés faute d'enregistrement de leurs architectures déjà fourni.
+Le ralenti de la Tracer 9 et les couches auxiliaires sont synthétisés.
+Les bruits de roue libre des VTT ont une source commune adaptée à chaque
+vélo, et ne prétendent pas reproduire leurs composants d'origine.

@@ -1,30 +1,55 @@
-TRACE — Île des Alizés V9.5
-Records et sons — mise à jour depuis la V9.4, V9.4.1 ou V9.4.2.
+TRACE — Île des Alizés V9.6
+Audio réel et transmissions — depuis la V9.4 ou V9.5.
 
 INSTALLATION
 Décompresser l'archive et remplacer index.html, game.js, sw.js
 et manifest.webmanifest dans le dépôt GitHub Pages.
-Conserver tous les autres fichiers existants (3D, textures, sons, icônes).
+Ajouter recorded-audio.js et SON-LICENSES.txt à la racine du dépôt.
+Conserver tous les autres fichiers (3D, textures, audio-data.js, icônes).
 Attendre le déploiement, actualiser la page, fermer et rouvrir l'application.
 
-RECORDS
-La rubrique est accessible depuis l'accueil, la pause et la fin d'un circuit.
-Choisir l'un des neuf véhicules pour consulter ses chronos, sa vitesse
-maximale, ses wheelings et sa distance cumulée. Le classement compare les
-véhicules pour le critère choisi. Les chronos des versions précédentes
-sont conservés ; les nouvelles statistiques commencent en V9.5.
-Les données sont stockées dans le navigateur, pas sur un serveur.
-Ne pas effacer les données du site si tu souhaites les conserver.
+SONS
+Les six fichiers audio transmis sont exploités. Les VTT utilisent de
+vrais bruits de roue libre, pédalage, pneus, gravier et freinage. Leur
+lecture s'adapte à la vitesse de roue, à la cadence et à l'effort.
+BMW R1200GS : moteur enregistré ; Honda CRF : son de CRF250 adapté.
+Tracer 9 : enregistrement de MT-09 en passage pour les régimes moyen
+et haut, ralenti synthétisé. Ténéré, KTM et CBR : moteurs synthétisés
+jusqu'à réception de leurs propres sons. Les extraits sont bouclés
+et modulés selon le régime : ce n'est pas une reproduction parfaite.
+Crédits : SON-LICENSES.txt (à conserver avec le jeu).
 
-SON
-Les trois VTT ont des signatures distinctes : roue libre en fonction de
-la vitesse, chaîne sous effort et relance, pneus, graviers, freinage,
-changements de rapport et bruits mécaniques liés aux impacts.
-Les moteurs reçoivent un mixage plus présent et une couche d'admission.
-Les sons restent générés par synthèse, pas des enregistrements réels.
-Sur iPhone : toucher « Activer le son » sur l'accueil pour lancer une
-démonstration. Tester avec le volume média suffisamment fort et, si
-nécessaire, désactiver le mode silencieux ou vérifier la sortie Bluetooth.
-Si le son est interrompu, reprendre la partie ou relancer le test.
-Le moteur audio réessaie l'activation après les gestes tactiles.
-La commande RELANCER, le joystick inversé et la physique restent inchangés.
+TRANSMISSIONS ET VITESSES
+Les rapports changent automatiquement selon le régime, la cadence et
+l'état de conduite. La force à la roue varie selon le rapport, le couple,
+la puissance, la masse, la pente et l'adhérence. Coupure brève de couple
+au passage de rapport. Le régime affiché et le moteur audio sont liés
+au régime simulé, non à une simple interpolation de la vitesse.
+
+Limites simulées (km/h, dépend de la pente, résistance, adhérence) :
+Ténéré 700 : 185 / 6 rapports
+KTM 790 : 195 / 6
+BMW R1200GS : 210 / 6
+Tracer 9 : 220 / 6
+Honda CRF450 : 138 / 5
+VTT trail : 65 / 12
+Santa Cruz V10 : 80 / 7
+CBR650R : 225 / 6
+Enduro DH : 72 / 10
+Les vélos ne peuvent pas atteindre ces limites sur terrain plat par
+simple pédalage : les vitesses hautes correspondent aux descentes.
+Ces réglages sont des approximations pour le jeu, pas des vitesses
+certifiées des machines. Les rapports motos sont inspirés de manuels :
+
+Ténéré : https://ownersmanuals2.com/yamaha/tenere-700-2021-owners-manual-79931/page-95
+Réduction : https://thai.webike.net/news/th/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9C%E0%B8%88%E0%B8%8D%E0%B8%A0%E0%B8%B1%E0%B8%A2%E0%B8%A3%E0%B8%B9%E0%B8%9B%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88%E0%B8%82%E0%B8%AD%E0%B8%87-y.html
+KTM : https://www.notice-facile.com/en/manual/3025378/ktm%2B790-adventure-r-2020
+BMW : https://ownersmanuals2.com/bmw/r-1200-gs-2017-owner-s-manual-71547/page-184
+Tracer : https://www.carmanualsonline.info/yamaha-tracer-900-2021-owners-manual/11
+CRF450R : https://www.manualslib.com/manual/2423458/Honda-Crf450r-2022.html?page=78
+CBR650R : https://www.manuals.co.uk/honda/cbr650r-2024/manual?p=183
+V10 : https://www.santacruzbicycles.com/en-gb/pages/product-support/v10-7-my23
+
+Records précédents conservés. Les comparaisons entre versions peuvent
+changer avec la nouvelle physique. Cabrage manuel et RELANCER indépendant
+conservés. Sur iPhone, utiliser « Activer le son » et vérifier le volume média.
