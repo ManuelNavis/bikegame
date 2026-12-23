@@ -1,23 +1,44 @@
-TRACE — Île des Alizés V9 / VTT — 23 décembre 2026
+TRACE — Île des Alizés V9.2 — 23 décembre 2026
+SANTA CRUZ V10 / WHEELING MANUEL
 
-INSTALLATION GITHUB PAGES
-Décompresser l'archive dans Fichiers (iPhone) ou sur ordinateur.
-Si la V8 est déjà hébergée, déposer les fichiers de la mise à jour à la racine du dépôt (le même dossier que l'index.html actuel) :
-- Remplacer index.html, game.js, sw.js et manifest.webmanifest.
-- Ajouter vtt-data.js.
-- Garder audio-data.js, honda-data.js, motos-data.js et les deux icônes existants.
-Pour l'installation complète, envoyer tous les fichiers du ZIP complet, sauf ce mode d'emploi.
-Ne pas déposer le ZIP lui-même. Attendre la fin du déploiement GitHub Pages.
-Fermer puis rouvrir TRACE. Le service worker V9 renouvelle le cache hors connexion.
-Si la V8 persiste : ouvrir le lien GitHub Pages dans le navigateur, actualiser et relancer l'application.
+INSTALLATION — MISE À JOUR V9 OU V9.1
+1. Décompresser ce ZIP (application Fichiers sur iPhone).
+2. À la racine du dépôt GitHub Pages existant, remplacer :
+   index.html, game.js, sw.js, manifest.webmanifest.
+3. Ajouter santa-cruz-data.js (10,9 Mo).
+4. Conserver les anciens fichiers : motos-data.js, honda-data.js,
+   audio-data.js, vtt-data.js, icon-192.png et icon-512.png.
+Ne pas déposer le ZIP lui-même. Attendre la fin du déploiement.
+Fermer puis rouvrir TRACE. Le service worker V9.2 renouvelle le cache.
+Si l'ancienne version persiste, actualiser la page GitHub Pages dans le
+navigateur, puis fermer et relancer l'application.
+
+COMMANDES
+- Gaz / Pédaler : pouce droit (ou frein).
+- Maintenir CABRER avec le pouce gauche pour lever la roue avant.
+  Déplacer ce pouce à gauche ou à droite (environ 15 px) pour tourner
+  sans relâcher le cabrage. Glisser vers le bas pour faire retomber la roue
+  tout en gardant la direction ; relâcher pour arrêter les deux commandes.
+- Autre geste : maintenir une direction, glisser légèrement vers le haut
+  pour cabrer, redescendre à la hauteur initiale pour arrêter de cabrer.
+- Le cabrage n'accélère pas et ne pédale pas. Aucun maintien automatique
+  de l'angle : il faut gérer soi-même le cabrage, les gaz et le freinage.
+  Cabre trop haut ou incline trop le véhicule : chute.
+- Clavier : Maj/X et commandes existantes inchangés.
 
 GARAGE
-Le VTT Trail s'ajoute aux cinq motos précédentes. Il est sélectionnable dans le garage et utilisable sur toute l'île.
-PÉDALER remplace GAZ lorsque le VTT est choisi. Les jambes, les manivelles, les pédales et les deux roues sont animées.
-CABRER reste du côté des commandes de direction et indépendant du pédalage/de l'accélération.
-Vitesses automatiques, roue libre, freinage, chute et suspensions avant/arrière. Son de transmission et de roue libre synthétisé.
-Les réglages physiques sont des estimations de jeu (pas une simulation professionnelle).
+Les cinq motos et le VTT Trail restent présents. Santa Cruz V10 est le
+septième véhicule : VTT de descente, suspensions, roue libre, roues,
+manivelles, pédales et transmission animées. Sept rapports automatiques.
+Physique et sons synthétisés : paramètres indicatifs pour le jeu.
 
-MODÈLE
-Modèle fourni par l'utilisateur : fahrrad.obj. Fichier .mtl absent. Couleurs et matériaux reconstitués, vert foncé. Modèle allégé pour WebGL (environ 115 000 triangles, données 4,3 Mo). Licence du modèle non fournie : vérifier les droits avant tout partage public.
-Vérifications : simulation automatisée des six véhicules, son et rendu 3D contrôlés. Fluidité et installation non testées sur un iPhone réel.
+CRÉDITS DU SANTA CRUZ
+Santa Cruz V10 Downhill Mountain Bicycle — Arsen Ismailov.
+https://sketchfab.com/3d-models/santa-cruz-v10-downhill-mountain-bicycle-65e16e9785de4a019e35f599e47c9ee6
+Licence CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/
+Modifications : géométrie simplifiée (~209 330 triangles), textures
+optimisées, assemblage des pièces et articulation pour le jeu. 
+Les autres assets et leurs conditions restent inchangés.
+
+Rendu 3D et simulations automatisées vérifiés sur ordinateur.
+Fluidité, gestes et installation non testés sur un iPhone réel.
