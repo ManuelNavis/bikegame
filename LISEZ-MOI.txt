@@ -1,50 +1,55 @@
-TRACE — Île des Alizés V9.3 — 23 décembre 2026
-HONDA CBR650R + ENDURO DH
+TRACE — Île des Alizés V9.4 — Terrain, enduro et joystick
 
-INSTALLATION — MISE À JOUR DE LA V9.2
-1. Décompresser ce ZIP (application Fichiers sur iPhone).
+INSTALLATION — MISE À JOUR DE LA V9.3
+1. Décompresser le ZIP dans Fichiers (iPhone) ou sur ordinateur.
 2. Remplacer à la racine du dépôt GitHub Pages existant :
    index.html, game.js, sw.js, manifest.webmanifest.
-3. Ajouter cbr650r-data.js et enduro-dh-data.js.
-4. Conserver tous les autres fichiers présents :
+3. Ajouter terrain-data.js (nouvelles textures).
+4. Garder absolument tous les autres fichiers existants, notamment
    motos-data.js, honda-data.js, audio-data.js, vtt-data.js,
-   santa-cruz-data.js, icon-192.png, icon-512.png.
-Ne pas déposer le ZIP lui-même. Attendre la fin du déploiement.
-Fermer puis rouvrir TRACE. Le service worker renouvelle le cache.
-Si l'ancienne version persiste, actualiser la page GitHub Pages dans
-le navigateur, puis fermer et relancer l'application.
-IMPORTANT : la mise à jour suppose que la V9.2 est déjà installée.
-Si vous êtes encore en V9 ou V9.1, installez aussi santa-cruz-data.js
-depuis le ZIP précédent.
+   santa-cruz-data.js, cbr650r-data.js, enduro-dh-data.js et les icônes.
+Attendre le déploiement GitHub Pages. Fermer puis rouvrir TRACE.
+Si l'ancienne version apparaît, ouvrir le lien GitHub Pages dans le
+navigateur, actualiser la page, puis relancer l'application.
+Cette mise à jour nécessite la V9.3 (elle ne contient pas les modèles
+3D précédents).
 
-GARAGE — 9 véhicules
-Six motos et trois VTT. Les sept véhicules existants sont conservés.
-Honda CBR650R : sportive à quatre cylindres, carénage rouge et noir,
-posture sportive du pilote, direction, roues, fourche et bras oscillant
-animés. Son original synthétisé à quatre cylindres.
-Enduro DH : VTT blanc, pédalier, pédales, roues, fourche, triangle
-arrière et amortisseur articulés. Bruits de transmission et roue libre.
-Paramètres physiques et rapports indicatifs pour le jeu.
+NOUVEAUX MATÉRIAUX
+Textures originales procédurales 1024 x 1024 : herbe, bitume,
+terre/gravier. Détails et variations à différentes échelles,
+peinture routière usée, bas-côtés, brins d'herbe et petites pierres.
 
-COMMANDES
-Le cabrage manuel de la V9.2 est inchangé : maintenir CABRER et
-glisser à gauche/droite pour tourner ; glisser en bas ou relâcher pour
-redescendre. Le pouce droit contrôle les gaz ou le pédalage et le frein.
-Pas d'assistance à l'équilibre du wheeling. Chutes toujours possibles.
+CIRCUITS ENDURO
+Depuis le menu principal : Circuits enduro > choisir une boucle
+(véhicule sélectionné dans le garage).
+- Enduro des Palmes : 736 m, facile, 26 passages.
+- Enduro des Ravines : 853 m, intermédiaire, 31 passages.
+- Enduro des Crêtes : 801 m, difficile, 29 passages.
+Ils restent accessibles en exploration libre, sur la carte en orange.
+En mode chronométré : suivre les piquets, passer les portes dans
+l'ordre ; le prochain passage est indiqué en vert et sur la carte.
+Les records sont enregistrés séparément par véhicule et circuit.
+Après une chute : retour au dernier passage, pénalité de 6 secondes.
+Le relief et la réponse des suspensions varient suivant le terrain.
 
-CRÉDITS
-Honda CBR650R — modèle fourni (copyright VTX dans le GLB).
-https://sketchfab.com/3d-models/honda-cbr650r-b9ec190f902d4180aa527659af3f5089
-Licence indiquée sur la fiche du modèle : CC BY-NC-SA.
-Adaptations : géométrie (~180 212 triangles), matériaux et livrée,
-textures optimisées, animation des pièces.
-Enduro bicycle DH — Res1n — CC BY 4.0
-https://sketchfab.com/3d-models/enduro-bicycle-dh-79dfd2109aee44c8a0ec27dfb1d41c04
-https://creativecommons.org/licenses/by/4.0/
-Adaptations : échelle, textures et animation (~28 982 triangles).
-Santa Cruz V10 — Arsen Ismailov — CC BY 4.0
-https://sketchfab.com/3d-models/santa-cruz-v10-downhill-mountain-bicycle-65e16e9785de4a019e35f599e47c9ee6
-Les crédits et conditions des autres modèles restent inchangés.
+JOYSTICK — PAR DÉFAUT
+- À gauche/droite : direction proportionnelle à l'inclinaison.
+- Vers le haut : doser le cabrage, sans accélérer ni pédaler.
+- Vers le bas : abaisser la roue avant, sans action sur les freins.
+- Relâcher : revenir au neutre.
+- Pouce droit : GAZ / PÉDALER et FREIN.
+Les wheelings restent manuels : aucune assistance de maintien
+d'angle. Les chutes sont toujours possibles.
+Les virages serrés et demi-tours sont plus faciles à faible vitesse,
+et le braquage est progressif à grande vitesse.
+Pause > Direction / cabrage : choisir Joystick ou Boutons, au choix.
+La préférence est mémorisée localement.
+Commandes clavier inchangées.
 
-Rendu 3D vérifié, tests automatisés de conduite et de son réalisés.
-Performances et installation non testées sur un iPhone réel.
+CONSERVATION DES VÉHICULES
+Les neuf véhicules et tous leurs crédits restent inchangés.
+Physique indicative pour le jeu, pas de simulation professionnelle.
+Tests : 200 vérifications automatisées (véhicules, physique, circuits,
+commandes, passages et retours au neutre) réussies sur ordinateur.
+Rendu OpenGL ES des textures et pistes vérifié. Installation et
+ergonomie réelle sur iPhone non testées.
