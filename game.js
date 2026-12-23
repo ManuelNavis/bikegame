@@ -941,16 +941,6 @@ function engineWaveform(profile,sampleRate,load,station=REF_RPM){
  return out
 }
 
-// Field recordings supplied by the user. CD-quality source material has
-// been filtered, looped and converted to compact mono PCM; credits shipped
-// alongside the game. Missing optional samples fall back to V9.5 synthesis.
-const FIELD_ENGINES={
- 2:{stations:[1225,3520,4400],clips:['bmw_idle','bmw_mid','bmw_high']},
- 3:{stations:[1150,3451,5400,9150],clips:[null,null,'cp3_mid','cp3_high']},
- 4:{stations:[1520,2280,3680,5500],clips:['crf_idle','crf_low','crf_mid','crf_high']}
-};
-function fieldBuffer(a,key){if(typeof TRACE_RECORDED_AUDIO==='undefined')return null;let b64=TRACE_RECORDED_AUDIO.samples[key];if(!b64)return null;a.fieldCache=a.fieldCache||Object.create(null);if(a.fieldCache[key])return a.fieldCache[key];let bytes=atob(b64),n=bytes.length>>1,b=a.ctx.createBuffer(1,n,TRACE_RECORDED_AUDIO.rate),d=b.getChannelData(0);for(let i=0;i<n;i++){let q=bytes.charCodeAt(2*i)|(bytes.charCodeAt(2*i+1)<<8);d[i]=(q>=32768?q-65536:q)/32767}return a.fieldCache[key]=b}
-function fieldOrigin(i){if(typeof TRACE_RECORDED_AUDIO==='undefined')return 'Synthèse (banque audio réelle absente)';if(i===2)return 'Moteur R 1200 GS enregistré';if(i===3)return 'MT-09 enregistré en passage · ralenti synthétisé';if(i===4)return 'CRF 250 enregistrée · adaptée à la 450';if(BIKES[i].mtb)return 'Roue libre, chaîne et terrain enregistrés';return 'Moteur synthétisé · enregistrement spécifique à venir'}
 function preRenderedEngineBuffer(ctx,index,layer){
  if(!ENGINE_SAMPLE_DATA.bank[index]){let rate=24000,p=ENGINE_PROFILES[index],samples=engineWaveform(p,rate,!!(layer%2),rpmStations(p)[layer>>1]),buf=ctx.createBuffer(1,samples.length,rate);buf.getChannelData(0).set(samples);return buf}
  const b64=ENGINE_SAMPLE_DATA.bank[index][layer],raw=atob(b64),n=raw.length>>1,buf=ctx.createBuffer(1,n,ENGINE_SAMPLE_DATA.rate),d=buf.getChannelData(0);
@@ -1006,12 +996,9 @@ function makeChassisHit(ctx,metal){const sr=24000,b=ctx.createBuffer(1,Math.floo
  for(let i=0;i<d.length;i++){let t=i/sr,w=2*rand()-1;lo=.64*lo+.36*w;let v=0;for(let delay of [0,.022]){let u=t-delay;if(u>=0)v+=(1-Math.exp(-u/.0002))*Math.exp(-u/(metal?.008:.015))*(Math.sin(TAU*(metal?970:165)*u)*.5+(w-lo)*.4+Math.sin(TAU*(metal?1820:370)*u)*.24)*(delay?.42:1)}d[i]=v}
  normalizeAudio(d,.78);return b
 }
-function makeContactAudio(a,mtb=false){
- if(a.contacts&&a.contactMTB===mtb)return;
- if(a.contacts)for(let c of a.contacts){try{c.src.stop();c.gain.disconnect()}catch(e){}}
- a.contactMTB=mtb;
- a.contacts=[0,1,2].map(kind=>{let src=a.ctx.createBufferSource(),gain=a.ctx.createGain(),key=kind===1?'gravel':mtb?(kind===0?'tyre':'brake'):null;src.buffer=(key&&fieldBuffer(a,key))||makeContactLoop(a.ctx,kind);src.loop=true;gain.gain.value=0;src.connect(gain);gain.connect(a.master);src.start();return{src,gain}});
- if(!a.hits)a.hits=[makeChassisHit(a.ctx,false),makeChassisHit(a.ctx,true)];a.lastBump=-10;
+function makeContactAudio(a){
+ a.contacts=[0,1,2].map(kind=>{let src=a.ctx.createBufferSource(),gain=a.ctx.createGain();src.buffer=makeContactLoop(a.ctx,kind);src.loop=true;gain.gain.value=0;src.connect(gain);gain.connect(a.master);src.start();return{src,gain}});
+ a.hits=[makeChassisHit(a.ctx,false),makeChassisHit(a.ctx,true)];a.lastBump=-10;
 }
 function contactTargets(a,t,speed,off,slip,brake,mtb,preview){
  let moving=smooth(.04,1.5,speed),roll=smooth(.15,mtb?9:26,speed),surface=preview?'ASPHALTE':state.surface,texture=surface==='TERRE'?1:surface==='SABLE'?.65:surface==='HERBE'?.44:0,profile=mtb?MTB_SOUND_PROFILES[a.index]:null;
@@ -1024,7 +1011,7 @@ function contactTargets(a,t,speed,off,slip,brake,mtb,preview){
 }
 function playChassisHit(a,t,metal,amount){if(t-a.lastBump<.105)return;let n=a.ctx.createBufferSource(),gain=a.ctx.createGain();n.buffer=a.hits[metal?1:0];gain.gain.value=clamp(amount,.03,.35);n.connect(gain);gain.connect(a.master);n.onended=()=>{try{n.disconnect();gain.disconnect()}catch(e){}};n.start();a.lastBump=t}
 function configureMTBAudio(a,t,i){
- if(!a.bank[i]){let hub=fieldBuffer(a,'hub'),chain=fieldBuffer(a,i===5?'chain':'chain_alt');a.bank[i]={recorded:!!(hub&&chain),buffers:[hub||makeMTBSample(a.ctx,i,true),chain||makeMTBSample(a.ctx,i,false)]}}
+ if(!a.bank[i])a.bank[i]={buffers:[makeMTBSample(a.ctx,i,true),makeMTBSample(a.ctx,i,false)]};
  a.layers=a.bank[i].buffers.map((b,j)=>{let g=a.ctx.createGain();g.gain.value=1;g.connect(j?a.loadGain:a.coastGain);return g});
  a.sources=a.bank[i].buffers.map((b,j)=>{let n=a.ctx.createBufferSource();n.buffer=b;n.loop=true;n.connect(a.layers[j]);n.start(t+.005);return n});
  a.index=i;a.lastGas=0;a.rpm=0;a.previousGear=0;a.shiftUntil=0;a.exhaust.frequency.value=9500;a.eq.frequency.value=2200;a.eq.gain.value=2;a.rumble.frequency.value=62;
@@ -1037,10 +1024,10 @@ function mtbAudioTick(a,t,preview){
  // two separate gain envelopes. Zero engine tone on every bicycle.
  a.master.gain.setTargetAtTime(.90*Math.max(moving,chain*.68),t,.045);
  a.coastGain.gain.setTargetAtTime(moving*(1-chain)*p.hubLevel,t,.045);a.loadGain.gain.setTargetAtTime(chain*p.chainLevel*effort,t,.04);
- a.sources[0].playbackRate.setTargetAtTime(clamp(speed/5.5*(a.index===6?1.27:a.index===8?1.04:.88),.20,3.8),t,.05);
- a.sources[1].playbackRate.setTargetAtTime(clamp(cadence/82*(a.index===6?1.05:1),.35,1.85),t,.05);
- a.exhaust.frequency.setTargetAtTime(11200,t,.08);a.windGain.gain.setTargetAtTime(clamp(speed/18,0,1)*.14,t,.09);a.wind.frequency.setTargetAtTime(330+speed*37,t,.09);
- a.roadGain.gain.setTargetAtTime(moving*smooth(.8,13,speed)*(off?.035:.018)+slip*.035,t,.07);a.road.frequency.setTargetAtTime(off?1450:980,t,.09);
+ a.sources[0].playbackRate.setTargetAtTime(clamp(speed/4.5,.18,4.2),t,.045);
+ a.sources[1].playbackRate.setTargetAtTime(clamp(cadence/75,.28,1.9),t,.04);
+ a.exhaust.frequency.setTargetAtTime(9300,t,.08);a.windGain.gain.setTargetAtTime(clamp(speed/18,0,1)*.14,t,.09);a.wind.frequency.setTargetAtTime(330+speed*37,t,.09);
+ a.roadGain.gain.setTargetAtTime(moving*smooth(.8,13,speed)*(off?.12:.055)+slip*.06,t,.07);a.road.frequency.setTargetAtTime(off?1450:980,t,.09);
  a.intakeGain.gain.setTargetAtTime(0,t,.05);contactTargets(a,t,speed,off,slip,brake,true,preview);
  if(!preview&&moving>.5){let shift=a.previousGear>0&&state.gear!==a.previousGear;if(shift&&pedal)playChassisHit(a,t,true,.19);let bump=Math.abs(state.frontVel||0)+Math.abs(state.rearVel||0);if(off&&bump>.28)playChassisHit(a,t,false,Math.min(.24,bump*.17));a.previousGear=state.gear;}
 }
@@ -1048,17 +1035,12 @@ function mtbAudioTick(a,t,preview){
 
 function configureEngine(i){
  if(!audio||audio.index===i)return;
- let a=audio,t=a.ctx.currentTime;makeContactAudio(a,!!ENGINE_PROFILES[i].mtb);for(let s of a.sources||[]){try{s.stop(t+.075)}catch(e){}}for(let g of a.layers||[]){try{g.disconnect()}catch(e){}}
+ let a=audio,t=a.ctx.currentTime;for(let s of a.sources||[]){try{s.stop(t+.075)}catch(e){}}for(let g of a.layers||[]){try{g.disconnect()}catch(e){}}
  if(ENGINE_PROFILES[i].mtb){configureMTBAudio(a,t,i);return;}let p=ENGINE_PROFILES[i],stations=rpmStations(p);
- if(!a.bank[i]){
-  let f=FIELD_ENGINES[i],hasField=f&&f.clips.some(k=>k&&fieldBuffer(a,k));
-  if(hasField){stations=f.stations.slice();if(i===3){stations[0]=rpmStations(p)[0];stations[1]=rpmStations(p)[1]}
-   a.bank[i]={stations,recorded:true,buffers:stations.flatMap((rpm,j)=>{let b=f.clips[j]?fieldBuffer(a,f.clips[j]):null;return b?[b,b]:[preRenderedEngineBuffer(a.ctx,i,j*2),preRenderedEngineBuffer(a.ctx,i,j*2+1)]}),overrun:null}
-  }else a.bank[i]={stations,buffers:stations.flatMap((rpm,j)=>[0,1].map(load=>preRenderedEngineBuffer(a.ctx,i,j*2+load))),overrun:makeOverrunBuffer(a.ctx,p)};
- }else stations=a.bank[i].stations;
+ if(!a.bank[i]){a.bank[i]={stations,buffers:stations.flatMap((rpm,j)=>[0,1].map(load=>preRenderedEngineBuffer(a.ctx,i,j*2+load))),overrun:makeOverrunBuffer(a.ctx,p)};}
  a.layers=a.bank[i].buffers.map((buf,idx)=>{let g=a.ctx.createGain();g.gain.value=idx<2?1:0;g.connect(idx%2?a.loadGain:a.coastGain);return g});
  a.sources=a.bank[i].buffers.map((buf,idx)=>{let n=a.ctx.createBufferSource();n.buffer=buf;n.loop=true;n.playbackRate.value=TRANSMISSIONS[i].idle/stations[idx>>1];n.connect(a.layers[idx]);n.start(t+.005);return n});
- a.index=i;a.rpm=TRANSMISSIONS[i].idle;a.previousGear=0;a.shiftUntil=0;a.lastGas=0;a.lastPop=-20;a.exhaust.type='lowpass';a.eq.frequency.value=p.resonance*1.7;a.eq.gain.value=a.bank[i].recorded?Math.min(3,p.eq):p.eq;a.rumble.frequency.value=32;
+ a.index=i;a.rpm=TRANSMISSIONS[i].idle;a.previousGear=0;a.shiftUntil=0;a.lastGas=0;a.lastPop=-20;a.exhaust.type='lowpass';a.eq.frequency.value=p.resonance*1.7;a.eq.gain.value=p.eq;a.rumble.frequency.value=48;
 }
 function audioStateLabel(){let label=!soundOn?'Coupé':audio?.ctx.state==='running'?'Activé':audioError?'Réessayer':'À activer';$('sound').textContent=label;$('audioHome').textContent=previewAudioUntil>=0&&game==='menu'?(audio?.ctx.state==='running'?'Arrêter le test':'Réessayer le son'):label==='Activé'?'Tester le son':audioError?'Réessayer le son':'Activer le son';let pending=previewAudioUntil>=0&&audio?.ctx.state!=='running';$('audioHomeStatus').hidden=!(audioError||pending);$('audioHomeStatus').textContent=audioError?'Son indisponible. Réessaie et vérifie le volume du téléphone.':pending?'Son en attente : touche de nouveau le bouton.':'';}
 function setAudioSession(active){try{if(typeof navigator!=='undefined'&&navigator.audioSession){let type=active?'playback':'auto';if(navigator.audioSession.type!==type)navigator.audioSession.type=type}}catch(e){}}
@@ -1082,7 +1064,7 @@ function activateSound(force=false){if(!soundOn&&!force)return false;
  configureEngine(bikeIndex);audioError=false;audioStateLabel();return true
  }catch(e){console.warn('Audio engine unavailable',e);audioError=true;audioStateLabel();return false}
 }
-function setPreviewButton(){let active=previewAudioUntil>=0;audioStateLabel();$('listenEngine').textContent=active?'■ Arrêter le son':ENGINE_PROFILES[bikeIndex].mtb?'▶ Écouter le vélo':'▶ Écouter le moteur';$('listenEngine').setAttribute('aria-pressed',active?'true':'false');$('focusSound').textContent=active?'■ Arrêter':'▶ Écouter';$('engineStatus').textContent=active?'Démonstration en cours…':fieldOrigin(bikeIndex)}
+function setPreviewButton(){let active=previewAudioUntil>=0;audioStateLabel();$('listenEngine').textContent=active?'■ Arrêter le son':ENGINE_PROFILES[bikeIndex].mtb?'▶ Écouter le vélo':'▶ Écouter le moteur';$('listenEngine').setAttribute('aria-pressed',active?'true':'false');$('focusSound').textContent=active?'■ Arrêter':'▶ Écouter';$('engineStatus').textContent=active?'Démonstration en cours…':''}
 function stopEnginePreview(){let active=previewAudioUntil>=0;previewAudioStart=-1;previewAudioUntil=-1;if(active&&game!=='playing')setAudioSession(false);setPreviewButton()}
 function startEnginePreview(){if(game!=='garage'&&game!=='menu')return;if(previewAudioUntil>=0){if(audio?.ctx.state!=='running'){activateSound(true);return}stopEnginePreview();audioTick();return;}if(!soundOn){soundOn=true;audioStateLabel()}if(!activateSound(true)){$('engineStatus').textContent='Le son n’est pas disponible dans ce navigateur.';return}previewAudioStart=audio.ctx.currentTime;previewAudioUntil=previewAudioStart+7.0;setPreviewButton();audioTick()}
 function realEngineRPM(p,rpm){let tr=TRANSMISSIONS[ENGINE_PROFILES.indexOf(p)];return clamp(rpm,tr?.idle||p.idle,tr?.redline||p.max)}
@@ -1097,7 +1079,7 @@ function anchorMix(stations,rpm){
  out[j]=1-f;out[j+1]=f;return out
 }
 function playOverrun(a,p,rpm,t){
- if(a.bank[a.index].recorded||!a.bank[a.index].overrun||rpm<p.max*.38||t-a.lastPop<.47)return;
+ if(rpm<p.max*.38||t-a.lastPop<.47)return;
  let n=a.ctx.createBufferSource();n.buffer=a.bank[a.index].overrun;n.playbackRate.value=clamp(rpm/4200,.7,1.42);n.connect(a.popGain);a.popGain.gain.setTargetAtTime(.35*p.crackle,t,.012);n.start();a.lastPop=t;
 }
 function audioTick(){
@@ -1107,12 +1089,12 @@ function audioTick(){
  if(preview){let x=t-previewAudioStart;let v=smooth(.6,2.1,x)*(1-smooth(2.4,3.15,x))*.83+smooth(3.2,4.65,x)*(1-smooth(5.05,6.35,x));let tr=TRANSMISSIONS[bikeIndex];rpm=tr.idle+(tr.redline*.91-tr.idle)*v;gas=clamp(v*1.35,0,1)}
  else{rpm=realEngineRPM(p,state.rpm);gas=isHeld('gas')&&!isHeld('brake')?1:0;speed=state.speed;slip=state.slip;if(state.gear!==a.previousGear){if(state.gear>1&&a.previousGear>0)a.shiftUntil=t+.15;a.previousGear=state.gear}}
  a.rpm=lerp(a.rpm,rpm,.52);if(a.lastGas>.55&&gas<.25)playOverrun(a,p,a.rpm,t);a.lastGas=gas;
- let target=engineTargets(p,a.rpm,gas,speed,slip,(t<a.shiftUntil||(!preview&&state.shiftTimer>0))),stations=a.bank[bikeIndex].stations,mix=anchorMix(stations,a.rpm),recorded=a.bank[bikeIndex].recorded;
+ let target=engineTargets(p,a.rpm,gas,speed,slip,(t<a.shiftUntil||(!preview&&state.shiftTimer>0))),stations=a.bank[bikeIndex].stations,mix=anchorMix(stations,a.rpm);
  a.master.gain.setTargetAtTime(target.level,t,.05);a.coastGain.gain.setTargetAtTime(target.coast,t,.07);a.loadGain.gain.setTargetAtTime(target.load,t,.055);
- for(let i=0;i<a.sources.length;i++){a.sources[i].playbackRate.setTargetAtTime(clamp(a.rpm/stations[i>>1],.10,9.5),t,.038);a.layers[i].gain.setTargetAtTime(recorded?Math.sqrt(mix[i>>1]):mix[i>>1],t,.055)}
- a.exhaust.frequency.setTargetAtTime(recorded?Math.min(11200,3200+a.rpm*.50+gas*1500):Math.min(8000,target.filter),t,.08);a.windGain.gain.setTargetAtTime(preview?0:target.wind,t,.12);a.wind.frequency.setTargetAtTime(target.filterWind,t,.09);
+ for(let i=0;i<a.sources.length;i++){a.sources[i].playbackRate.setTargetAtTime(clamp(a.rpm/stations[i>>1],.10,9.5),t,.038);a.layers[i].gain.setTargetAtTime(mix[i>>1],t,.045)}
+ a.exhaust.frequency.setTargetAtTime(Math.min(6800,target.filter),t,.08);a.windGain.gain.setTargetAtTime(preview?0:target.wind,t,.12);a.wind.frequency.setTargetAtTime(target.filterWind,t,.09);
  let off=state.surface==='TERRE'||state.surface==='SABLE'||state.surface==='HERBE';a.roadGain.gain.setTargetAtTime(preview?0:clamp(speed/35,0,1)*(off?.12:.033)+slip*.08,t,.07);a.road.frequency.setTargetAtTime(off?1250:750,t,.09);
- a.intake.frequency.setTargetAtTime(570+a.rpm*.22+p.intake*750,t,.075);a.intakeGain.gain.setTargetAtTime((recorded?.035:.10+.24*gas)*p.intake*(.5+.6*a.rpm/p.max),t,.06);
+ a.intake.frequency.setTargetAtTime(570+a.rpm*.22+p.intake*750,t,.075);a.intakeGain.gain.setTargetAtTime((.07+.24*gas)*p.intake*(.5+.6*a.rpm/p.max),t,.06);
  contactTargets(a,t,speed,off,slip,!preview&&isHeld('brake'),false,preview);
 }
 

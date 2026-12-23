@@ -1,55 +1,17 @@
-TRACE — Île des Alizés V9.6
-Audio réel et transmissions — depuis la V9.4 ou V9.5.
+TRACE — Île des Alizés V9.6.1
+Retour au moteur sonore V9.5, conservation de la transmission V9.6.
 
-INSTALLATION
 Décompresser l'archive et remplacer index.html, game.js, sw.js
 et manifest.webmanifest dans le dépôt GitHub Pages.
-Ajouter recorded-audio.js et SON-LICENSES.txt à la racine du dépôt.
-Conserver tous les autres fichiers (3D, textures, audio-data.js, icônes).
+Conserver audio-data.js et toutes les autres ressources habituelles.
+Les fichiers recorded-audio.js et SON-LICENSES.txt ne sont plus chargés.
+Ils peuvent rester dans le dépôt sans conséquence.
 Attendre le déploiement, actualiser la page, fermer et rouvrir l'application.
 
-SONS
-Les six fichiers audio transmis sont exploités. Les VTT utilisent de
-vrais bruits de roue libre, pédalage, pneus, gravier et freinage. Leur
-lecture s'adapte à la vitesse de roue, à la cadence et à l'effort.
-BMW R1200GS : moteur enregistré ; Honda CRF : son de CRF250 adapté.
-Tracer 9 : enregistrement de MT-09 en passage pour les régimes moyen
-et haut, ralenti synthétisé. Ténéré, KTM et CBR : moteurs synthétisés
-jusqu'à réception de leurs propres sons. Les extraits sont bouclés
-et modulés selon le régime : ce n'est pas une reproduction parfaite.
-Crédits : SON-LICENSES.txt (à conserver avec le jeu).
-
-TRANSMISSIONS ET VITESSES
-Les rapports changent automatiquement selon le régime, la cadence et
-l'état de conduite. La force à la roue varie selon le rapport, le couple,
-la puissance, la masse, la pente et l'adhérence. Coupure brève de couple
-au passage de rapport. Le régime affiché et le moteur audio sont liés
-au régime simulé, non à une simple interpolation de la vitesse.
-
-Limites simulées (km/h, dépend de la pente, résistance, adhérence) :
-Ténéré 700 : 185 / 6 rapports
-KTM 790 : 195 / 6
-BMW R1200GS : 210 / 6
-Tracer 9 : 220 / 6
-Honda CRF450 : 138 / 5
-VTT trail : 65 / 12
-Santa Cruz V10 : 80 / 7
-CBR650R : 225 / 6
-Enduro DH : 72 / 10
-Les vélos ne peuvent pas atteindre ces limites sur terrain plat par
-simple pédalage : les vitesses hautes correspondent aux descentes.
-Ces réglages sont des approximations pour le jeu, pas des vitesses
-certifiées des machines. Les rapports motos sont inspirés de manuels :
-
-Ténéré : https://ownersmanuals2.com/yamaha/tenere-700-2021-owners-manual-79931/page-95
-Réduction : https://thai.webike.net/news/th/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9C%E0%B8%88%E0%B8%8D%E0%B8%A0%E0%B8%B1%E0%B8%A2%E0%B8%A3%E0%B8%B9%E0%B8%9B%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88%E0%B8%82%E0%B8%AD%E0%B8%87-y.html
-KTM : https://www.notice-facile.com/en/manual/3025378/ktm%2B790-adventure-r-2020
-BMW : https://ownersmanuals2.com/bmw/r-1200-gs-2017-owner-s-manual-71547/page-184
-Tracer : https://www.carmanualsonline.info/yamaha-tracer-900-2021-owners-manual/11
-CRF450R : https://www.manualslib.com/manual/2423458/Honda-Crf450r-2022.html?page=78
-CBR650R : https://www.manuals.co.uk/honda/cbr650r-2024/manual?p=183
-V10 : https://www.santacruzbicycles.com/en-gb/pages/product-support/v10-7-my23
-
-Records précédents conservés. Les comparaisons entre versions peuvent
-changer avec la nouvelle physique. Cabrage manuel et RELANCER indépendant
-conservés. Sur iPhone, utiliser « Activer le son » et vérifier le volume média.
+Le moteur sonore et les boucles mécaniques des VTT de la V9.5 sont restaurés.
+Le son suit cependant le véritable régime simulé de la V9.6, et réagit
+toujours au changement de rapport. Le comportement sonore peut donc
+différer légèrement de la V9.5 du fait de la nouvelle transmission.
+Les neuf véhicules, commandes, vitesse maximale, rapports, relance
+indépendante du wheeling et statistiques de la V9.6 sont conservés.
+Les records existants ne sont pas effacés.
