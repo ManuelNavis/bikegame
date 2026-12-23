@@ -1,17 +1,19 @@
-TRACE — Île des Alizés V9.4.1
-Correctif joystick (depuis la V9.4).
+TRACE — Île des Alizés V9.4.2
+Mise à jour des commandes des VTT (depuis la V9.4 ou V9.4.1).
 
-Décompresser l'archive et remplacer les 4 fichiers index.html,
-game.js, sw.js et manifest.webmanifest dans le dépôt GitHub Pages.
-Conserver toutes les données 3D, textures, sons et icônes existants.
-Attendre le déploiement, actualiser la page et relancer l'application.
+Décompresser l'archive et remplacer index.html, game.js, sw.js
+et manifest.webmanifest dans le dépôt GitHub Pages.
+Conserver tous les autres fichiers existants (3D, textures, sons, icônes).
+Attendre le déploiement, puis actualiser le jeu. Si nécessaire,
+fermer et rouvrir l'application installée.
 
-Joystick à gauche :
-- BAS : cabrer (sans accélérer).
-- HAUT : reposer la roue avant (sans freiner).
-- Gauche/droite : direction progressive.
-- Relâcher : revenir au neutre.
-Joystick agrandi en portrait et paysage, commandes de gaz/frein à droite
-inchangées. Équilibre toujours manuel. Boutons et clavier inchangés.
-Tests automatisés du mapping tactile et des dimensions : OK.
-Ergonomie sur iPhone à vérifier.
+RELANCER (VTT uniquement) :
+- Bouton à droite, au-dessus de PÉDALER. Maintenir pour augmenter l'effort,
+  notamment dans les côtes. Pas besoin d'appuyer sur PÉDALER en même temps.
+- Le supplément d'effort reste limité par l'adhérence.
+- Aucun cabrage pendant la relance ; si la roue avant est déjà levée,
+  elle revient progressivement au sol. Le frein reste prioritaire.
+- Dès le relâchement, les commandes habituelles reprennent.
+- Joystick inchangé : bas = cabrer, haut = reposer, gauche/droite = tourner.
+- Clavier : maintenir E pour relancer un vélo.
+Les motos conservent leurs commandes et leur physique.
