@@ -1,44 +1,50 @@
-TRACE — Île des Alizés V9.2 — 23 décembre 2026
-SANTA CRUZ V10 / WHEELING MANUEL
+TRACE — Île des Alizés V9.3 — 23 décembre 2026
+HONDA CBR650R + ENDURO DH
 
-INSTALLATION — MISE À JOUR V9 OU V9.1
+INSTALLATION — MISE À JOUR DE LA V9.2
 1. Décompresser ce ZIP (application Fichiers sur iPhone).
-2. À la racine du dépôt GitHub Pages existant, remplacer :
+2. Remplacer à la racine du dépôt GitHub Pages existant :
    index.html, game.js, sw.js, manifest.webmanifest.
-3. Ajouter santa-cruz-data.js (10,9 Mo).
-4. Conserver les anciens fichiers : motos-data.js, honda-data.js,
-   audio-data.js, vtt-data.js, icon-192.png et icon-512.png.
+3. Ajouter cbr650r-data.js et enduro-dh-data.js.
+4. Conserver tous les autres fichiers présents :
+   motos-data.js, honda-data.js, audio-data.js, vtt-data.js,
+   santa-cruz-data.js, icon-192.png, icon-512.png.
 Ne pas déposer le ZIP lui-même. Attendre la fin du déploiement.
-Fermer puis rouvrir TRACE. Le service worker V9.2 renouvelle le cache.
-Si l'ancienne version persiste, actualiser la page GitHub Pages dans le
-navigateur, puis fermer et relancer l'application.
+Fermer puis rouvrir TRACE. Le service worker renouvelle le cache.
+Si l'ancienne version persiste, actualiser la page GitHub Pages dans
+le navigateur, puis fermer et relancer l'application.
+IMPORTANT : la mise à jour suppose que la V9.2 est déjà installée.
+Si vous êtes encore en V9 ou V9.1, installez aussi santa-cruz-data.js
+depuis le ZIP précédent.
+
+GARAGE — 9 véhicules
+Six motos et trois VTT. Les sept véhicules existants sont conservés.
+Honda CBR650R : sportive à quatre cylindres, carénage rouge et noir,
+posture sportive du pilote, direction, roues, fourche et bras oscillant
+animés. Son original synthétisé à quatre cylindres.
+Enduro DH : VTT blanc, pédalier, pédales, roues, fourche, triangle
+arrière et amortisseur articulés. Bruits de transmission et roue libre.
+Paramètres physiques et rapports indicatifs pour le jeu.
 
 COMMANDES
-- Gaz / Pédaler : pouce droit (ou frein).
-- Maintenir CABRER avec le pouce gauche pour lever la roue avant.
-  Déplacer ce pouce à gauche ou à droite (environ 15 px) pour tourner
-  sans relâcher le cabrage. Glisser vers le bas pour faire retomber la roue
-  tout en gardant la direction ; relâcher pour arrêter les deux commandes.
-- Autre geste : maintenir une direction, glisser légèrement vers le haut
-  pour cabrer, redescendre à la hauteur initiale pour arrêter de cabrer.
-- Le cabrage n'accélère pas et ne pédale pas. Aucun maintien automatique
-  de l'angle : il faut gérer soi-même le cabrage, les gaz et le freinage.
-  Cabre trop haut ou incline trop le véhicule : chute.
-- Clavier : Maj/X et commandes existantes inchangés.
+Le cabrage manuel de la V9.2 est inchangé : maintenir CABRER et
+glisser à gauche/droite pour tourner ; glisser en bas ou relâcher pour
+redescendre. Le pouce droit contrôle les gaz ou le pédalage et le frein.
+Pas d'assistance à l'équilibre du wheeling. Chutes toujours possibles.
 
-GARAGE
-Les cinq motos et le VTT Trail restent présents. Santa Cruz V10 est le
-septième véhicule : VTT de descente, suspensions, roue libre, roues,
-manivelles, pédales et transmission animées. Sept rapports automatiques.
-Physique et sons synthétisés : paramètres indicatifs pour le jeu.
-
-CRÉDITS DU SANTA CRUZ
-Santa Cruz V10 Downhill Mountain Bicycle — Arsen Ismailov.
+CRÉDITS
+Honda CBR650R — modèle fourni (copyright VTX dans le GLB).
+https://sketchfab.com/3d-models/honda-cbr650r-b9ec190f902d4180aa527659af3f5089
+Licence indiquée sur la fiche du modèle : CC BY-NC-SA.
+Adaptations : géométrie (~180 212 triangles), matériaux et livrée,
+textures optimisées, animation des pièces.
+Enduro bicycle DH — Res1n — CC BY 4.0
+https://sketchfab.com/3d-models/enduro-bicycle-dh-79dfd2109aee44c8a0ec27dfb1d41c04
+https://creativecommons.org/licenses/by/4.0/
+Adaptations : échelle, textures et animation (~28 982 triangles).
+Santa Cruz V10 — Arsen Ismailov — CC BY 4.0
 https://sketchfab.com/3d-models/santa-cruz-v10-downhill-mountain-bicycle-65e16e9785de4a019e35f599e47c9ee6
-Licence CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/
-Modifications : géométrie simplifiée (~209 330 triangles), textures
-optimisées, assemblage des pièces et articulation pour le jeu. 
-Les autres assets et leurs conditions restent inchangés.
+Les crédits et conditions des autres modèles restent inchangés.
 
-Rendu 3D et simulations automatisées vérifiés sur ordinateur.
-Fluidité, gestes et installation non testés sur un iPhone réel.
+Rendu 3D vérifié, tests automatisés de conduite et de son réalisés.
+Performances et installation non testées sur un iPhone réel.
