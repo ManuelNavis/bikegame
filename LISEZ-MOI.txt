@@ -1,54 +1,64 @@
-TRACE — Île des Alizés V9.7 | Circuits moto et vélo
+TRACE — Île des Alizés V9.7.1 | Tracer 10 Black
+==============================================
 
-INSTALLATION GITHUB PAGES
-1. Décompresser cette archive.
-2. Remplacer les quatre fichiers index.html, game.js, sw.js et
-   manifest.webmanifest à la racine du dépôt existant.
-3. Conserver tous les fichiers de modèles 3D, textures, sons et icônes
-   déjà présents, notamment audio-data.js.
-4. Attendre la publication GitHub Pages et actualiser la page. Pour
-   l'application installée, fermer puis rouvrir l'application après la
-   mise à jour. Ne pas effacer les données du site : les records sont
-   enregistrés localement sur l'appareil.
+MISE À JOUR DE TRACE V9.7 (ou V9.6.1 avec les mêmes ressources)
+Décompresser l'archive et transférer ensemble à la racine du dépôt
+GitHub Pages les cinq fichiers suivants :
+  index.html
+  game.js
+  sw.js
+  manifest.webmanifest
+  tracer10-data.js        NOUVEAU fichier, indispensable au modèle
+Ne pas supprimer les autres fichiers JS de modèles, de textures,
+de sons, les icônes ou les anciens fichiers du dépôt.
+Le nouveau modèle est séparé du fichier index.html pour éviter
+d'alourdir ce dernier. Si l'envoi se fait fichier par fichier,
+charger tracer10-data.js en premier et terminer tous les envois
+avant d'ouvrir l'application. Attendre la publication GitHub Pages,
+puis actualiser la page et fermer/rouvrir l'application installée.
+Ne pas effacer les données du site : les records sont stockés
+localement.
 
-CIRCUITS (8 nouveaux + 4 historiques)
-Moto route :
-- Grand Prix du Cap, boucle dédiée, 1,29 km, asphalte large et vibreurs.
-- Sprint des Vallées, 2,84 km, point à point sur la Route des Vallées.
-Moto tout-terrain :
-- Motocross des Cocotiers, boucle 973 m, bosses et virages relevés.
-- Rallye des Alizés, boucle 1,07 km, piste de terre roulante.
-Vélo route :
-- Boucle des Cannes, boucle 1,11 km, parcours roulant.
-- Ascension du Morne, 1,10 km, montée chronométrée (+141 m cumulés
-  environ, −31 m), relancer le vélo dans les fortes pentes.
-VTT :
-- Cross-country de la Canopée, boucle 406 m, singletrack.
-- DH des Nuages, 561 m, descente point à point (−114 m environ).
-Les trois enduros historiques et le circuit du littoral sont conservés.
-Les longueurs et dénivelés sont calculés dans la carte fictive du jeu.
+NOUVEAU VÉHICULE — YAMAHA TRACER 10 BLACK (CONCEPT NON OFFICIEL)
+Le modèle mobile GLB fourni a été converti dans le format WebGL
+du jeu sans reconstruction ni substitution de la géométrie.
+44 256 triangles, 60 primitives indexées, six groupes mécaniques :
+châssis/carrosserie, direction/cockpit, bas de fourche,
+roue avant, bras oscillant et roue arrière.
+Matériaux PBR, finition noire, fourche dorée, liserés rouges,
+éclairage LED émissif, bulle transparente fumée.
+Direction et roues orientées autour de leurs véritables pivots,
+fourche télescopique et bras oscillant mobiles, pilote adapté
+à la selle, bras suivant le guidon. Le ressort arrière n'est pas
+déformé individuellement : sa géométrie fait partie du châssis.
 
-JOUER
-Le bouton Circuits moto / vélo ouvre les filtres par discipline.
-Par défaut, seuls les parcours compatibles avec le véhicule choisi
-sont affichés. Tous permet de consulter les autres. Le bouton Changer
-ouvre le garage puis revient au menu des circuits.
-Les parcours exclusivement moto sont réservés aux motos et ceux
-exclusivement vélo aux vélos. Les trois enduros historiques restent
-accessibles aux deux. Les vélos déjà présents sont des VTT : les
-parcours vélo route sont jouables avec eux ; aucun modèle de vélo
-de route n'est ajouté dans cette version.
-La carte affiche le parcours actif en vert clair. Il faut valider
-les points dans l'ordre et dans le sens du parcours. Les balises
-vertes indiquent le prochain passage ; un remplacement en course
-revient au dernier passage validé (+5 s), une chute suivie d'une
-reprise ajoute 6 s. Dans les nouveaux parcours, le départ est
-directement sur le tracé. En exploration, les nouveaux points de
-départ peuvent être choisis comme repères sur la carte.
-Les records existants et les réglages V9.6.1 (sons, commandes,
-physique, vitesses, transmissions) sont conservés. Les nouveaux
-chronos sont indépendants par circuit et véhicule.
-Les vérifications de géométrie et de logique des circuits ont été
-effectuées avec Node.js et un environnement navigateur/WebGL simulé.
-Les ressources 3D du dépôt et Safari/iPhone n'ont pas été testés
-dans cette session.
+CARACTÉRISTIQUES SIMULÉES DU CONCEPT
+Cylindrée : 998 cm³, quatre cylindres
+Puissance : 119 kW (environ 162 ch)
+Masse : 228 kg
+Transmission : 6 rapports automatiques simulés
+Régime maximal : 12 000 tr/min
+Vitesse maximale : 250 km/h (limite du jeu)
+Suspension : 140 mm avant / 135 mm arrière
+Les rapports, couple et masses sont des choix de simulation,
+pas des données constructeur d'une moto commercialisée.
+Son : utilisation de la banque quatre cylindres déjà présente
+pour la CBR650R, avec un réglage de filtrage et de niveau.
+Ce n'est pas un authentique enregistrement de moteur CP4.
+
+CONSERVATION DES VERSIONS PRÉCÉDENTES
+Les neuf anciens véhicules et les douze parcours chronométrés
+restent disponibles. Les identifiants des anciens véhicules
+n'ont pas changé ; les nouveaux records correspondent au dixième
+véhicule. La Tracer 10 est éligible aux circuits moto et historiques.
+Les commandes, les sons d'origine des neuf autres véhicules, les
+vitesses et réglages précédents sont conservés.
+
+VÉRIFICATIONS
+Modèle : indices/positions/normales et pivots vérifiés.
+Rendu réel hors écran : shaders GLES2 compilés et modèle rendu
+avec les matériaux du jeu, y compris bulle, LED, direction et fourche.
+Logique : tests simulés garage, chronos, transmission complète
+jusqu'au sixième rapport, limite 250 km/h, wheeling, reprise
+après chute et caméra. Le jeu complet avec les anciennes ressources
+du dépôt et la fluidité sur un véritable iPhone restent à vérifier.
