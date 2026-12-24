@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#101d22"><title>TRACE — Île des Alizés V9.7.2</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#101d22"><title>TRACE — Île des Alizés V9.7.3</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><style>
 :root{color-scheme:dark;--ink:#f4f4eb;--lime:#d8fd79;--panel:rgba(13,25,28,.76)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182d30;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}canvas{width:100%;height:100%;display:block;position:fixed;inset:0}button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:none}button:disabled{opacity:.55;cursor:default}button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}#hud{position:absolute;inset:0;pointer-events:none;color:var(--ink);display:none}#hud.active{display:block}.top{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.route{background:var(--panel);backdrop-filter:blur(8px);border:1px solid #ffffff20;border-radius:12px;padding:12px 15px;min-width:190px;box-shadow:0 6px 24px #0002}.route-label{font-size:11px;letter-spacing:1.6px;color:#c5d5ce;font-weight:700}.route strong{display:block;font-size:17px;margin:3px 0 7px}.progress{height:4px;background:#ffffff25;border-radius:5px;overflow:hidden}.progress i{display:block;height:100%;width:0%;background:var(--lime);transition:width .2s}.route-details{display:flex;justify-content:space-between;font-size:11px;color:#e3e8df;margin-top:6px;gap:14px}.top-right{display:flex;justify-content:flex-end;align-items:center;gap:7px;pointer-events:auto}.tool{height:45px;padding:0 12px;border-radius:10px;background:var(--panel);border:1px solid #ffffff25;font-weight:700;font-size:12px;backdrop-filter:blur(8px)}.tool:active{background:#e8f4cd;color:#15201b}.controls{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.pad{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}.drive-btn{width:clamp(64px,12vw,96px);height:clamp(64px,12vw,96px);border-radius:26px;border:1px solid #ffffff52;background:#0d222bbb;box-shadow:0 6px 22px #0003;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;backdrop-filter:blur(6px);font-size:10px;font-weight:800;letter-spacing:.6px;transition:background .08s,transform .08s}.drive-btn span{font-size:31px;font-weight:400;line-height:1}.drive-btn.gas{background:var(--lime);color:#18221a;border-color:#e3ffb0}.drive-btn.brake{background:#682d2dce;border-color:#ffb1a877}.drive-btn.pressed{transform:scale(.94);background:#fff;color:#15201b}.drive-btn.gas.pressed{background:#9cd532}.instrument{position:absolute;left:50%;bottom:max(19px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid #ffffff27;border-radius:20px;padding:10px 18px 12px;width:190px;backdrop-filter:blur(8px);text-align:center;box-shadow:0 5px 25px #0003}.speed-row{display:flex;align-items:baseline;justify-content:center;gap:7px}.speed-row strong{font-size:46px;font-weight:760;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-3px}.speed-row small{font-size:11px;color:#b9c9c4}.data{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;margin:4px 0 8px;gap:8px}.data span:first-child{color:var(--lime)}.rpm{display:flex;gap:3px;height:7px}.rpm b{background:#ffffff20;flex:1;border-radius:2px}.rpm b.on{background:#c9f17a}.rpm b.on:nth-last-child(-n+2){background:#faaa67}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;background:linear-gradient(90deg,rgba(8,21,24,.94) 0%,rgba(8,21,24,.76) 42%,rgba(8,21,24,.12) 100%);padding:clamp(20px,7vw,100px);z-index:5;overflow:auto;touch-action:pan-y}.overlay[hidden]{display:none}.panel{max-width:460px;width:100%;padding:12px 0;color:var(--ink)}.brand{font-size:12px;letter-spacing:4px;font-weight:800;color:var(--lime)}h1{font-size:clamp(43px,9vw,95px);line-height:.96;letter-spacing:-.07em;margin:12px 0 19px;font-weight:850}h1 em{font-style:normal;color:var(--lime)}.desc{font-size:15px;line-height:1.55;color:#d0dfd8;max-width:390px;margin:0 0 21px}.specs{display:flex;gap:18px;border-top:1px solid #ffffff30;padding:14px 0 20px;font-size:12px;color:#d8dfd8}.specs b{display:block;font-size:15px;color:#fff;margin-bottom:3px}.actions{display:flex;gap:10px;flex-wrap:wrap}.primary,.secondary{padding:15px 20px;border-radius:9px;font-weight:800;font-size:14px}.primary{background:var(--lime);color:#17201b}.secondary{background:#ffffff14;border:1px solid #ffffff40}.primary:hover{background:#ecffa9}.hint{font-size:11px;line-height:1.4;color:#c3d0c8;margin-top:15px}.notice{position:absolute;top:24%;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:9px;background:#102328e0;color:#eaffb2;font-weight:700;font-size:13px;text-align:center;opacity:0;transition:.3s;max-width:85%;white-space:nowrap}.notice.show{opacity:1}.settings{display:grid;gap:10px;margin:12px 0 20px}.setting{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff22;padding:11px 0;font-size:14px}.setting button{background:#ffffff1a;border:1px solid #ffffff40;border-radius:8px;padding:7px 12px}.err{position:absolute;inset:0;display:grid;place-items:center;background:#142b2c;color:#fff;padding:30px;text-align:center;z-index:20}.err[hidden]{display:none}@media(max-width:720px) and (orientation:portrait){.overlay{align-items:flex-end;background:linear-gradient(0deg,#081b20fa 0%,#081b20bf 43%,#081b2040 85%);padding:22px 22px max(35px,env(safe-area-inset-bottom))}.top{gap:6px}.route{min-width:150px;padding:9px 10px}.route strong{font-size:15px}.tool{padding:0 8px;height:39px;font-size:11px}.top-right{gap:4px}.instrument{bottom:calc(max(15px,env(safe-area-inset-bottom)) + 89px);width:162px;padding:8px 13px}.speed-row strong{font-size:39px}.controls{gap:4px}.pad{gap:6px}.drive-btn{width:clamp(61px,19vw,84px);height:clamp(64px,19vw,84px);border-radius:20px}.notice{top:19%;white-space:normal}.desc{font-size:14px}.specs{gap:14px}.brand{font-size:11px}}@media(max-height:460px) and (orientation:landscape){.overlay{padding:15px 6vw}.panel{max-width:420px; padding:0}.brand{font-size:10px}h1{font-size:55px;margin:5px 0 8px}.desc{font-size:13px;margin:0 0 10px}.specs{padding:9px 0 11px}.primary,.secondary{padding:10px 14px}.hint{margin-top:9px}.top{top:8px}.route{padding:8px 11px}.instrument{padding:7px 12px;width:155px;border-radius:12px;bottom:10px}.speed-row strong{font-size:36px}.data{margin:2px 0 5px}.drive-btn{height:71px;width:75px;border-radius:20px}.controls{bottom:10px}.settings{gap:1px;margin:4px 0 8px}.setting{padding:6px 0}}
 
 /* V2: bike selector, stunt indicators and thumb-friendly independent lift control. */
@@ -42,7 +42,7 @@ html:has(#recordsMenu:not([hidden])),html:has(#recordsMenu:not([hidden])) body,h
 html:has(#garageMenu:not([hidden]):not(.inspect)),html:has(#garageMenu:not([hidden]):not(.inspect)) body{touch-action:pan-y}
 @media(max-height:460px) and (orientation:landscape){.garage-specs{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.garage-specs b{font-size:11px}}
 
-/* Circuit selector V9.7.2 — a scrollable touch-first panel in both orientations. */
+/* Circuit selector V9.7.3 — a scrollable touch-first panel in both orientations. */
 html:has(#enduroMenu:not([hidden])),html:has(#enduroMenu:not([hidden])) body{touch-action:pan-y}
 #enduroMenu{align-items:center;justify-content:center;background:#081b20e9;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #enduroMenu .enduro-panel{width:100%;max-width:740px;max-height:calc(100dvh - 34px);padding:16px 18px;background:#10252c;border:1px solid #85a99d48;border-radius:20px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
@@ -56,13 +56,244 @@ html:has(#enduroMenu:not([hidden])),html:has(#enduroMenu:not([hidden])) body{tou
 @media(max-height:460px) and (orientation:landscape){#enduroMenu .enduro-panel{max-height:calc(100dvh - 24px);padding:10px 13px}.course-header{margin-bottom:7px}.course-vehicle{margin-bottom:7px;padding:6px 10px}.course-filter{min-height:30px;padding:5px 8px}.course-card{min-height:85px;padding:8px 9px}.course-count{margin-top:6px}}
 
 .garage-selector #bike9{grid-column:span 3}.garage-selector #bike9[aria-pressed=true]{border-color:#d8fd79}
-</style></head><body><canvas id="scene" aria-label="Jeu de moto trail en 3D"></canvas><div id="hud"><div class="top"><div class="route"><div class="route-label" id="modeLabel">BALADE LIBRE</div><strong id="place">Route de la Canopée</strong><small id="bikeName">TRAIL 700</small><div class="progress"><i id="progress"></i></div><div class="route-details"><span id="distance">0,0 km</span><span id="time">00:00</span></div><div class="waypoint-row" id="waypointRow" hidden><span id="waypointArrow" class="waypoint-arrow">▲</span><span id="waypointText"></span></div><button id="nearGarage" class="near-garage" hidden>Entrer au garage</button></div><div class="top-right"><button class="tool" id="camera">Vue • 3e</button><button class="tool" id="reset">Replacer</button><button class="tool" id="pause" aria-label="Pause">Ⅱ</button></div></div><button id="mapButton" class="map-btn" aria-label="Ouvrir la carte"><canvas id="minimap" width="180" height="160"></canvas><span class="map-label">Carte <span id="discoverMini">0/9</span></span></button><div class="notice" id="notice"></div><div class="instrument"><div class="speed-row"><strong id="speed">0</strong><small>km/h</small></div><div class="data"><span id="gear">N</span><span id="surface">ASPHALTE</span><span id="rpmLabel">1 200</span></div><div class="rpm" id="rpm"></div><div class="ride-state" id="rideState">Adhérence stable</div><div class="susp"><label>AV <span class="travel-bar"><i id="frontBar"></i></span></label><label>AR <span class="travel-bar"><i id="rearBar"></i></span></label></div></div><div class="controls"><div class="pad joystick-wrap" id="joystickWrap"><div id="joyPad" class="joy-pad" role="application" aria-label="Joystick : gauche droite pour tourner, bas pour cabrer, haut pour reposer"><span class="joy-up">▲<small>REPOSER</small></span><span class="joy-left">‹</span><span class="joy-right">›</span><span class="joy-down"><small>CABRER</small>▼</span><div class="joy-cross"></div><div id="joystickThumb" class="joy-thumb"></div></div></div><div class="pad direction-pad" id="directionPad" hidden><div class="stunt"><button class="drive-btn lift" id="wheelieControl" data-key="wheelie" aria-label="Cabrer en maintenant" aria-pressed="false"><span>↗</span>CABRER</button></div><button class="drive-btn" id="leftControl" data-key="left" aria-label="Tourner à gauche"><span>‹</span>GAUCHE</button><button class="drive-btn" id="rightControl" data-key="right" aria-label="Tourner à droite"><span>›</span>DROITE</button></div><div class="pad power-pad"><button class="drive-btn relaunch" id="relaunchControl" data-key="relaunch" hidden aria-label="Relancer le vélo en maintenant"><span>⚡</span>RELANCER</button><button class="drive-btn brake" data-key="brake"><span>−</span>FREIN</button><button class="drive-btn gas" id="gasControl" data-key="gas"><span>+</span>GAZ</button></div></div></div>
-<div class="overlay" id="menu"><div class="panel"><div class="brand">TRACE / ADVENTURE V9.7.2</div><h1 class="home-title">ÎLE DES <em>ALIZÉS</em></h1><p class="desc">Explore une île tropicale, du littoral aux crêtes forestières. Roulez librement ou choisissez un circuit moto ou vélo. Avec de l’élan, les bosses permettent de sauter ; le joystick ajuste l’assiette en l’air.</p><div class="home-model">Véhicule choisi : <strong id="homeBike">Honda CRF 450</strong></div><div class="home-actions"><button class="primary" id="start" disabled>Explorer l’île</button><button class="secondary" id="garageOpen">Garage</button><button class="secondary" id="race" disabled>Circuit du littoral</button><button class="secondary" id="enduroOpen" disabled>Circuits moto / vélo</button><button class="secondary" id="recordsOpen">Records</button><button class="secondary audio-action" id="audioHome">Activer le son</button></div><p id="audioHomeStatus" role="status" hidden></p><p class="hint loading" id="loadState" role="status">Préparation de l’île…</p><p class="hint">Téléphone : commandes tactiles. Carte pour choisir un lieu. GAZ / PÉDALER = avancer · Joystick : gauche/droite pour tourner, bas pour cabrer, haut ou relâcher pour reposer. VTT : maintenir RELANCER pour pédaler plus fort. Clavier : flèches / ZQSD · Maj ou X · E : relancer le vélo · C : caméra · M : carte.</p></div></div>
+
+/* V9.7.3 : mobile-first navigation, live garage, thumb zones and compact HUD. */
+:root{--ink:#f1f3eb;--lime:#d8fd79;--panel:#132328e8;--line:#ffffff22;--muted:#a9bab6;--safe-t:max(12px,env(safe-area-inset-top));--safe-b:max(12px,env(safe-area-inset-bottom));--safe-l:max(12px,env(safe-area-inset-left));--safe-r:max(12px,env(safe-area-inset-right))}
+[hidden]{display:none!important}
+.overlay button, .overlay summary, .overlay select{touch-action:manipulation}
+.overlay .primary,.overlay .secondary{min-height:44px}
+#menu{padding:0;align-items:flex-end;justify-content:flex-start;background:linear-gradient(90deg,rgba(8,17,20,.96),rgba(8,17,20,.78) 26%,transparent 60%);overflow:hidden}
+.home-header{position:absolute;z-index:1;left:var(--safe-l);right:var(--safe-r);top:var(--safe-t);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px}
+.home-brand{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.trace-word{display:block;font-weight:950;letter-spacing:-.075em;font-size:clamp(34px,5vw,58px);color:var(--ink);font-style:italic;line-height:.95}
+.trace-dot{color:var(--lime)}
+.island-name{font-size:12px;letter-spacing:.08em;font-weight:700;color:#d4e0d7;margin-top:7px}
+.home-settings{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:#14252ad9;border:1px solid var(--line);border-radius:11px;padding:0 12px;font-size:19px}
+.home-settings span{font-size:12px;font-weight:750}
+#menu>.home-panel{width:clamp(290px,38vw,460px);max-width:100%;margin:0 0 var(--safe-b) calc(var(--safe-l) + 10px);max-height:calc(100dvh - var(--safe-t) - 70px - var(--safe-b));padding:14px;overflow:auto;scrollbar-width:thin;background:#101e23e8;border:1px solid #ffffff20;border-radius:20px;box-shadow:0 20px 60px #0005}
+.vehicle-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:8px}
+.vehicle-caption small{font-size:10px;font-weight:500;letter-spacing:.04em}
+.vehicle-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:65px;text-align:left;background:#24363d;border:1px solid #ffffff20;border-radius:12px;padding:12px;margin:0 0 12px}
+.vehicle-info{min-width:0;display:grid;gap:3px}
+.vehicle-info strong{font-size:17px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.vehicle-info small{color:#bacbc2;font-size:11px}
+.vehicle-link{white-space:nowrap;display:flex;align-items:center;gap:7px;color:var(--lime);font-weight:750;font-size:12px}
+.vehicle-link b{font-size:24px;line-height:1}
+#menu .home-actions{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#menu .explore-action{grid-column:1/-1;min-height:66px;display:flex;text-align:left;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-radius:12px}
+.explore-action b{display:block;font-size:23px;line-height:1.05;letter-spacing:-.04em}
+.explore-action small{display:block;font-size:11px;margin-top:4px;font-weight:650}
+.play-icon{display:grid;place-items:center;width:34px;height:34px;background:#15261717;border-radius:50%;font-size:16px}
+#menu .menu-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:3px;min-height:59px;padding:9px 24px 9px 11px;background:#1a2e35;border-color:#ffffff21;border-radius:10px}
+.menu-tile b{font-size:14px;line-height:1.1}.menu-tile small{font-size:10px;font-weight:500;color:#b9c9c4}
+.menu-tile>span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:22px;color:#c5d5ce}
+#menu #audioHome{grid-column:auto;padding:11px;font-size:12px;line-height:1.2;color:#dbedc2}
+#menu #loadState{margin:8px 0 0;font-size:11px}
+#menu #audioHomeStatus{margin:7px 0 0}
+#menu .home-actions button:active,.vehicle-card:active{filter:brightness(1.16)}
+/* HUD: only useful read-outs; open map and pause without covering the road. */
+#hud{--joy-size:clamp(126px,19vw,194px);--power-size:clamp(72px,11vw,98px);--hud-gap:8px}
+#hud.joy-standard{--joy-size:clamp(112px,16vw,156px)}
+#hud .top{top:var(--safe-t);left:var(--safe-l);right:var(--safe-r);gap:10px}
+.hud-left{display:flex;flex-direction:column;gap:7px;min-width:0;width:min(270px,42vw)}
+#hud .route{width:100%;min-width:0;padding:10px 12px;border-radius:12px;box-shadow:0 2px 12px #0002;backdrop-filter:none}
+#hud .route-label{font-size:9px;font-weight:800;letter-spacing:.08em;line-height:1.15;overflow-wrap:anywhere}
+#hud .route strong{font-size:14px;line-height:1.18;margin:5px 0 4px;overflow-wrap:anywhere}
+#hud #bikeName{display:none}
+#hud.hud-full #bikeName{display:block;font-size:9px;margin-bottom:5px;line-height:1.25}
+#hud .route .progress{height:3px;margin-top:7px}
+#hud .route-details{font-variant-numeric:tabular-nums;font-size:11px}
+#hud .waypoint-row{font-size:10px;overflow-wrap:anywhere;line-height:1.25}
+#hud .near-garage{min-height:38px;max-width:100%;margin-top:7px;font-size:11px}
+.hud-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:0}
+#hud .top-right{gap:6px;align-items:center}
+#hud .tool{height:44px;min-width:55px;display:flex;gap:4px;align-items:center;justify-content:center;padding:0 11px;font-size:12px;border-radius:10px;white-space:nowrap;backdrop-filter:none}
+#hud #pause{font-size:16px}#hud #pause span{font-size:11px}
+#hud .map-btn{position:static;width:112px;pointer-events:auto;border-radius:10px;box-shadow:0 2px 12px #0003}
+#hud .map-btn canvas{aspect-ratio:1.24}
+#hud .map-label{font-size:10px;line-height:1;padding:7px 8px}
+#hud .instrument{position:fixed;left:50%;bottom:var(--safe-b);transform:translateX(-50%);width:170px;padding:9px 11px;border-radius:14px;backdrop-filter:none}
+.instrument-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#hud .speed-row{justify-content:flex-start;gap:4px;white-space:nowrap}
+#hud .speed-row strong{font-size:39px;font-weight:850;letter-spacing:-.06em;line-height:1}
+#hud .speed-row small{font-size:10px;letter-spacing:-.02em}
+.gear-chip{border-left:1px solid #ffffff24;padding-left:9px;min-width:35px;display:grid;justify-items:center;line-height:1;gap:3px}
+.gear-chip small{font-size:7px;color:#b5c5bd;letter-spacing:.02em}
+.gear-chip #gear{color:var(--lime);font-size:24px;line-height:1;font-weight:850}
+#hud .data{margin:5px 0;justify-content:space-between;gap:4px;font-size:9px}
+#hud .data span:first-child{color:#c6d6cf}
+#hud .rpm{height:5px;gap:2px}
+#hud .ride-state{font-size:9px;min-height:0;margin-top:4px;line-height:1.2;color:#b8c5bf;overflow-wrap:anywhere;letter-spacing:.02em}
+#hud .ride-state.warn{color:#ffd590}
+#hud:not(.hud-full) .ride-state.stable,#hud:not(.hud-full) .susp{display:none}
+#hud .susp{margin-top:5px}
+#hud .notice{max-width:min(360px,85vw);white-space:normal;top:35%;font-size:12px;padding:9px 12px}
+#hud:not(.driving) .controls,#hud:not(.driving) .hud-side{visibility:hidden}
+#hud .controls{left:var(--safe-l);right:var(--safe-r);bottom:var(--safe-b);align-items:flex-end;gap:var(--hud-gap)}
+#hud .joy-pad{width:var(--joy-size);height:var(--joy-size);flex-shrink:0;border:1px solid #ffffff62;background:radial-gradient(circle,#12262bcc 15%,#13262b6f 75%);box-shadow:0 3px 20px #0003;backdrop-filter:none}
+#hud .joy-thumb{width:42%;height:42%;background:radial-gradient(circle at 38% 30%,#69817e,#30484c 70%);border:1.5px solid #d5e0d5aa;box-shadow:0 6px 12px #0005}
+#hud .joy-pad.engaged .joy-thumb{background:radial-gradient(circle at 38% 30%,#b1ce86,#506d49 78%);border-color:#e4ffb2}
+#hud .joy-up small,#hud .joy-down small{font-size:9px;letter-spacing:.03em}
+#hud .power-pad{display:grid;grid-template-columns:repeat(2,var(--power-size));align-items:end;gap:7px}
+#hud .drive-btn{width:var(--power-size);height:var(--power-size);border-radius:19px;font-size:11px;letter-spacing:.02em;gap:4px;backdrop-filter:none;box-shadow:0 3px 12px #0003}
+#hud .drive-btn span{font-size:28px;line-height:1}
+#hud .power-pad .brake{grid-column:1;grid-row:2;background:#492f30db;border-color:#eeb8ae6b;color:#fff4ef}
+#hud .power-pad .gas{grid-column:2;grid-row:2}
+#hud .power-pad .relaunch{position:static;right:auto;bottom:auto;grid-column:2;grid-row:1;width:var(--power-size);height:52px;color:#e5f7c5;background:#294535eb;border-color:#9fba78a8;font-size:9px}
+#hud .power-pad .relaunch span{font-size:19px}
+#hud .drive-btn.pressed,#hud .power-pad .drive-btn.pressed{background:#e5f5c2;color:#182722;transform:scale(.94)}
+#hud .direction-pad{gap:7px}
+#hud .direction-pad .drive-btn{width:clamp(53px,8vw,77px);height:62px;font-size:9px}
+#hud .direction-pad .lift{width:98px;height:45px}
+#hud .direction-pad .lift span{font-size:17px}
+/* Vehicle rail and sheets. Existing technical data remain available on demand. */
+#garageMenu:not(.inspect){touch-action:pan-x pan-y;align-items:flex-end;padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);background:linear-gradient(90deg,#0b171cde 0%,#0b171c9c 33%,transparent 64%)}
+#garageMenu:not(.inspect)>.panel{touch-action:pan-x pan-y;width:clamp(300px,38vw,445px);max-width:100%;max-height:calc(100dvh - var(--safe-t) - var(--safe-b));border:1px solid #ffffff22;border-radius:18px;background:#112126ed;padding:12px;overflow-y:auto;scrollbar-width:thin}
+.garage-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.section-label{font-size:12px;color:var(--muted);font-weight:700}
+.garage-heading #garageBack{padding:6px 11px;min-height:36px;font-size:12px}
+#garageMenu .garage-title{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:4px 0 9px;letter-spacing:-.05em;overflow-wrap:anywhere}
+html:has(#garageMenu:not([hidden]):not(.inspect)),html:has(#garageMenu:not([hidden]):not(.inspect)) body{touch-action:pan-x pan-y}
+.garage-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y}
+.garage-tabs button{min-height:36px;padding:6px 10px;white-space:nowrap;background:#21363c;border:1px solid #ffffff1e;border-radius:8px;color:#b9c9c4;font-size:11px;font-weight:750;flex:1}
+.garage-tabs button[aria-pressed=true]{background:var(--lime);color:#182521}
+#garageMenu .garage-selector{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity;touch-action:pan-x pan-y;margin:8px 0;max-width:none;padding-bottom:5px}
+#garageMenu .garage-selector .bike-option{flex:0 0 124px;min-height:66px;white-space:normal;padding:8px;scroll-snap-align:start;touch-action:pan-x pan-y;background:#1b3037}
+#garageMenu .garage-selector .bike-option[aria-pressed=true]{background:#d8fd7915;border-color:var(--lime)}
+#garageMenu .garage-selector .bike-option b{font-size:13px;line-height:1.2}
+#garageMenu .garage-selector .bike-option small{font-size:10px;line-height:1.2}
+#garageMenu .vehicle-details,.control-help{border:1px solid #ffffff22;border-radius:9px;background:#ffffff06;padding:0 10px;margin:7px 0}
+#garageMenu .vehicle-details summary,.control-help summary{min-height:41px;display:list-item;padding:12px 0;cursor:pointer;font-size:12px;font-weight:750;color:#c9d8d1}
+#garageMenu .vehicle-details #assetCredit{padding-bottom:8px}
+#garageMenu .vehicle-details .desc{font-size:12px;margin:6px 0}
+#garageMenu .garage-specs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#garageMenu .garage-specs b{font-size:12px;white-space:normal}
+#garageMenu .engine-controls{margin:7px 0;gap:7px}
+#garageMenu .engine-controls button{min-height:38px;padding:7px 9px;font-size:11px;white-space:normal}
+#garageMenu .garage-actions{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px}
+#garageMenu .garage-actions button{min-width:0;font-size:12px;padding:9px 3px}
+#garageMenu .custom-equipment button{min-height:38px}
+#pauseMenu{justify-content:center;align-items:center;background:#081318bc;padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)}
+#pauseMenu>.settings-panel{border:1px solid #ffffff24;border-radius:20px;background:#122329f5;max-width:440px;padding:18px;max-height:calc(100dvh - var(--safe-t) - var(--safe-b));scrollbar-width:thin}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:13px}
+.settings-head h1{font-size:clamp(28px,5vw,38px);letter-spacing:-.045em;line-height:1;margin:0}
+.pause-ride-actions{display:grid;gap:7px}
+.pause-ride-actions #resume{font-size:16px;min-height:52px}
+.pause-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#pauseMenu .settings{margin:11px 0;gap:0}
+#pauseMenu .setting{min-height:49px;gap:8px;padding:6px 0;font-size:13px}
+#pauseMenu .setting button{min-width:90px;min-height:37px;font-size:12px;color:#e3f4cc;padding:5px 11px;white-space:nowrap}
+.control-help p{font-size:12px;line-height:1.5;color:#bacdc4;margin:0 0 9px}
+.pause-home{width:100%;margin-top:8px}
+#enduroMenu .course-header h1,#recordsMenu .records-header h1{letter-spacing:-.04em}
+#enduroMenu .course-filter{min-height:40px}
+#enduroMenu .course-card{background:#1b3037}
+#recordsMenu select{min-height:44px}
+#mapScreen .poi-button{min-height:44px;touch-action:pan-y}
+html:has(#mapScreen:not([hidden])),html:has(#mapScreen:not([hidden])) body{touch-action:pan-y}
+@media (orientation:portrait){
+ #menu{background:linear-gradient(0deg,#0b171cf7 0%,#0b171c99 35%,transparent 64%,#09171b4a 100%)}
+ .home-header{padding:6px 3px}
+ #menu>.home-panel{width:auto;max-width:none;margin:0 var(--safe-r) var(--safe-b) var(--safe-l);align-self:flex-end;flex:1;max-height:calc(100dvh - var(--safe-t) - 74px - var(--safe-b));padding:13px}
+ #hud{--joy-size:clamp(145px,47vw,192px);--power-size:clamp(66px,21vw,84px)}
+ #hud.joy-standard{--joy-size:clamp(124px,39vw,154px)}
+ #hud .hud-left{width:min(224px,calc(100% - 122px))}
+ #hud .route{padding:8px 10px}
+ #hud .hud-side{gap:6px}
+ #hud .tool{height:43px;min-width:48px;font-size:11px;padding:0 8px}
+ #hud #pause{min-width:42px}
+ #hud #pause span{display:none}
+ #hud .map-btn{width:104px}
+ #hud .instrument{position:static;transform:none;width:min(170px,100%);padding:8px 10px}
+ #hud .speed-row strong{font-size:35px}
+ #hud .power-pad{grid-template-columns:var(--power-size);gap:7px}
+ #hud .power-pad .brake{grid-column:1;grid-row:1;height:52px}
+ #hud .power-pad .relaunch{grid-column:1;grid-row:2;height:50px}
+ #hud .power-pad .gas{grid-column:1;grid-row:3;height:var(--power-size)}
+ #hud .power-pad:has(#relaunchControl[hidden]) .gas{grid-row:2}
+ #hud .power-pad .brake span{font-size:21px}
+ #hud .power-pad .gas span{font-size:31px}
+ #hud .notice{top:40%}
+ #garageMenu:not(.inspect){justify-content:stretch;background:linear-gradient(0deg,#0b171cf2 0%,#0b171c60 40%,transparent 65%)}
+ #garageMenu:not(.inspect)>.panel{width:100%;max-height:58dvh;padding:11px}
+ #garageMenu .garage-title{font-size:23px}
+ #garageMenu .garage-selector .bike-option{flex-basis:128px}
+}
+@media (max-height:460px) and (orientation:landscape){
+ .home-header{padding:0 6px}
+ .trace-word{font-size:34px}.island-name{font-size:10px;margin-top:4px}
+ #menu>.home-panel{width:clamp(280px,41vw,380px);padding:10px;max-height:calc(100dvh - var(--safe-t) - 54px - var(--safe-b))}
+ .vehicle-caption{margin-bottom:5px}.vehicle-card{min-height:49px;margin-bottom:7px;padding:7px 9px}
+ .vehicle-info strong{font-size:14px}
+ #menu .explore-action{min-height:48px;padding:7px 10px}
+ .explore-action b{font-size:19px}.explore-action small{margin-top:2px}
+ #menu .menu-tile{min-height:45px;padding:6px 19px 6px 8px}.menu-tile b{font-size:12px}.menu-tile small{font-size:9px}
+ #menu .home-actions{gap:5px}
+ #hud{--joy-size:clamp(140px,45dvh,190px);--power-size:clamp(64px,9vw,82px)}
+ #hud.joy-standard{--joy-size:clamp(105px,15vw,135px)}
+ #hud .hud-left{width:min(220px,32vw)}
+ #hud .tool{min-width:48px;height:40px;font-size:11px;padding:0 8px}
+ #hud .map-btn{width:94px}
+ #hud .route{padding:7px 9px}
+ #hud .instrument{width:151px;padding:7px 9px}
+ #hud .speed-row strong{font-size:33px}
+ #hud .gear-chip #gear{font-size:21px}
+ #hud .power-pad .relaunch{height:43px}
+ #garageMenu:not(.inspect)>.panel{width:clamp(292px,43vw,385px);padding:9px}
+ #garageMenu .garage-heading{margin-bottom:2px}
+ #garageMenu .garage-title{font-size:21px;margin:4px 0 6px}
+ #garageMenu .garage-selector .bike-option{min-height:57px}
+ #pauseMenu>.settings-panel{max-width:540px;padding:12px}
+ #pauseMenu .settings{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+ #pauseMenu .setting{font-size:11px;min-height:43px}
+}
+@media (max-width:360px) and (orientation:portrait){
+ #menu>.home-panel{padding:10px}.vehicle-card{padding:9px;min-height:55px;margin-bottom:8px}
+ #menu .explore-action{min-height:54px}.explore-action b{font-size:20px}
+ #menu .menu-tile{min-height:53px}.menu-tile b{font-size:12px}
+ #hud .hud-left{width:calc(100% - 112px)}#hud .map-btn{width:94px}
+ #hud .instrument{width:min(145px,100%);padding:7px 8px}
+ #hud .speed-row strong{font-size:30px}
+ .gear-chip{padding-left:6px}
+ #hud .direction-pad .drive-btn{width:56px}
+ #garageMenu .garage-tabs button{padding:6px 7px;font-size:10px}
+}
+
+</style></head><body><canvas id="scene" aria-label="Jeu de moto trail en 3D"></canvas><div id="hud"><div class="top"><div class="hud-left"><div class="route"><div class="route-label" id="modeLabel">BALADE LIBRE</div><strong id="place">Route de la Canopée</strong><small id="bikeName">TRAIL 700</small><div class="progress"><i id="progress"></i></div><div class="route-details"><span id="distance">0,0 km</span><span id="time">00:00</span></div><div class="waypoint-row" id="waypointRow" hidden><span id="waypointArrow" class="waypoint-arrow">▲</span><span id="waypointText"></span></div><button id="nearGarage" class="near-garage" hidden>Entrer au garage</button></div><div class="instrument"><div class="instrument-main"><div class="speed-row"><strong id="speed">0</strong><small>km/h</small></div><div class="gear-chip"><small>RAPPORT</small><span id="gear">N</span></div></div><div class="data"><span id="surface">ASPHALTE</span><span id="rpmLabel">1 200</span></div><div class="rpm" id="rpm"></div><div class="ride-state" id="rideState">Adhérence stable</div><div class="susp"><label>AV <span class="travel-bar"><i id="frontBar"></i></span></label><label>AR <span class="travel-bar"><i id="rearBar"></i></span></label></div></div></div><div class="hud-side"><div class="top-right"><button class="tool" id="camera">Vue • 3e</button><button class="tool" id="pause" aria-label="Pause">Ⅱ <span>Pause</span></button></div><button id="mapButton" class="map-btn" aria-label="Ouvrir la carte"><canvas id="minimap" width="180" height="160"></canvas><span class="map-label">Carte <span id="discoverMini">0/9</span></span></button></div></div><div class="notice" id="notice"></div><div class="controls"><div class="pad joystick-wrap" id="joystickWrap"><div id="joyPad" class="joy-pad" role="application" aria-label="Joystick : gauche droite pour tourner, bas pour cabrer, haut pour reposer"><span class="joy-up">▲<small>REPOSER</small></span><span class="joy-left">‹</span><span class="joy-right">›</span><span class="joy-down"><small>CABRER</small>▼</span><div class="joy-cross"></div><div id="joystickThumb" class="joy-thumb"></div></div></div><div class="pad direction-pad" id="directionPad" hidden><div class="stunt"><button class="drive-btn lift" id="wheelieControl" data-key="wheelie" aria-label="Cabrer en maintenant" aria-pressed="false"><span>↗</span>CABRER</button></div><button class="drive-btn" id="leftControl" data-key="left" aria-label="Tourner à gauche"><span>‹</span>GAUCHE</button><button class="drive-btn" id="rightControl" data-key="right" aria-label="Tourner à droite"><span>›</span>DROITE</button></div><div class="pad power-pad"><button class="drive-btn relaunch" id="relaunchControl" data-key="relaunch" hidden aria-label="Relancer le vélo en maintenant"><span>↻</span>RELANCER</button><button class="drive-btn brake" data-key="brake" aria-label="Freiner"><span>−</span>FREIN</button><button class="drive-btn gas" id="gasControl" data-key="gas"><span>+</span>GAZ</button></div></div></div>
+<div class="overlay" id="menu">
+<header class="home-header"><div class="home-brand"><span class="trace-word">TRACE<span class="trace-dot">.</span></span><span class="island-name">Île des Alizés</span></div><button id="settingsOpen" class="home-settings" aria-label="Réglages">⚙ <span>Réglages</span></button></header>
+<main class="panel home-panel">
+<div class="vehicle-caption"><span>Véhicule sélectionné</span><small>V9.7.3</small></div>
+<button id="garageOpen" class="vehicle-card"><span class="vehicle-info"><strong id="homeBike">Honda CRF 450</strong><small id="homeBikeType">Moto · Tout-terrain</small></span><span class="vehicle-link">Garage <b aria-hidden="true">›</b></span></button>
+<div class="home-actions">
+<button class="primary explore-action" id="start" disabled><span><b>Jouer</b><small>Explorer l’île librement</small></span><span class="play-icon" aria-hidden="true">▶</span></button>
+<button class="secondary menu-tile" id="enduroOpen" disabled><b>Circuits</b><small>Moto &amp; vélo</small><span aria-hidden="true">›</span></button>
+<button class="secondary menu-tile" id="race" disabled><b>Littoral</b><small>Contre-la-montre</small><span aria-hidden="true">›</span></button>
+<button class="secondary menu-tile" id="recordsOpen"><b>Records</b><small>Mes performances</small><span aria-hidden="true">›</span></button>
+<button class="secondary menu-tile audio-action" id="audioHome">Activer le son</button>
+</div>
+<p id="audioHomeStatus" role="status" hidden></p>
+<p class="hint loading" id="loadState" role="status">Préparation de l’île…</p>
+</main></div>
 <div class="overlay" id="recordsMenu" hidden><section class="records-panel" aria-label="Records"><header class="records-header"><h1>RECORDS</h1><button class="secondary" id="recordsBack">Retour</button></header><div class="records-grid"><div class="records-col"><label class="records-label" for="recordsBike">Véhicule</label><select class="records-select" id="recordsBike"></select><div class="records-stats" id="recordsStats"></div><h2 class="records-section-title">Meilleurs chronos</h2><div id="recordsTimes"></div></div><div class="records-col"><label class="records-label" for="recordsMetric">Classement des véhicules</label><select class="records-select" id="recordsMetric"><option value="speed">Vitesse maximale</option><option value="wheelie">Wheeling le plus long</option><option value="distance">Distance totale</option><option value="race">Circuit du littoral</option></select><div id="recordsRanking"></div></div></div><p class="records-status" id="recordsStatus">Enregistrés sur cet appareil.</p></section></div>
 <div class="overlay" id="enduroMenu" hidden><div class="panel enduro-panel"><div class="course-header"><h1 class="garage-title">CIRCUITS</h1><button class="secondary" id="enduroBack">Retour</button></div><div class="course-vehicle"><div><small>Véhicule choisi</small><strong id="enduroBike"></strong></div><button class="secondary" id="courseGarage">Changer</button></div><div id="courseFilters" class="course-filters" role="group" aria-label="Catégorie de circuit"></div><p id="courseCount" class="course-count" role="status"></p><div id="enduroList" class="course-list"></div></div></div>
-<div class="overlay garage-screen" id="garageMenu" hidden><div class="panel"><div class="brand">GARAGE / 10 VÉHICULES</div><h1 class="garage-title" id="menuTitle">HONDA <em>CRF 450</em></h1><p class="desc" id="bikeDesc">Honda CRF 450 (2022) · modèle 3D détaillé.</p><div id="assetCredit" style="font-size:10px;color:#b9ccc6;line-height:1.25;margin:1px 0 4px"><a style="color:inherit" href="https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315" target="_blank" rel="noopener">Jacobdesigns</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · adapté par TRACE</div><div class="garage-selector" aria-label="Choisir le véhicule"><button class="bike-option" id="bike0" aria-pressed="false"><b><i class="bike-color" style="background:#2667d8"></i>Ténéré 700</b><small>Yamaha · Trail</small></button><button class="bike-option" id="bike1" aria-pressed="false"><b><i class="bike-color" style="background:#ed7d22"></i>790 Adventure R Rally</b><small>KTM · Tout-terrain</small></button><button class="bike-option" id="bike2" aria-pressed="false"><b><i class="bike-color" style="background:#263c52"></i>R 1200 GS</b><small>BMW · Grand trail</small></button><button class="bike-option" id="bike3" aria-pressed="false"><b><i class="bike-color" style="background:#304350"></i>Tracer 9</b><small>Yamaha · Route</small></button><button class="bike-option" id="bike4" aria-pressed="true"><b><i class="bike-color" style="background:#e42a34"></i>CRF 450</b><small>Honda · 3D détaillée</small></button><button class="bike-option" id="bike5" aria-pressed="false"><b><i class="bike-color" style="background:#315d54"></i>VTT Trail</b><small>Vélo · Tout-suspendu</small></button><button class="bike-option" id="bike6" aria-pressed="false"><b><i class="bike-color" style="background:#e78331"></i>Santa Cruz V10</b><small>VTT · Descente DH</small></button><button class="bike-option" id="bike7" aria-pressed="false"><b><i class="bike-color" style="background:#c52632"></i>Honda CBR650R</b><small>Moto · Sportive</small></button><button class="bike-option" id="bike8" aria-pressed="false"><b><i class="bike-color" style="background:#dca34e"></i>Enduro DH</b><small>VTT · Descente</small></button><button class="bike-option" id="bike9" aria-pressed="false"><b><i class="bike-color" style="background:#181b20;border:1px solid #c7373f"></i>Tracer 10 Black</b><small>Concept · Sport GT</small></button></div><div id="customEquipment" class="custom-equipment" hidden><button id="customMirrors" aria-pressed="true">Rétros ✓</button><button id="customLuggage" aria-pressed="false">Top-case ✕</button><button id="customFinish" aria-pressed="false">Finition origine</button></div><div class="garage-specs"><div><b id="cc">689 cm³</b><span id="ccLabel">Cylindrée</span></div><div><b id="mass">208 kg</b>Poids approx.</div><div><b id="powerSpec">54 kW</b><span id="powerLabel">Puissance</span></div><div><b id="travelSpec">210 mm</b>Susp. avant</div><div><b id="gearSpec">6 rapports</b>Transmission</div><div><b id="topSpec">185 km/h</b>Limite simulée</div></div><div class="stats"><div class="stat">Puissance <i><b id="statPower"></b></i></div><div class="stat">Agilité <i><b id="statAgility"></b></i></div><div class="stat">Tout-terrain <i><b id="statOffroad"></b></i></div><div class="stat">Stabilité <i><b id="statStability"></b></i></div></div><div class="engine-controls"><strong id="engineType">Bicylindre parallèle · 270°</strong><button id="listenEngine" aria-pressed="false">▶ Écouter le moteur</button></div><p class="engine-status" id="engineStatus" role="status"></p><div class="garage-actions"><button class="primary" id="garageConfirm">Choisir ce véhicule</button><button class="secondary" id="orbit">Pivoter</button><button class="secondary" id="inspect">Inspecter</button><button class="secondary" id="garageBack">Retour</button></div></div><div id="focusBar" class="focus-bar" hidden><div class="focus-info"><b id="focusName">Ténéré 700</b><span id="focusEngine">Bicylindre parallèle · 270°</span></div><div class="focus-actions"><button id="focusSound">▶ Écouter</button><button id="focusOrbit">Pivoter</button><button id="focusClose">Retour</button></div></div></div>
+<div class="overlay garage-screen" id="garageMenu" hidden><div class="panel"><div class="garage-heading"><span class="section-label">Garage</span><button class="secondary" id="garageBack">Retour ›</button></div><h1 class="garage-title" id="menuTitle">HONDA <em>CRF 450</em></h1><div class="garage-tabs" role="group" aria-label="Catégorie de véhicule"><button data-garage-filter="all" aria-pressed="true">Tous</button><button data-garage-filter="trail" aria-pressed="false">Trails</button><button data-garage-filter="road" aria-pressed="false">Route</button><button data-garage-filter="enduro" aria-pressed="false">Enduro</button><button data-garage-filter="mtb" aria-pressed="false">VTT</button></div><div class="garage-selector" aria-label="Choisir le véhicule"><button class="bike-option" id="bike0" aria-pressed="false"><b><i class="bike-color" style="background:#2667d8"></i>Ténéré 700</b><small>Yamaha · Trail</small></button><button class="bike-option" id="bike1" aria-pressed="false"><b><i class="bike-color" style="background:#ed7d22"></i>790 Adventure R Rally</b><small>KTM · Tout-terrain</small></button><button class="bike-option" id="bike2" aria-pressed="false"><b><i class="bike-color" style="background:#263c52"></i>R 1200 GS</b><small>BMW · Grand trail</small></button><button class="bike-option" id="bike3" aria-pressed="false"><b><i class="bike-color" style="background:#304350"></i>Tracer 9</b><small>Yamaha · Route</small></button><button class="bike-option" id="bike4" aria-pressed="true"><b><i class="bike-color" style="background:#e42a34"></i>CRF 450</b><small>Honda · 3D détaillée</small></button><button class="bike-option" id="bike5" aria-pressed="false"><b><i class="bike-color" style="background:#315d54"></i>VTT Trail</b><small>Vélo · Tout-suspendu</small></button><button class="bike-option" id="bike6" aria-pressed="false"><b><i class="bike-color" style="background:#e78331"></i>Santa Cruz V10</b><small>VTT · Descente DH</small></button><button class="bike-option" id="bike7" aria-pressed="false"><b><i class="bike-color" style="background:#c52632"></i>Honda CBR650R</b><small>Moto · Sportive</small></button><button class="bike-option" id="bike8" aria-pressed="false"><b><i class="bike-color" style="background:#dca34e"></i>Enduro DH</b><small>VTT · Descente</small></button><button class="bike-option" id="bike9" aria-pressed="false"><b><i class="bike-color" style="background:#181b20;border:1px solid #c7373f"></i>Tracer 10 Black</b><small>Concept · Sport GT</small></button></div><div id="customEquipment" class="custom-equipment" hidden><button id="customMirrors" aria-pressed="true">Rétros ✓</button><button id="customLuggage" aria-pressed="false">Top-case ✕</button><button id="customFinish" aria-pressed="false">Finition origine</button></div><details class="vehicle-details" id="vehicleDetails"><summary>Fiche technique &amp; crédits</summary><p class="desc" id="bikeDesc">Honda CRF 450 (2022) · modèle 3D détaillé.</p><div class="garage-specs"><div><b id="cc">689 cm³</b><span id="ccLabel">Cylindrée</span></div><div><b id="mass">208 kg</b>Poids approx.</div><div><b id="powerSpec">54 kW</b><span id="powerLabel">Puissance</span></div><div><b id="travelSpec">210 mm</b>Susp. avant</div><div><b id="gearSpec">6 rapports</b>Transmission</div><div><b id="topSpec">185 km/h</b>Limite simulée</div></div><div class="stats"><div class="stat">Puissance <i><b id="statPower"></b></i></div><div class="stat">Agilité <i><b id="statAgility"></b></i></div><div class="stat">Tout-terrain <i><b id="statOffroad"></b></i></div><div class="stat">Stabilité <i><b id="statStability"></b></i></div></div><div id="assetCredit" style="font-size:10px;color:#b9ccc6;line-height:1.25;margin:1px 0 4px"><a style="color:inherit" href="https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315" target="_blank" rel="noopener">Jacobdesigns</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · adapté par TRACE</div></details><div class="engine-controls"><strong id="engineType">Bicylindre parallèle · 270°</strong><button id="listenEngine" aria-pressed="false">▶ Écouter le moteur</button></div><p class="engine-status" id="engineStatus" role="status"></p><div class="garage-actions"><button class="secondary" id="orbit">Pivoter</button><button class="secondary" id="inspect">Inspecter</button><button class="primary" id="garageConfirm">Choisir</button></div></div><div id="focusBar" class="focus-bar" hidden><div class="focus-info"><b id="focusName">Ténéré 700</b><span id="focusEngine">Bicylindre parallèle · 270°</span></div><div class="focus-actions"><button id="focusSound">▶ Écouter</button><button id="focusOrbit">Pivoter</button><button id="focusClose">Retour</button></div></div></div>
 <div class="overlay map-screen" id="mapScreen" hidden><div class="map-frame"><div class="map-header"><div><h2>Île des Alizés</h2><p id="mapDiscover">0 / 12 lieux découverts</p></div><button class="map-close" id="mapClose">Reprendre</button></div><div class="map-main"><canvas id="worldMap" width="800" height="600" aria-label="Carte interactive des routes et pistes"></canvas><div class="map-legend"><span><b></b>Route</span><span><b class="dirt"></b>Piste</span><span><b class="enduro-line"></b>Moto TT / Enduro</span><span><b style="background:#f5cf77"></b>Moto route</span><span><b style="background:#80d9ee"></b>Vélo route</span><span><b style="background:#a9df8b"></b>VTT</span><span style="color:#d8fd79">▲ Vous</span></div></div><div class="poi-panel"><h3>Choisir une destination</h3><div id="poiList" class="poi-list"></div><p class="map-info" id="mapInfo">Touchez un lieu ou un point de la carte. La flèche indique la direction à vol d’oiseau.</p><button id="clearWaypoint" class="clear-waypoint">Effacer le repère</button></div></div></div>
-<div class="overlay" id="pauseMenu" hidden><div class="panel"><div class="brand">TRACE / ADVENTURE V9.7.2</div><h1>PAUSE</h1><div class="settings"><div class="setting">Son <button id="sound">À activer</button></div><div class="setting">Qualité graphique <button id="quality">Auto</button></div><div class="setting">Direction / cabrage <button id="controlMode">Joystick</button></div><div class="setting">Carte de l’île <button id="pauseMap">Ouvrir</button></div><div class="setting">Records <button id="pauseRecords">Voir</button></div></div><div class="actions"><button class="primary" id="resume">Reprendre</button><button class="secondary" id="restart">Recommencer</button><button class="secondary" id="home">Accueil</button></div></div></div>
+<div class="overlay" id="pauseMenu" hidden><section class="panel settings-panel">
+<header class="settings-head"><h1 id="pauseTitle">Pause</h1><button class="secondary" id="settingsBack" hidden>Retour</button></header>
+<div id="pauseRideActions" class="pause-ride-actions"><button class="primary" id="resume">▶ Reprendre</button><div class="pause-tools"><button class="secondary" id="reset">Replacer</button><button class="secondary" id="restart">Recommencer</button></div></div>
+<div class="settings">
+<div class="setting">Son <button id="sound">À activer</button></div>
+<div class="setting">Qualité graphique <button id="quality">Auto</button></div>
+<div class="setting">Direction / cabrage <button id="controlMode">Joystick</button></div>
+<div class="setting">Taille du joystick <button id="joySize">Grand</button></div>
+<div class="setting">Tableau de bord <button id="hudMode">Simple</button></div>
+<div class="setting" id="pauseMapRow">Carte de l’île <button id="pauseMap">Ouvrir</button></div>
+<div class="setting" id="pauseRecordsRow">Records <button id="pauseRecords">Voir</button></div>
+</div>
+<details class="control-help"><summary>Commandes de pilotage</summary><p><b>Joystick :</b> gauche / droite pour tourner, bas pour cabrer, haut pour reposer. L'équilibre en wheeling reste manuel.</p><p><b>Gaz / pédaler :</b> avancer. Frein : ralentir. Relancer (VTT) : pédaler plus fort sans cabrer. Avec de l’élan, les bosses permettent de sauter.</p><p><b>Clavier :</b> flèches / ZQSD, Maj ou X pour cabrer, E pour relancer, C pour caméra, M pour carte, R pour replacer.</p></details>
+<button class="secondary pause-home" id="home">Quitter vers l’accueil</button>
+</section></div>
 <div class="overlay" id="finishMenu" hidden><div class="panel"><div class="brand">PARCOURS TERMINÉ</div><h1>BIEN <em>JOUÉ.</em></h1><p class="desc" id="finishText"></p><div class="actions"><button class="primary" id="again">Rejouer</button><button class="secondary" id="finishHome">Accueil</button><button class="secondary" id="finishRecords">Records</button></div></div></div><div class="overlay fall-overlay" id="fallMenu" hidden><div class="fall-panel"><div class="fall-count" id="fallCount">CHUTE</div><h2>À terre.</h2><p class="desc" id="fallReason">Perte d’adhérence.</p><div class="actions"><button class="primary" id="recover">Remonter en selle</button><button class="secondary" id="fallHome">Accueil</button></div></div></div><div class="err" id="error" hidden>WebGL est indisponible sur cet appareil. Ouvre le jeu dans un navigateur compatible WebGL (Safari, Chrome ou Firefox).</div>
 <script src="honda-data.js"></script>
 <script src="motos-data.js"></script>

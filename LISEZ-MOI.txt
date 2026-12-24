@@ -1,36 +1,49 @@
-TRACE — Île des Alizés | V9.7.2 — SAUTS ET STABILITÉ
-Mise à jour de la V9.7.1 (Tracer 10) — 24 décembre 2026
+TRACE — Île des Alizés | V9.7.3 — ERGONOMIE MOBILE
+Mise à jour de la V9.7.2 — 24 décembre 2026
 
-INSTALLATION GITHUB PAGES
-1. Décompresser cette archive.
-2. Remplacer les quatre fichiers à la racine du dépôt existant :
-   index.html, game.js, sw.js, manifest.webmanifest.
-3. Conserver TOUS les autres fichiers existants, dont tracer10-data.js,
-   les modèles 3D, textures, sons et icônes. Ils ne sont pas inclus ici.
-4. Valider le commit, attendre la publication GitHub Pages et fermer
-   puis rouvrir le jeu. Le cache PWA porte un nouveau nom.
+INSTALLATION
+Décompresser l'archive et remplacer les quatre fichiers à la racine
+du dépôt GitHub Pages existant :
+- index.html
+- game.js
+- sw.js
+- manifest.webmanifest
+Ne pas supprimer les autres fichiers (modèles 3D, tracer10-data.js,
+textures, sons et icônes). Ils ne sont pas inclus dans cette mise à jour.
+Valider le commit et attendre le déploiement. Fermer puis rouvrir le jeu
+pour permettre le renouvellement du cache PWA.
 
-NOUVEAUTÉS
-- Décollage automatique avec suffisamment de vitesse sur une bosse ;
-  gravité, inertie en vol, compression des suspensions à la réception.
-- 12 bosses de saut : 4 au motocross, 3 en DH, 2 aux Palmes,
-  1 aux Ravines, 1 aux Crêtes, 1 sur le XC.
-- Joystick vers le bas : lever l'avant ; vers le haut : abaisser l'avant.
-  En vol, inclinaison modérée ; au sol, wheelie toujours manuel.
-- Les glissades brèves ralentissent le véhicule plutôt que le faire
-  immédiatement tomber. Contacts légers et réceptions plus tolérants.
-- Chutes conservées pour les collisions fortes, les réceptions très
-  violentes et la perte d'équilibre excessive en wheeling.
-- Les 10 véhicules, les sons d'origine et les 12 parcours sont conservés.
-- Les clés de records locaux sont inchangées. Les anciens chronos
-  restent visibles, mais la modification de la physique peut affecter
-  la comparaison avec les nouveaux chronos.
+ACCUEIL
+- Aperçu 3D du véhicule existant, bouton Jouer et accès direct au garage.
+- Circuits, Littoral, Records, test audio et Réglages.
+- Le dernier véhicule confirmé au garage est mémorisé sur l'appareil.
 
-VÉRIFICATIONS
-Tests de logique sous Node.js avec DOM et WebGL simulés :
-12 bosses franchies avec décollage et réception sans chute dans les
-conditions testées (CRF et Santa Cruz, trajectoire centrée, obstacles
-désactivés pour isoler le relief). Freinage en virage, choc léger,
-collision forte, wheeling excessif, relance VTT sans cabrage,
-réceptions douce et violente et absence de saut sur terrain plat testés.
-Test graphique et tactile final sur iPhone non réalisé.
+GARAGE
+- Filtres : Tous, Trails, Route, Enduro, VTT.
+- Sélecteur de véhicules à faire défiler horizontalement.
+- Fiche technique et crédits dépliables, aperçu 3D, audio, inspection,
+  équipements et rotation conservés.
+
+PILOTAGE
+- Joystick à gauche, puissance à droite. En portrait, accélération,
+  frein et relance VTT sont empilés ; en paysage, gaz et frein côte à côte.
+- Taille Grand / Standard, joystick ou boutons (Réglages / Pause).
+- Tableau de bord Simple ou Complet. Le complet ajoute notamment les
+  barres de suspension et l'état d'adhérence.
+- Pause et caméra en haut, carte compacte et réinitialisation du
+  véhicule depuis Pause, afin d'éviter les appuis accidentels.
+- Contrôles de cabrage inchangés : joystick bas = cabrer, haut = reposer.
+  L'équilibre manuel et la relance indépendante sont conservés.
+- Réglages d'interface et qualité graphique mémorisés localement.
+
+CONSERVATION ET TESTS
+Aucun changement des fonctions de physique de conduite, de vol et de
+réception de la V9.7.2. Les dix véhicules, douze parcours, douze bosses
+et clés de records locaux ont été conservés. Sons et modèles inchangés.
+Tests de logique sous Node.js avec DOM et WebGL simulés : navigation,
+réglages, catégories garage, mémorisation, pause et reprise, repositionnement,
+circuits, records, comportement de saut et wheeling.
+Structure HTML et dimensions des zones de commande contrôlées
+statiquement en portrait et paysage. Le navigateur graphique n'était
+pas disponible dans l'environnement de test : rendu réel, lisibilité
+et ergonomie tactile restent à vérifier sur l'iPhone.
