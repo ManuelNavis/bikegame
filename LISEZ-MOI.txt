@@ -1,64 +1,36 @@
-TRACE — Île des Alizés V9.7.1 | Tracer 10 Black
-==============================================
+TRACE — Île des Alizés | V9.7.2 — SAUTS ET STABILITÉ
+Mise à jour de la V9.7.1 (Tracer 10) — 24 décembre 2026
 
-MISE À JOUR DE TRACE V9.7 (ou V9.6.1 avec les mêmes ressources)
-Décompresser l'archive et transférer ensemble à la racine du dépôt
-GitHub Pages les cinq fichiers suivants :
-  index.html
-  game.js
-  sw.js
-  manifest.webmanifest
-  tracer10-data.js        NOUVEAU fichier, indispensable au modèle
-Ne pas supprimer les autres fichiers JS de modèles, de textures,
-de sons, les icônes ou les anciens fichiers du dépôt.
-Le nouveau modèle est séparé du fichier index.html pour éviter
-d'alourdir ce dernier. Si l'envoi se fait fichier par fichier,
-charger tracer10-data.js en premier et terminer tous les envois
-avant d'ouvrir l'application. Attendre la publication GitHub Pages,
-puis actualiser la page et fermer/rouvrir l'application installée.
-Ne pas effacer les données du site : les records sont stockés
-localement.
+INSTALLATION GITHUB PAGES
+1. Décompresser cette archive.
+2. Remplacer les quatre fichiers à la racine du dépôt existant :
+   index.html, game.js, sw.js, manifest.webmanifest.
+3. Conserver TOUS les autres fichiers existants, dont tracer10-data.js,
+   les modèles 3D, textures, sons et icônes. Ils ne sont pas inclus ici.
+4. Valider le commit, attendre la publication GitHub Pages et fermer
+   puis rouvrir le jeu. Le cache PWA porte un nouveau nom.
 
-NOUVEAU VÉHICULE — YAMAHA TRACER 10 BLACK (CONCEPT NON OFFICIEL)
-Le modèle mobile GLB fourni a été converti dans le format WebGL
-du jeu sans reconstruction ni substitution de la géométrie.
-44 256 triangles, 60 primitives indexées, six groupes mécaniques :
-châssis/carrosserie, direction/cockpit, bas de fourche,
-roue avant, bras oscillant et roue arrière.
-Matériaux PBR, finition noire, fourche dorée, liserés rouges,
-éclairage LED émissif, bulle transparente fumée.
-Direction et roues orientées autour de leurs véritables pivots,
-fourche télescopique et bras oscillant mobiles, pilote adapté
-à la selle, bras suivant le guidon. Le ressort arrière n'est pas
-déformé individuellement : sa géométrie fait partie du châssis.
-
-CARACTÉRISTIQUES SIMULÉES DU CONCEPT
-Cylindrée : 998 cm³, quatre cylindres
-Puissance : 119 kW (environ 162 ch)
-Masse : 228 kg
-Transmission : 6 rapports automatiques simulés
-Régime maximal : 12 000 tr/min
-Vitesse maximale : 250 km/h (limite du jeu)
-Suspension : 140 mm avant / 135 mm arrière
-Les rapports, couple et masses sont des choix de simulation,
-pas des données constructeur d'une moto commercialisée.
-Son : utilisation de la banque quatre cylindres déjà présente
-pour la CBR650R, avec un réglage de filtrage et de niveau.
-Ce n'est pas un authentique enregistrement de moteur CP4.
-
-CONSERVATION DES VERSIONS PRÉCÉDENTES
-Les neuf anciens véhicules et les douze parcours chronométrés
-restent disponibles. Les identifiants des anciens véhicules
-n'ont pas changé ; les nouveaux records correspondent au dixième
-véhicule. La Tracer 10 est éligible aux circuits moto et historiques.
-Les commandes, les sons d'origine des neuf autres véhicules, les
-vitesses et réglages précédents sont conservés.
+NOUVEAUTÉS
+- Décollage automatique avec suffisamment de vitesse sur une bosse ;
+  gravité, inertie en vol, compression des suspensions à la réception.
+- 12 bosses de saut : 4 au motocross, 3 en DH, 2 aux Palmes,
+  1 aux Ravines, 1 aux Crêtes, 1 sur le XC.
+- Joystick vers le bas : lever l'avant ; vers le haut : abaisser l'avant.
+  En vol, inclinaison modérée ; au sol, wheelie toujours manuel.
+- Les glissades brèves ralentissent le véhicule plutôt que le faire
+  immédiatement tomber. Contacts légers et réceptions plus tolérants.
+- Chutes conservées pour les collisions fortes, les réceptions très
+  violentes et la perte d'équilibre excessive en wheeling.
+- Les 10 véhicules, les sons d'origine et les 12 parcours sont conservés.
+- Les clés de records locaux sont inchangées. Les anciens chronos
+  restent visibles, mais la modification de la physique peut affecter
+  la comparaison avec les nouveaux chronos.
 
 VÉRIFICATIONS
-Modèle : indices/positions/normales et pivots vérifiés.
-Rendu réel hors écran : shaders GLES2 compilés et modèle rendu
-avec les matériaux du jeu, y compris bulle, LED, direction et fourche.
-Logique : tests simulés garage, chronos, transmission complète
-jusqu'au sixième rapport, limite 250 km/h, wheeling, reprise
-après chute et caméra. Le jeu complet avec les anciennes ressources
-du dépôt et la fluidité sur un véritable iPhone restent à vérifier.
+Tests de logique sous Node.js avec DOM et WebGL simulés :
+12 bosses franchies avec décollage et réception sans chute dans les
+conditions testées (CRF et Santa Cruz, trajectoire centrée, obstacles
+désactivés pour isoler le relief). Freinage en virage, choc léger,
+collision forte, wheeling excessif, relance VTT sans cabrage,
+réceptions douce et violente et absence de saut sur terrain plat testés.
+Test graphique et tactile final sur iPhone non réalisé.
