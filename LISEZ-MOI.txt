@@ -1,53 +1,50 @@
-TRACE — Île des Alizés | V9.7.4 — HONDA CRF 450 SM
-Mise à jour de la V9.7.3 — 25 décembre 2026
+TRACE — Île des Alizés | V9.7.5 — DUCATI HYPERMOTARD 950
+Mise à jour de la V9.7.4 — 25 décembre 2026
 
 INSTALLATION
-Décompresser l'archive et remplacer les quatre fichiers à la racine
-du dépôt GitHub Pages existant :
-- index.html
-- game.js
-- sw.js
-- manifest.webmanifest
-Conserver les autres fichiers, notamment honda-data.js,
-tracer10-data.js, modèles 3D, textures, sons et icônes.
-Aucun nouveau fichier de modèle n'est nécessaire.
-Valider le commit, attendre le déploiement puis fermer et rouvrir
-le jeu pour permettre le renouvellement du cache PWA.
+1. Décompresser l'archive.
+2. Remplacer à la racine du dépôt GitHub Pages existant :
+   index.html, game.js, sw.js, manifest.webmanifest.
+3. Ajouter à cette même racine les deux nouveaux fichiers :
+   ducati-data.js et ducati-texture.jpg.
+4. Ne supprimer aucun ancien fichier (modèles, sons, textures, icônes).
+5. Valider le commit, attendre le déploiement GitHub Pages, fermer et
+   rouvrir l'application pour permettre le renouvellement du cache PWA.
 
-NOUVEAU VÉHICULE
-Dans Garage > Route, sélectionner Honda CRF 450 SM.
-La CRF 450 d'origine reste disponible dans la catégorie Enduro.
-Le supermotard est une préparation fictive dans TRACE, pas une
-fiche technique constructeur ni une homologation routière.
+GARAGE > ROUTE > DUCATI HYPERMOTARD 950
+La Honda CRF 450 SM et tous les véhicules précédents restent disponibles.
+Les records restent propres à chaque véhicule ; les anciens identifiants
+et clés de stockage ne changent pas. La Ducati a son propre identifiant.
 
-PRÉPARATION 3D
-- Cadre, moteur, carénages et textures du modèle CRF existant.
-- Roues reconstruites : jantes 17 pouces à rayons, finition noire
-  avec liseré rouge, pneus routiers 120/70 et 150/60.
-- Grand disque avant 320 mm avec étrier et support dédiés ;
-  disque arrière et transmission par chaîne adaptés.
-- Garde-boue avant raccourci et châssis abaissé d'environ 8 cm
-  dans le rendu statique ; suspension et roues articulées.
-- 449 cm³, 40 kW, 115 kg, 5 rapports, limite simulée 160 km/h.
-- Suspension avant/arrière : 240/230 mm (paramètres du jeu).
-- Adhérence et freinage améliorés sur asphalte, moins de grip
-  sur terre comparativement à la CRF enduro.
-- Son monocylindre d'origine réutilisé et légèrement ajusté.
-- Équilibre en wheeling toujours manuel ; records SM indépendants.
+MODÈLE 3D
+- Conversion du fichier --270_2019_Ducati_Hyperm_MAX.max et conservation
+  de sa texture d'origine (optimisée de 4096 à 2048 pixels).
+- Modèle redressé, empattement normalisé à 1,493 m, béquille déployée retirée.
+- 15 282 triangles conservés après triangulation et nettoyage.
+- Six groupes articulés : châssis, direction, bas de fourche, monobras,
+  roue avant, roue arrière. Les bras du pilote suivent le guidon.
+- Le modèle source est principalement fusionné : la séparation mécanique
+  est approximative ; des jonctions peuvent être visibles en mouvement.
 
-CRÉDITS
-Modèle CRF d'origine : Jacobdesigns, Free Honda CRF 450,
-licence CC BY 4.0 indiquée dans le projet d'origine.
-https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315
-Adaptation TRACE : roues, freinage, géométrie, transmission et conduite.
+CARACTÉRISTIQUES ET PHYSIQUE
+- Ducati Hypermotard 950 standard 2019, bicylindre en L 937 cm³,
+  84 kW (114 ch), 96 Nm, masse tous pleins faits 200 kg.
+- Suspensions AV/AR 170/150 mm, pneus 120/70 ZR17 et 180/55 ZR17.
+- Six rapports selon fiche constructeur : 37/15, 30/17, 28/20,
+  26/22, 24/23, 23/24 ; primaire 1,85 et secondaire 43/15.
+- Limite de 220 km/h dans TRACE (choix de simulation, non constructeur).
+- Adhérence et agilité calibrées pour la route, cabrage manuel sans
+  accélération automatique, chutes et sauts conservés.
+- Profil L-twin spécifique synthétisé, sans enregistrement réel.
+  Les sons des autres véhicules ne sont pas modifiés.
 
-VÉRIFICATIONS
-Rendu hors écran des textures et géométries réelles avec les shaders
-du jeu : modèle visible des deux côtés, sans erreur GL.
-Tests de navigation et de physique exécutés sous Node.js avec DOM
-et WebGL simulés ; modèle CRF original réellement chargé.
-11 véhicules, records isolés, roues en contact dans le garage,
-articulations, 5 rapports, freinage, wheelings, sauts et circuits testés.
-Les réglages et records des anciens véhicules sont conservés.
-Les caractéristiques sont des valeurs de simulation ; les sensations
-de pilotage restent à vérifier sur l'iPhone.
+SOURCE TECHNIQUE
+Ducati, brochure MY2019, caractéristiques Hypermotard 950 standard :
+https://ducati-scc.com/assets/files/bikes/hypermotard-950/HY_MY2019_ENG.pdf
+Le fichier .max et la texture sont fournis par l'utilisateur ; la licence
+n'est pas vérifiée. Vérifier l'autorisation de diffusion avant publication
+sur un dépôt ou une page publique accessible à d'autres personnes.
+
+VALIDATION
+Code JavaScript vérifié avec Node ; tests de simulation et de rendu
+GLES2 hors écran. Pas de test physique sur iPhone ou Android réel.
