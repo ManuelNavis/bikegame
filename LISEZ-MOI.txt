@@ -1,19 +1,43 @@
-TRACE V9.7.5.1 — Correctif Ducati Rosso
-=======================================
-Cette mise à jour nécessite une V9.7.5 déjà installée, avec ducati-data.js
-et ducati-texture.jpg à la racine du dépôt. Ces deux fichiers et tous les
-anciens modèles restent inchangés.
+TRACE — Île des Alizés | V9.7.7
+Mise à jour cumulative à partir de la V9.7.5.1 (Ducati Rosso).
 
-Remplacer uniquement : index.html, game.js, sw.js et manifest.webmanifest.
-Le nouveau cache PWA sera activé après le déploiement GitHub Pages.
-Fermer et rouvrir le jeu si l'ancien rendu s'affiche encore.
+INSTALLATION GITHUB PAGES
+Décompresser l'archive et remplacer dans le dépôt existant :
+  index.html, game.js, sw.js, manifest.webmanifest, ducati-data.js
+Ne supprimer aucun autre fichier, notamment ducati-texture.jpg et les données des
+autres motos, vélos, terrain, audio et icônes. Les modèles route et le pilote
+sont générés directement par game.js, donc aucun nouveau téléchargement 3D.
+Les records et réglages locaux restent compatibles avec les versions précédentes.
+Une fois le déploiement terminé, fermer puis rouvrir l'application Web. Si
+la version affichée est toujours V9.7.5.1 ou V9.7.6, actualiser la page dans
+Safari et rouvrir depuis l'écran d'accueil. Le cache PWA change automatiquement.
 
-Correctif : shader de peinture ciblé exclusivement sur l'Hypermotard 950.
-Les pixels rouges/magenta du modèle phototexturé sont calibrés vers un
-rouge Ducati plus naturel. Les logos, les zones neutres, les métaux et
-les autres véhicules ne reçoivent pas cette correction. Le modèle 3D,
-la texture source, le son, les performances et les records sont conservés.
+CONTRÔLES
+Joystick bas : poids arrière / cabrer (ne donne pas de gaz).
+Joystick haut : poids avant / reposer ; en même temps que le frein = stoppie.
+Le stoppie exige de l'élan et suffisamment d'adhérence. Relâcher le poids
+avant ou le frein permet de reposer la roue arrière ; un angle excessif peut
+faire chuter. L'équilibre du wheeling reste manuel ; plafond ~65° (+4°).
+Mode boutons : glisser le doigt vers le bas pour transférer le poids vers
+l'avant, vers le haut sur une touche de direction pour cabrer.
+RECULER : maintenir à très faible vitesse, orienter avec le joystick,
+relâcher pour arrêter. Manœuvre à pied simulée, pas de rapport de marche arrière.
+Clavier : F = poids avant, B = reculer, X/Maj = cabrer, E = relancer,
+C = caméra, M = carte, R = replacer.
 
-Validé par rendu GLES2 réel (garage, éclairage extérieur et deuxième angle)
-et tests de simulation. Le rendu peut varier selon l'écran et l'éclairage.
-Pas de test sur téléphone réel.
+GARAGE ET PARCOURS
+15 véhicules. Trois vélos de route originaux : Trace Aero R (7,8 kg),
+Climb SL (6,9 kg), Endurance GT (8,7 kg). 12 rapports effectifs simulés,
+pédalage, roue libre, freinage et relance. Les vitesses, masses et performances
+sont des réglages du jeu, pas des spécifications de constructeurs.
+Trois parcours supermotards : Karting des Alizés (100 % asphalte),
+Mangrove (31 % terre), Cap Est (27 % terre).
+Boîte automatique adaptative (demande de gaz, montée, virage, relance).
+Ducati : pneus affinés par subdivision cylindrique, surfaces peintes légèrement
+lissées et texture d'origine préservée. Le fichier d'origine reste une limite
+pour les lignes mécaniques fines. Nouveau motard 3D original, animé par
+segments, casque intégral, protections, position du corps. Pas de nouvelle
+capture photoréaliste du pilote.
+
+Validation : tests du code de jeu avec navigateur/WebGL simulés et rendu
+hors écran GLES des modèles. Test sur iPhone réel restant à faire.

@@ -240,9 +240,19 @@ roadDefs.push(
  {name:'Accès des Cannes',type:'road',width:2.5,points:[[-540,-920],[-550,-945],[-570,-960]]},
  {name:'Accès du Morne',type:'road',width:2.7,points:[[-1180,255],[-1248,248],[-1330,245]]}
 );
+// V9.7.6: three original supermotard courses; asphalt and dirt are real per-edge surfaces.
+roadDefs.push(
+ {name:'Karting des Alizés',type:'road',track:true,category:'moto-supermot',id:'sm_karting',width:3.75,closed:true,level:'Accessible',desc:'100 % asphalte · épingles, chicanes et relances',spacing:22,points:[[-365,-620],[-250,-645],[-160,-605],[-150,-530],[-200,-501],[-235,-545],[-288,-535],[-310,-477],[-380,-490],[-410,-553]]},
+ {name:'Supermotard de la Mangrove',type:'road',track:true,category:'moto-supermot',id:'sm_mangrove',width:3.6,closed:true,profile:'supermot',difficulty:1,level:'Intermédiaire',desc:'Asphalte et terre · petite bosse, transitions et virages serrés',spacing:25,dirtSegments:[3,4,5],jumpSegments:[4],points:[[-865,-1030],[-770,-1090],[-635,-1130],[-490,-1105],[-450,-1045],[-580,-1033],[-660,-1065],[-740,-1015],[-810,-980]]},
+ {name:'Supermotard du Cap Est',type:'road',track:true,category:'moto-supermot',id:'sm_cap_est',width:4.15,closed:true,profile:'supermot',difficulty:1,level:'Difficile',desc:'Circuit mixte · ligne droite, épingles, terre et petite bosse',spacing:27,dirtSegments:[4,5,6],jumpSegments:[6],points:[[970,35],[1140,20],[1205,75],[1180,150],[1090,200],[1030,165],[1100,115],[1030,85],[930,105],[915,55]]},
+ {name:'Accès Karting',type:'road',access:true,width:2.6,points:[[-150,-530],[-135,-440],[-133.32,-347.76]]},
+ {name:'Accès Mangrove',type:'road',access:true,width:2.55,points:[[-810,-980],[-790,-935],[-766.53,-885.97]]},
+ {name:'Accès Supermotard du Cap Est',type:'road',access:true,width:2.7,points:[[1140,20],[1220,13],[1296.89,16.87]]}
+);
 const courseCategories=[
  {id:'moto-road',label:'Moto · Route',color:'#f5cf77'},
  {id:'moto-dirt',label:'Moto · Tout-terrain',color:'#f09453'},
+ {id:'moto-supermot',label:'Moto · Supermotard',color:'#d2a2eb'},
  {id:'velo-road',label:'Vélo · Route',color:'#80d9ee'},
  {id:'velo-dirt',label:'VTT · Tout-terrain',color:'#a9df8b'},
  {id:'mixte',label:'Enduro historique',color:'#eb8650'}
@@ -265,7 +275,17 @@ function islandEdge(x,d){let nx=x/WORLD.rx,nd=d/WORLD.rd,t=Math.atan2(nd,nx);ret
 const gauss=(x,d,a,b,rx,rd)=>Math.exp(-sq((x-a)/rx)-sq((d-b)/rd));
 function rawH(x,d){let edge=islandEdge(x,d),land=smooth(-.04,.105,edge),mount=gauss(x,d,-420,420,460,510)*162+gauss(x,d,580,530,470,380)*101+gauss(x,d,-660,-260,480,400)*47+gauss(x,d,650,-570,550,450)*22;let rolling=(noise(x/95,d/95)-.5)*9+(noise(x/310,d/310)-.45)*16;return lerp(-5.5,Math.max(3,8+mount+rolling),land)}
 function cat(a,b,c,d,t){let t2=t*t,t3=t2*t;return [0,1].map(i=>.5*((2*b[i])+(-a[i]+c[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t2+(-a[i]+3*b[i]-3*c[i]+d[i])*t3))}
-function prepareRoutes(){for(let def of roadDefs){let ps=def.points,n=ps.length,poly=[],total=0;function get(i){return ps[def.closed?(i+n)%n:clamp(i,0,n-1)]}for(let i=0;i<(def.closed?n:n-1);i++){let a=get(i-1),b=get(i),c=get(i+1),d=get(i+2),steps=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/(def.type==='enduro'?2.1:def.id?4.5:9));for(let j=0;j<steps;j++)poly.push(cat(a,b,c,d,j/steps))}poly.push(def.closed?poly[0]:ps[n-1]);let rr={...def,poly,length:0,edges:[]};routes.push(rr);for(let i=0;i<poly.length-1;i++){let a=poly[i],b=poly[i+1],dx=b[0]-a[0],dd=b[1]-a[1],len=Math.hypot(dx,dd);if(len<.1)continue;let prev=poly[Math.max(0,i-1)],next=poly[Math.min(poly.length-1,i+2)],aDx=b[0]-prev[0],aDd=b[1]-prev[1],bDx=next[0]-a[0],bDd=next[1]-a[1],an=Math.hypot(aDx,aDd)||1,bn=Math.hypot(bDx,bDd)||1;let e={a,b,dx,dd,len,len2:len*len,route:rr,type:def.type,width:def.width||(def.type==='road'?4.2:2.55),ya:rawH(...a),yb:rawH(...b),offset:total,n0:[aDd/an,-aDx/an],n1:[bDd/bn,-bDx/bn]};total+=len;routeEdges.push(e);rr.edges.push(e);for(let ix=cell(Math.min(a[0],b[0])-30,EDGE_CELL);ix<=cell(Math.max(a[0],b[0])+30,EDGE_CELL);ix++)for(let id=cell(Math.min(a[1],b[1])-30,EDGE_CELL);id<=cell(Math.max(a[1],b[1])+30,EDGE_CELL);id++){let k=gridKey(ix,id);if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(e)}}rr.length=total}}
+function prepareRoutes(){for(let def of roadDefs){let ps=def.points,n=ps.length,poly=[],sourceSegments=[],total=0;function get(i){return ps[def.closed?(i+n)%n:clamp(i,0,n-1)]}for(let i=0;i<(def.closed?n:n-1);i++){let a=get(i-1),b=get(i),c=get(i+1),d=get(i+2),isDirt=def.dirtSegments?.includes(i),steps=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/(def.type==='enduro'||isDirt?2.1:def.id?4.5:9));for(let j=0;j<steps;j++){poly.push(cat(a,b,c,d,j/steps));sourceSegments.push(i)}}poly.push(def.closed?poly[0]:ps[n-1]);let rr={...def,poly,length:0,edges:[]};routes.push(rr);for(let i=0;i<poly.length-1;i++){let a=poly[i],b=poly[i+1],dx=b[0]-a[0],dd=b[1]-a[1],len=Math.hypot(dx,dd);if(len<.1)continue;let prev=poly[Math.max(0,i-1)],next=poly[Math.min(poly.length-1,i+2)],aDx=b[0]-prev[0],aDd=b[1]-prev[1],bDx=next[0]-a[0],bDd=next[1]-a[1],an=Math.hypot(aDx,aDd)||1,bn=Math.hypot(bDx,bDd)||1;let e={a,b,dx,dd,len,len2:len*len,route:rr,type:def.dirtSegments?.includes(sourceSegments[i])?'enduro':def.type,sourceSegment:sourceSegments[i],width:def.width||(def.type==='road'?4.2:2.55),ya:rawH(...a),yb:rawH(...b),offset:total,n0:[aDd/an,-aDx/an],n1:[bDd/bn,-bDx/bn]};total+=len;routeEdges.push(e);rr.edges.push(e);for(let ix=cell(Math.min(a[0],b[0])-30,EDGE_CELL);ix<=cell(Math.max(a[0],b[0])+30,EDGE_CELL);ix++)for(let id=cell(Math.min(a[1],b[1])-30,EDGE_CELL);id<=cell(Math.max(a[1],b[1])+30,EDGE_CELL);id++){let k=gridKey(ix,id);if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(e)}}rr.length=total;
+ if(def.dirtSegments?.length){
+  rr.dirtRanges=[];let current=null;
+  for(let e of rr.edges){
+   if(e.type==='enduro'){if(!current){current=[e.offset,e.offset+e.len];rr.dirtRanges.push(current)}else current[1]=e.offset+e.len;}
+   else current=null;
+  }
+  // The ramp is set in the middle of a chosen dirt segment, far from transitions.
+  rr.jumps=(def.jumpSegments||[]).flatMap(i=>{let seg=rr.edges.filter(e=>e.sourceSegment===i&&e.type==='enduro');if(!seg.length)return [];let a=seg[0].offset,b=seg.at(-1).offset+seg.at(-1).len;return b-a>35?[[(a+b)/2,.48,4.2,8.5]]:[]});
+ }
+}}
 prepareRoutes();
 function routeSample(r,offset){offset=clamp(offset,0,r.length);let ee=r.edges||routeEdges.filter(e=>e.route===r);let e=ee.find(e=>e.offset+e.len>=offset-1e-6)||ee[ee.length-1],t=clamp((offset-e.offset)/e.len,0,1);return {x:lerp(e.a[0],e.b[0],t),d:lerp(e.a[1],e.b[1],t),heading:Math.atan2(e.dx,e.dd),e,t,offset}}
 const enduroCourses=routes.filter(r=>Number.isInteger(r.course)).map(r=>{
@@ -290,12 +310,13 @@ function newCourse(r,def=r){
  checkpoints.push({...finish,name:'Arrivée',radius});
  let gain=0,loss=0,last=rawH(start.x,start.d);
  for(let a=startOffset+5;a<=finishOffset;a+=5){let g=routeSample(r,wrapOffset(a)),y=rawH(g.x,g.d);gain+=Math.max(0,y-last);loss+=Math.max(0,last-y);last=y}
- return {r,start,checkpoints,name:def.name,level:def.level,desc:def.desc,length:finishOffset-startOffset,category:def.category,key:'course_'+def.id,gain:Math.round(gain),loss:Math.round(loss)};
+ const dirtPct=def.category==='moto-supermot'?Math.round(100*r.edges.filter(e=>e.type!=='road').reduce((n,e)=>n+e.len,0)/r.length):null;
+ return {r,start,checkpoints,name:def.name,level:def.level,desc:def.desc,length:finishOffset-startOffset,dirtPct,category:def.category,key:'course_'+def.id,gain:Math.round(gain),loss:Math.round(loss)};
 }
 enduroCourses.push(newCourse(routes.find(r=>r.name==='Route des Vallées'),{id:'sprint_vallees',name:'Sprint des Vallées',category:'moto-road',level:'Intermédiaire',desc:'Route ouverte · longues accélérations et virages enchaînés',spacing:45}));
 for(let r of routes.filter(r=>r.id))enduroCourses.push(newCourse(r));
 let enduroId=0,enduroIndex=0,courseFilter='compatible';
-const courseAllowed=(course,b)=>course.category==='mixte'||(course.category.startsWith('velo-')?!!b.mtb:!b.mtb);
+const courseAllowed=(course,b)=>course.category==='mixte'||(course.category.startsWith('velo-')?!!b.mtb&&(!b.roadbike||course.category==='velo-road'):!b.mtb);
 const categoryFor=c=>courseCategories.find(x=>x.id===c.category);
 
 function trailRise(e,t,side){
@@ -311,6 +332,7 @@ function trailRise(e,t,side){
  else if(e.route.profile==='rally'){rollers*=.55;bump*=.38;rib*=.65;rut*=.55}
  else if(e.route.profile==='xc'){rollers*=.60;bump*=.58;rut*=.55}
  else if(e.route.profile==='dh'){rollers*=.80;bump*=.75;berm*=1.30}
+ else if(e.route.profile==='supermot'){rollers*=.36;bump*=.29;rib*=.55;rut*=.35;berm*=.55}
  let ramp=0,rampMask=0;
  for(let j of e.route.jumps||[]){const [at,height,rise,down]=j,delta=a-at;
   if(delta>=-rise-.9&&delta<=down+.9){
@@ -322,12 +344,14 @@ function trailRise(e,t,side){
   }
  }
  // The broad face is smooth under load; fine ruts/rollers fade into it.
- return (.31+((rollers+bump+rib-rut)*(1-rampMask*.93))+berm+ramp*(1-smooth(.72,1.0,Math.abs(u))))*(1-smooth(.94,1.12,Math.abs(side)/w));
+ let rise=(.31+((rollers+bump+rib-rut)*(1-rampMask*.93))+berm+ramp*(1-smooth(.72,1.0,Math.abs(u))))*(1-smooth(.94,1.12,Math.abs(side)/w));
+ if(e.route.dirtRanges){const range=e.route.dirtRanges.find(([b,z])=>a>=b-1e-5&&a<=z+1e-5);let blend=range?smooth(0,8,Math.min(a-range[0],range[1]-a)):0;rise=lerp(.28*(1-smooth(1,1.12,Math.abs(side)/w)),rise,blend);}
+ return rise;
 }
 function signedSide(near,x,d){return ((x-near.x)*near.e.dd-(d-near.d)*near.e.dx)/near.e.len}
 
 function edgeProject(e,x,d){let t=clamp(((x-e.a[0])*e.dx+(d-e.a[1])*e.dd)/e.len2,0,1),xx=e.a[0]+e.dx*t,dd=e.a[1]+e.dd*t;return {e,t,x:xx,d:dd,dist2:sq(x-xx)+sq(d-dd)}}
-function nearestRoute(x,d,far=false){let list=far?routeEdges:(roadIndex.get(gridKey(cell(x,EDGE_CELL),cell(d,EDGE_CELL)))||[]),best=null,rank=Infinity;for(let e of list){let t=clamp(((x-e.a[0])*e.dx+(d-e.a[1])*e.dd)/e.len2,0,1),xx=e.a[0]+e.dx*t,dd=e.a[1]+e.dd*t,dist2=sq(x-xx)+sq(d-dd),r=dist2-(e.type==='road'?1.0:0);if(r<rank){rank=r;best={e,t,x:xx,d:dd,dist2}}}if(best)best.dist=Math.sqrt(best.dist2);return best}
+function nearestRoute(x,d,far=false){let list=far?routeEdges:(roadIndex.get(gridKey(cell(x,EDGE_CELL),cell(d,EDGE_CELL)))||[]),best=null,rank=Infinity;for(let e of list){let t=clamp(((x-e.a[0])*e.dx+(d-e.a[1])*e.dd)/e.len2,0,1),xx=e.a[0]+e.dx*t,dd=e.a[1]+e.dd*t,dist2=sq(x-xx)+sq(d-dd),r=dist2-(e.type==='road'&&!e.route.dirtRanges&&!e.route.access?1.0:0)-(e.route.category==='moto-supermot'?.25:0);if(r<rank){rank=r;best={e,t,x:xx,d:dd,dist2}}}if(best)best.dist=Math.sqrt(best.dist2);return best}
 function h(x,d){let base=rawH(x,d),near=nearestRoute(x,d);if(!near||near.dist>17)return base;let y=lerp(near.e.ya,near.e.yb,near.t),w=near.e.width;return lerp(y,base,smooth(w+1,w+11,near.dist))}
 function roadHeight(x,d){let near=nearestRoute(x,d);if(!near)return 0;let w=near.e.width;
  if(near.e.type==='enduro'&&near.dist<w*1.12)return trailRise(near.e,near.t,signedSide(near,x,d));
@@ -390,7 +414,7 @@ function markerPost(m,g,side,finish=false,category='mixte'){
  // Little directional flag, visible from the path.
  m.box(x,y+1.08,z,.27,.15,.045,color,4,g.heading);
 }
-function createNear(tx,td){let key=gridKey(tx,td);if(chunks.has(key))return chunks.get(key);let x0=tx*CH,d0=td*CH,props=new Mesh(),roads=new Mesh();tileObstacles=[];let oldSeed=seed;seed=((tx+300)*19349663^(td+300)*83492791)>>>0;for(let e of tileEdges(x0,d0)){let w=e.width;if(e.type==='road'){roadRibbon(roads,e,-w-.65,w+.65,asphaltEdge,.18,25);roadRibbon(roads,e,-w,w,asphalt,.285,23);roadRibbon(roads,e,-w+.22,-w+.30,line,.31,26);roadRibbon(roads,e,w-.30,w-.22,line,.31,26);if(!e.route.track&&Math.floor(e.offset/8)%2===0)roadRibbon(roads,e,-.055,.055,line,.31,26,0,.65);if(e.route.id==='gp_cap'){let curb=hex(Math.floor(e.offset/5)%2?'d7d9d2':'b74237');for(let side of [-1,1])roadRibbon(roads,e,side<0?-w-.32:w-.22,side<0?-w+.22:w+.32,curb,.32,26)}if(Math.floor(e.offset/25)!==Math.floor((e.offset+e.len)/25)){let xx=e.a[0]+e.dd/e.len*(w+1.3),dd=e.a[1]-e.dx/e.len*(w+1.3),yy=h(xx,dd);props.box(xx,yy+.38,-dd,.10,.76,.10,hex('e4e6d5'));props.box(xx,yy+.67,-dd,.115,.09,.115,hex('414946'))}}else if(e.type==='enduro'){enduroRibbon(roads,e)}else{
+function createNear(tx,td){let key=gridKey(tx,td);if(chunks.has(key))return chunks.get(key);let x0=tx*CH,d0=td*CH,props=new Mesh(),roads=new Mesh();tileObstacles=[];let oldSeed=seed;seed=((tx+300)*19349663^(td+300)*83492791)>>>0;for(let e of tileEdges(x0,d0)){let w=e.width;if(e.type==='road'){roadRibbon(roads,e,-w-.65,w+.65,asphaltEdge,.18,25);roadRibbon(roads,e,-w,w,asphalt,.285,23);roadRibbon(roads,e,-w+.22,-w+.30,line,.31,26);roadRibbon(roads,e,w-.30,w-.22,line,.31,26);if(!e.route.track&&Math.floor(e.offset/8)%2===0)roadRibbon(roads,e,-.055,.055,line,.31,26,0,.65);if(e.route.id==='gp_cap'||e.route.category==='moto-supermot'){let curb=hex(Math.floor(e.offset/5)%2?'d7d9d2':'b74237');for(let side of [-1,1])roadRibbon(roads,e,side<0?-w-.32:w-.22,side<0?-w+.22:w+.32,curb,.32,26)}if(Math.floor(e.offset/25)!==Math.floor((e.offset+e.len)/25)){let xx=e.a[0]+e.dd/e.len*(w+1.3),dd=e.a[1]-e.dx/e.len*(w+1.3),yy=h(xx,dd);props.box(xx,yy+.38,-dd,.10,.76,.10,hex('e4e6d5'));props.box(xx,yy+.67,-dd,.115,.09,.115,hex('414946'))}}else if(e.type==='enduro'){enduroRibbon(roads,e)}else{
  roadRibbon(roads,e,-w,w,dirt,.30,24);roadRibbon(roads,e,-w,-w+.24,mul(dirt,.90),.306,24);roadRibbon(roads,e,w-.24,w,mul(dirt,.90),.306,24);
  roadRibbon(roads,e,-.99,-.48,mul(dirt,.87),.315,24);roadRibbon(roads,e,.48,.99,mul(dirt,.87),.315,24);
  }}
@@ -444,6 +468,10 @@ const BIKES=[
  {name:'HONDA',label:'Honda CRF 450 SM',num:'CRF 450 SM',reference:'CRF 450 · préparation supermotard',cc:449,mass:115,travelF:240,travelR:230,width:.87,body:'dc262e',trim:'e52d35',accent:'e8e9e6',rim:'171c20',fork:'b69d58',desc:'Préparation supermotard non officielle · roues 17 pouces, pneus route 120/70 et 150/60, disque avant 320 mm, suspensions abaissées et raffermies. Caractéristiques simulées.',power:40,drive:8.2,top:44.45,grip:1.16,spring:136,damping:17,steer:1.35,lift:1.27,kind:10,supermoto:true,imported:true,rF:.300,rR:.306,rimF:.2159,rimR:.2159,tyreF:.120,tyreR:.150,wheelbase:smMeta.wheelbase||1.52,smFrontSag,smRearSag,seat:.995,peg:.414,barY:1.265,dashY:1.173,dashZ:-.438,maxGear:5},
  {name:'DUCATI',label:'Ducati Hypermotard 950',num:'HYPERMOTARD 950',reference:'Ducati Hypermotard 950 (2019)',cc:937,mass:200,travelF:170,travelR:150,width:.92,body:'c81c2d',trim:'23272b',accent:'bc262c',rim:'24292d',fork:'34383c',desc:'Hypermotard 950 (2019) · bicylindre Testastretta 11°, cadre treillis rouge, monobras et deux échappements sous la selle. Modèle 3D fourni, roues 17 pouces et six rapports.',power:84,drive:8.4,top:61.11,grip:1.14,spring:144,damping:18,steer:1.21,lift:1.19,kind:11,ducati:true,imported:true,rF:DUCATI_DATA.meta.rF,rR:DUCATI_DATA.meta.rR,wheelbase:DUCATI_DATA.meta.wheelbase,rimF:.2159,rimR:.2159,tyreF:.120,tyreR:.180,seat:DUCATI_DATA.meta.seat[1],peg:DUCATI_DATA.meta.peg[1],barY:DUCATI_DATA.meta.bar[1],dashY:1.075,dashZ:-.462}
 
+,
+ {name:'TRACE',label:'Trace Aero R',num:'AERO R',reference:'Concept original · carbone aéro',cc:0,mass:7.8,travelF:8,travelR:6,width:.40,body:'872dca',trim:'232529',accent:'e4caff',rim:'23262a',desc:'Vélo route aéro : cadre profilé, cintre intégré, roues carbone hautes et pneus 28 mm.',power:.43,drive:2.1,top:21,grip:1.13,spring:220,damping:20,steer:1.30,lift:.82,kind:12,mtb:true,roadbike:true,rF:.34,rR:.34,rimF:.311,rimR:.311,tyreF:.028,tyreR:.028,wheelbase:1.005,seat:.91,peg:.285,barY:.805,dashY:.81,dashZ:-.48},
+ {name:'TRACE',label:'Trace Climb SL',num:'CLIMB SL',reference:'Concept original · grimpeur carbone',cc:0,mass:6.9,travelF:8,travelR:6,width:.40,body:'eae7dd',trim:'252a2d',accent:'ed6a36',rim:'282e31',desc:'Vélo de route léger : tubes fins, roues carbone basses, cassette de montagne et géométrie vive.',power:.44,drive:2.1,top:20,grip:1.12,spring:205,damping:19,steer:1.48,lift:.86,kind:13,mtb:true,roadbike:true,rF:.34,rR:.34,rimF:.311,rimR:.311,tyreF:.028,tyreR:.028,wheelbase:.985,seat:.925,peg:.285,barY:.83,dashY:.83,dashZ:-.48},
+ {name:'TRACE',label:'Trace Endurance GT',num:'ENDURANCE GT',reference:'Concept original · endurance',cc:0,mass:8.7,travelF:12,travelR:9,width:.42,body:'326e68',trim:'273339',accent:'d2bd86',rim:'25292b',desc:'Vélo endurance : position relevée, empattement long, pneus 32 mm et bidons pour les sorties longues.',power:.40,drive:2.0,top:19,grip:1.14,spring:185,damping:18,steer:1.26,lift:.83,kind:14,mtb:true,roadbike:true,rF:.344,rR:.344,rimF:.311,rimR:.311,tyreF:.032,tyreR:.032,wheelbase:1.045,seat:.935,peg:.292,barY:.89,dashY:.89,dashZ:-.48}
 ];
 // Transmission tuning. Internal motorcycle ratios follow published manuals;
 // effective rolling radii, shift points, resistance and speed caps are tuned
@@ -463,7 +491,10 @@ const TRANSMISSIONS=[
  // Fictional supermotard setup: CRF 5-speed box, longer final ratio for tarmac.
  {gears:[2.133,1.706,1.421,1.211,1.043],reduction:2.357*44/14,radius:.306,idle:2000,redline:11000,shift:10000,peak:7000,torque:50,top:160},
  // Hypermotard 950 MY2019: Ducati published ratios; RPM/rolling radius and top speed tuned for TRACE.
- {gears:[37/15,30/17,28/20,26/22,24/23,23/24],reduction:1.85*43/15,radius:.312,idle:1250,redline:10500,shift:9700,peak:7250,torque:96,top:220}
+ {gears:[37/15,30/17,28/20,26/22,24/23,23/24],reduction:1.85*43/15,radius:.312,idle:1250,redline:10500,shift:9700,peak:7250,torque:96,top:220},
+ {ring:50,cassette:[51,44,38,33,28,24,21,18,16,14,12,11],radius:.34,crankTorque:72,drag:.00152,top:86},
+ {ring:48,cassette:[56,48,42,36,31,27,23,20,17,15,13,11],radius:.34,crankTorque:76,drag:.00184,top:82},
+ {ring:46,cassette:[54,47,40,35,30,26,23,20,17,15,13,11],radius:.344,crankTorque:70,drag:.00205,top:78}
 ];
 for(let i=0;i<BIKES.length;i++){let c=BIKES[i],tr=TRANSMISSIONS[i];c.trans=tr;c.top=tr.top/3.6;c.maxGear=(tr.gears||tr.cassette).length}
 let bikeIndex=4,config=BIKES[4];
@@ -473,21 +504,34 @@ function motorTorque(c,rpm){let tr=c.trans,rel=rpm/tr.peak,points=[[0,.35],[.35,
 function motorForce(c,rpm,gear,speed){let tr=c.trans,ratio=tr.reduction*tr.gears[gear-1];return Math.min(motorTorque(c,rpm)*ratio*.91/tr.radius,c.power*1000*.91/Math.max(3.2,speed))}
 function driveResistance(c,speed,surface){
  let base=c.mtb?(surface==='ASPHALTE'?.075:surface==='TERRE'?.24:surface==='SABLE'?.78:.38):(surface==='ASPHALTE'?.21:surface==='TERRE'?.56:surface==='SABLE'?1.65:1.08);
- if(c.mtb)return base+c.trans.drag*speed*speed;
+ if(c.mtb)return base*(c.roadbike?(surface==='ASPHALTE'?.65:2.05):1)+c.trans.drag*speed*speed;
  let tr=c.trans,mass=c.mass+78,goalRPM=coupledRPM(tr,c.top,c.maxGear),limitDrive=motorForce(c,clamp(goalRPM,tr.idle,tr.redline),c.maxGear,c.top)/mass,drag=Math.max(.35,limitDrive*.96-.21)/(c.top*c.top);
  return base+drag*speed*speed
 }
 function shiftTransmission(s,c,to,delay){if(to===s.gear)return;s.gear=to;s.shiftTimer=delay;s.shiftCooldown=delay+(c.mtb?.16:.26)}
 // Actual wheel speed determines the engaged engine/crank speed; a brief
 // clutch/torque interruption accompanies each automatic shift.
-function drivetrainStep(s,c,gas,brake,relaunch,dt){
+function drivetrainStep(s,c,gas,brake,relaunch,dt,conditions={}){
  let tr=c.trans,mass=c.mass+78,drive=0;
+ // A touch throttle is on/off: learn intent over recent seconds instead of
+ // treating every brief press as full-sport. Load, gradient and cornering
+ // modify the shift targets while preserving each vehicle's published ratios.
+ const climb=smooth(.018,.15,Math.max(0,conditions.grade||0)),turn=smooth(.20,.80,Math.max(Math.abs(conditions.steerInput||0),Math.abs(s.lean||0)))*smooth(2,7,s.speed),wheelie=(s.wheelAngle||0)>.12;
+ const demandTarget=gas?1:0;
+ s.shiftDemand=lerp(s.shiftDemand??.28,demandTarget,1-Math.exp(-dt/(gas?1.45:.90)));
+ s.shiftKick=Math.max(0,(s.shiftKick||0)-dt);
+ if(gas&&!s.shiftGas&&s.speed>2.5)s.shiftKick=.80;
+ s.shiftGas=!!gas;
+ const intent=clamp(s.shiftDemand+climb*.20+turn*.12,0,1),sport=smooth(.30,.82,intent),holdGear=!!s.airborne||wheelie||(s.stoppieAngle||0)>.10;
+
  s.shiftTimer=Math.max(0,(s.shiftTimer||0)-dt);s.shiftCooldown=Math.max(0,(s.shiftCooldown||0)-dt);
  if(c.mtb){
   s.gear=clamp(s.gear||1,1,c.maxGear);
   if(s.speed<.45){s.gear=1;s.shiftTimer=s.shiftCooldown=0}
   let rpm=bikeCadence(tr,s.speed,s.gear);
-  if(!s.shiftCooldown){let up=relaunch?109:96,down=relaunch?76:57;if(s.gear<c.maxGear&&rpm>up)shiftTransmission(s,c,s.gear+1,.085);else if(s.gear>1&&rpm<down&&bikeCadence(tr,s.speed,s.gear-1)<up-7)shiftTransmission(s,c,s.gear-1,.10)}
+  if(!s.shiftCooldown&&!holdGear){let up=relaunch?109:lerp(87,101,sport),down=relaunch?76:lerp(53,66,climb*.65+sport*.35);
+   if(gas&&s.gear<c.maxGear&&rpm>up&&bikeCadence(tr,s.speed,s.gear+1)>down+6)shiftTransmission(s,c,s.gear+1,.085);
+   else if(s.gear>1&&rpm<down&&bikeCadence(tr,s.speed,s.gear-1)<up-7)shiftTransmission(s,c,s.gear-1,.10)}
   let linked=bikeCadence(tr,s.speed,s.gear),goal=gas?Math.max(linked,s.speed<1.6?(relaunch?44:32):0):0;
   s.cadence=lerp(s.cadence,clamp(goal,0,155),1-Math.exp(-dt*11));if(gas)s.pedalAngle=wrap(s.pedalAngle-s.cadence*TAU/60*dt);s.rpm=s.cadence*60;
   if(gas){
@@ -499,10 +543,21 @@ function drivetrainStep(s,c,gas,brake,relaunch,dt){
   else if(!s.gear){s.gear=1;s.shiftTimer=s.shiftCooldown=0}
   if(s.gear){
    let linked=coupledRPM(tr,s.speed,s.gear);
-   if(!s.shiftCooldown){
-    let up=gas?tr.shift:tr.redline*.94,down=tr.redline*(gas?.43:brake?.34:.32);
-    if(s.gear<c.maxGear&&linked>up)shiftTransmission(s,c,s.gear+1,.15);
-    else if(s.gear>1&&linked<down&&coupledRPM(tr,s.speed,s.gear-1)<up*.86)shiftTransmission(s,c,s.gear-1,.13)
+   if(!s.shiftCooldown&&!s.airborne){
+    // Normal riding shifts early; sustained throttle, climbs and corner exits
+    // use the original full-load shift point. Hysteresis prevents gear hunting.
+    let up=gas?lerp(tr.shift*.64,tr.shift,sport):tr.redline*.98;
+    if(turn>.40&&gas)up=Math.max(up,lerp(tr.shift*.80,tr.shift,turn));
+    if(wheelie)up=Math.max(up,tr.redline*.94);
+    up=Math.min(up,tr.redline*.985);
+    const down=tr.redline*(brake?lerp(.36,.44,sport):gas?lerp(.33,.51,sport):.30);
+    const nextRPM=s.gear<c.maxGear?coupledRPM(tr,s.speed,s.gear+1):0,lowerRPM=s.gear>1?coupledRPM(tr,s.speed,s.gear-1):Infinity;
+    // Kickdown only if a safe lower gear actually produces more available force.
+    const kick=gas&&s.shiftKick>0&&!wheelie&&(intent>.43||climb>.4)&&linked<tr.peak*lerp(.72,.93,sport)&&lowerRPM<tr.redline*.87&&
+     motorForce(c,clamp(lowerRPM,tr.idle,tr.redline),s.gear-1,s.speed)>motorForce(c,Math.max(tr.idle,linked),s.gear,s.speed)*1.12;
+    const ordinaryDown=linked<down&&lowerRPM<up*.89;
+    if((gas||!brake&&linked>tr.redline*.99)&&s.gear<c.maxGear&&linked>up&&nextRPM>down*1.08)shiftTransmission(s,c,s.gear+1,.15);
+    else if(!wheelie&&s.gear>1&&(kick||ordinaryDown)&&lowerRPM<tr.redline*.91)shiftTransmission(s,c,s.gear-1,.13);
    }
    linked=coupledRPM(tr,s.speed,s.gear);let launch=gas?tr.idle+tr.redline*.12*(1-smooth(0,7,s.speed)):tr.idle,goal=clamp(Math.max(linked,launch),tr.idle,tr.redline);
    s.rpm=lerp(s.rpm||tr.idle,goal,1-Math.exp(-dt*(s.shiftTimer>0?16:12)));
@@ -908,12 +963,13 @@ function legKnee(hip,foot){
  let toward=[0,0,-1],perp=unit(sub(toward,mul(along,dot(toward,along))));
  return add(add(hip,mul(along,x)),mul(perp,Math.sqrt(Math.max(.004,upper*upper-x*x))));
 }
-function renderCyclist(model,steering,crankPose,HM,bike){
- const dy=HM===MODEL_DATA[8].meta?-.115:0;draw(bike.torso,matmul(model,trans(0,dy,0)));
+function renderCyclist(model,steering,crankPose,HM,bike,weight=0,road=false){
+ const dy=road?HM.seat[1]-.98:HM===MODEL_DATA[8].meta?-.115:0,hipShift=road?HM.seat[2]-.278:0;
+ const pose=matmul(trans(0,dy,hipShift-weight*.055),pivot(rotX((road?-.41:0)-weight*.24),0,1.057,.278));draw(bike.torso,matmul(model,pose));
  for(let side of [-1,1]){
-  const pedal=side<0?HM.pedalL:HM.pedalR,foot=pointTransform(crankPose,pedal),ankle=add(foot,[0,.035,.045]);let hip=[side*.098,1.057+dy,.278],knee=legKnee(hip,ankle);
+  const pedal=side<0?HM.pedalL:HM.pedalR,foot=pointTransform(crankPose,pedal),ankle=add(foot,[0,.035,.045]);let hip=pointTransform(pose,[side*.098,1.057,.278]),knee=legKnee(hip,ankle);
   draw(bike.thigh,matmul(model,limbMatrix(hip,knee)));draw(bike.shin,matmul(model,limbMatrix(knee,ankle)));draw(bike.shoe,matmul(model,trans(...foot)));
-  let shoulder=[side*.144,1.284+dy,-.014],grip=pointTransform(steering,[side*(dy?.35:.354),HM.bar[1],HM.bar[2]]),elbow=[side*.255,1.136+dy,-.17];elbow=lerpVec(elbow,grip,.12);
+  let shoulder=pointTransform(pose,[side*.144,1.284,-.014]),grip=pointTransform(steering,[side*(road?HM.bar[0]:dy?.35:.354),HM.bar[1],HM.bar[2]]),elbow=lerpVec(shoulder,grip,.55);elbow[1]-=.075;elbow[0]+=side*.055;elbow=lerpVec(elbow,grip,.12);
   draw(bike.arm,matmul(model,limbMatrix(shoulder,elbow)));draw(bike.forearm,matmul(model,limbMatrix(elbow,grip)));draw(bike.hand,matmul(model,trans(...grip)));
  }
 }
@@ -959,10 +1015,10 @@ function tracerRiderSegments(cfg){
  arm.tube([0,0,0],[0,1,0],.073,.060,jacket,1,14);forearm.tube([0,0,0],[0,1,0],.060,.043,jacket,1,14);hand.ellipsoid(0,0,0,.050,.043,.058,hex('283136'),MAT.rubber,14,9);
  return {torso:tracerRiderMesh(cfg).upload(),rider:tracerRiderMesh(cfg,true).upload(),arm:arm.upload(),forearm:forearm.upload(),hand:hand.upload()};
 }
-function renderTracerRider(model,steering,HM,bike){
- draw(bike.torso,model);
+function renderTracerRider(model,steering,HM,bike,weight=0){
+ const pose=pivot(rotX(-weight*.22),0,HM.seat[1]+.08,HM.seat[2]||.24);draw(bike.torso,matmul(model,pose));
  for(let side of [-1,1]){
-  const shoulder=[side*.188,1.29,.223],hand=pointTransform(steering,[side*HM.bar[0],HM.bar[1],HM.bar[2]]);
+  const shoulder=pointTransform(pose,[side*.188,1.29,.223]),hand=pointTransform(steering,[side*HM.bar[0],HM.bar[1],HM.bar[2]]);
   let elbow=lerpVec([side*.302,1.185,-.04],hand,.14);
   draw(bike.arm,matmul(model,limbMatrix(shoulder,elbow)));draw(bike.forearm,matmul(model,limbMatrix(elbow,hand)));draw(bike.hand,matmul(model,trans(...hand)));
  }
@@ -974,7 +1030,7 @@ function ducatiRiderSegments(cfg){
  arm.tube([0,0,0],[0,1,0],.078,.065,j,1,14);forearm.tube([0,0,0],[0,1,0],.061,.045,j,1,14);hand.ellipsoid(0,0,0,.050,.043,.063,hex('202a2c'),MAT.rubber,14,9);
  return {rider:full.upload(),torso:torso.upload(),arm:arm.upload(),forearm:forearm.upload(),hand:hand.upload()};
 }
-function renderDucatiRider(model,steering,HM,bike){draw(bike.torso,model);for(let side of [-1,1]){const shoulder=[side*.197,HM.seat[1]+.384,.111],hand=pointTransform(steering,[side*HM.bar[0],HM.bar[1],HM.bar[2]]),elbow=lerpVec([side*.325,lerp(shoulder[1],HM.bar[1],.57),-.047],hand,.14);draw(bike.arm,matmul(model,limbMatrix(shoulder,elbow)));draw(bike.forearm,matmul(model,limbMatrix(elbow,hand)));draw(bike.hand,matmul(model,trans(...hand)))}}
+function renderDucatiRider(model,steering,HM,bike,weight=0){const pose=pivot(rotX(-weight*.22),0,HM.seat[1]+.08,HM.seat[2]||.24);draw(bike.torso,matmul(model,pose));for(let side of [-1,1]){const shoulder=pointTransform(pose,[side*.197,HM.seat[1]+.384,.111]),hand=pointTransform(steering,[side*HM.bar[0],HM.bar[1],HM.bar[2]]),elbow=lerpVec([side*.325,lerp(shoulder[1],HM.bar[1],.57),-.047],hand,.14);draw(bike.arm,matmul(model,limbMatrix(shoulder,elbow)));draw(bike.forearm,matmul(model,limbMatrix(elbow,hand)));draw(bike.hand,matmul(model,trans(...hand)))}}
 function supermotoWheel(cfg,front){
  const m=new Mesh(),r=front?cfg.rF:cfg.rR,rr=.2159,tyreW=front?cfg.tyreF:cfg.tyreR,rimW=front?.089:.108,hubW=front?.116:.152,sideH=r-rr;
  const rubber=hex('222629'),rubberSide=hex('292d30'),rim=hex('171c20'),spoke=hex('b5bab9'),red=hex('b51e2c'),alloy=hex('aeb4b6'),dark=hex('363c40');
@@ -1056,16 +1112,127 @@ function supermotoParts(cfg){
  return {rider:rider.upload(),fw:supermotoWheel(cfg,true),rw:supermotoWheel(cfg,false),caliper:caliper.upload(),chain:chain.upload()};
 }
 
-function makeBike(cfg){if(cfg.supermoto)return supermotoParts(cfg);if(cfg.ducati)return ducatiRiderSegments(cfg);if(cfg.tracer)return tracerRiderSegments(cfg);if(cfg.mtb)return cyclistSegments();if(cfg.hybrid)return hybridMotorcycle(cfg);if(cfg.imported){let rider=new Mesh();if(cfg.sport)sportRider(rider,cfg);else riderV5(rider,cfg);return {rider:rider.upload()}}let body=new Mesh(),front=new Mesh(),lower=new Mesh(),swing=new Mesh(),shock=new Mesh(),wind=new Mesh(),rider=new Mesh();frameV5(body,swing,shock,cfg);engineV5(body,cfg);skidV5(body,cfg);exhaustV5(body,cfg);tankAndPanels(body,cfg);tailV5(body,cfg);cockpitV5(body,front,wind,cfg);fairingBridgeV5(body,cfg);forkV5(body,front,lower,cfg);riderV5(rider,cfg);return {body:body.upload(),rider:rider.upload(),front:front.upload(),lower:lower.upload(),swing:swing.upload(),shock:shock.upload(),wind:wind.upload(),fw:wheelV5(cfg,true),rw:wheelV5(cfg,false)}}
+// Original road cycle frames. All dimensions in metres; no external model or image.
+function roadMeta(c){
+ const a=c.wheelbase/2,bb=[0,c.peg,.075],seat=[0,c.seat,.175],head=[0,c.barY-.075,-a+.12];
+ return {wheelbase:c.wheelbase,rF:c.rF,rR:c.rR,frontAxle:[0,c.rF,-a],rearAxle:[0,c.rR,a],crank:bb,pedalL:[-.105,bb[1]-.17,bb[2]],pedalR:[.105,bb[1]+.17,bb[2]],seat,bar:[c.width/2,c.barY,-a-.04],steer:head,pivot:bb,rake:.29};
+}
+function roadTube(m,a,b,rx,rz,col,mat=MAT.paint,n=18){
+ // Profile tube: round or aero-oval section, with the extrusion following the frame.
+ const u=unit(sub(b,a)),x=[1,0,0],v=unit(cross(x,u)),r=(p,t)=>add(p,add(mul(x,Math.cos(t)*rx),mul(v,Math.sin(t)*rz)));
+ for(let i=0;i<n;i++){let t=i*TAU/n,w=(i+1)*TAU/n,p=r(a,t),q=r(a,w),r1=r(b,w),u1=r(b,t),no=t=>unit(add(mul(x,Math.cos(t)/rx),mul(v,Math.sin(t)/rz)));m.tri(p,q,r1,col,mat,no(t),no(w),no(w));m.tri(p,r1,u1,col,mat,no(t),no(w),no(t))}
+}
+function roadWheel(c,front){
+ const m=new Mesh(),r=front?c.rF:c.rR,w=front?c.tyreF:c.tyreR,depth=c.kind===12?(front?.056:.066):c.kind===13?.031:.039,rr=.311;
+ const rubber=hex('222528'),carbon=hex('303338'),metal=hex('929b9d');
+ torus(m,r-w*.48,w*.48,w*.50,rubber,MAT.rubber,72,12);
+ // Deep-section rim with flat machined sidewall and softly rounded edge.
+ for(let side of [-1,1]){ringDisc(m,side*.012,rr-depth,rr,carbon,72);torus(m,rr-.004,.003,.013,hex('3c4043'),MAT.plastic,72,7);ringDisc(m,side*.013,rr-depth+.008,rr-depth+.010,hex(c.accent),72)}
+ const hubW=front?.050:.068;
+ m.tube([-hubW,0,0],[hubW,0,0],.017,.017,metal,MAT.alloy,20);
+ for(let i=0;i<(front?20:24);i++){let t=i*TAU/(front?20:24),side=i%2?1:-1,z=t+side*.13; m.tube([side*hubW*.71,.017*Math.cos(z),.017*Math.sin(z)],[0,(rr-depth)*Math.cos(t),(rr-depth)*Math.sin(t)],.00125,.00115,hex('6f7677'),MAT.metalDark,6)}
+ for(let i=0;i<2;i++){let x=-hubW-.006+i*.002;ringDisc(m,x,.052,.072,metal,48);for(let n=0;n<6;n++){let t=n*TAU/6;m.tube([x,.020*Math.cos(t),.020*Math.sin(t)],[x,.056*Math.cos(t+.13),.056*Math.sin(t+.13)],.004,.003,metal,MAT.alloy,6)}}
+ if(!front)for(let i=0;i<12;i++){let x=.025+i*.003,r0=.023+(11-i)*.00265;ringDisc(m,x,.017,r0,metal,32);ringDisc(m,x+.001,.017,r0,metal,32)}
+ return m.upload();
+}
+function roadBikeParts(c){
+ const H=roadMeta(c),b=new Mesh(),f=new Mesh(),cr=new Mesh(),pl=new Mesh(),pr=new Mesh(),black=hex('25292d'),silver=hex('a4acae'),paint=hex(c.body),accent=hex(c.accent),deep=c.kind===12,bb=H.crank,head=H.steer,st=[0,c.seat-.105,.15],ht=[0,head[1]+.055,head[2]+.016],hb=[0,head[1]-.095,head[2]-.033];
+ roadTube(b,bb,hb,deep?.032:.026,deep?.070:.037,paint);roadTube(b,st,ht,.019,deep?.038:.021,paint);roadTube(b,bb,st,.023,deep?.048:.026,paint);roadTube(b,hb,ht,.029,.031,paint);roadTube(b,st,[0,c.seat-.02,.175],.014,.019,hex('464b50'));for(let [pos,w,d] of [[bb,.031,.042],[ht,.027,.028],[hb,.030,.037],[st,.023,.027]])b.ellipsoid(...pos,w,.027,d,paint,MAT.paint,18,10);
+ for(let side of [-1,1]){
+  const drop=[side*.065,c.rR,H.rearAxle[2]],top=[side*.018,st[1]-(deep?.075:.015),st[2]];
+  b.tube([side*.035,bb[1],bb[2]],drop,deep?.014:.012,.008,paint,MAT.paint,14);b.tube(top,drop,.012,.007,paint,MAT.paint,14);
+  f.tube([side*.027,hb[1]-.014,hb[2]],[side*.051,c.rF+.12,H.frontAxle[2]+.035],deep?.023:.017,.014,paint,MAT.paint,16);f.tube([side*.051,c.rF+.12,H.frontAxle[2]+.035],[side*.055,c.rF,H.frontAxle[2]],.014,.009,paint,MAT.paint,12);
+ }
+ b.ellipsoid(0,c.seat-.012,.166,.071,.019,.120,hex('33383c'),MAT.rubber,28,12);b.tube([0,c.seat-.035,.13],[0,c.seat-.018,.22],.008,.008,silver,MAT.metalDark,10);b.ellipsoid(0,c.seat-.009,.073,.038,.014,.065,black,MAT.rubber,20,10);
+ f.tube([0,ht[1],ht[2]],[0,c.barY,H.bar[2]+.067],.018,.016,black,MAT.plastic,14);
+ for(let side of [-1,1]){
+  const x=side*H.bar[0],y=c.barY,z=H.bar[2];
+  tubePath(f,[[0,y,z+.065],[side*.10,y,z+.055],[x,y,z+.038],[x,y,z-.015],[x,y-.035,z-.063],[x,y-.11,z-.055],[x,y-.125,z+.018],[x,y-.121,z+.082]],.0115,black,MAT.rubber,12);
+  roundedCase(f,x,y+.012,z-.020,.033,.049,.058,black,MAT.plastic,.009);
+  tubePath(f,[[x,y-.008,z-.046],[x,y-.055,z-.062],[x,y-.079,z-.034]],.007,silver,MAT.alloy,8);
+ }
+ // Hubs, disc calipers and outer chain.
+ for(let [m,ax] of [[b,H.rearAxle],[f,H.frontAxle]])roundedCase(m,-.060,ax[1]+.063,ax[2]+.012,.025,.039,.037,black,MAT.metalDark,.006);
+ const crRad=.098;
+ cr.tube([-.08,bb[1],bb[2]],[.082,bb[1],bb[2]],.022,.022,silver,MAT.alloy,18);
+ for(let n=0;n<2;n++){const x=.068+n*.007,R=crRad+n*.011;for(let i=0;i<48;i++){let a=i*TAU/48,z=(i+1)*TAU/48;let pt=(r,t)=>[x,bb[1]+r*Math.cos(t),bb[2]+r*Math.sin(t)];cr.quad(pt(R-.012,a),pt(R,a),pt(R,z),pt(R-.012,z),silver,MAT.alloy)}}
+ for(let side of [-1,1]){let foot=side<0?H.pedalL:H.pedalR;cr.tube([side*.077,bb[1],bb[2]],[side*.096,foot[1],foot[2]],.014,.010,black,MAT.metalDark,12);let mesh=side<0?pl:pr;mesh.box(foot[0],foot[1],foot[2],.066,.015,.082,black,MAT.rubber)}
+ b.tube([.081,bb[1]+.108,bb[2]],[.061,H.rearAxle[1]+.047,H.rearAxle[2]],.004,.004,silver,MAT.metalDark,8);b.tube([.081,bb[1]-.108,bb[2]],[.061,H.rearAxle[1]-.047,H.rearAxle[2]],.004,.004,silver,MAT.metalDark,8);
+ // Real modeled bottles, cages, and a compact rear derailleur.
+ roundedCase(b,.077,H.rearAxle[1]-.078,H.rearAxle[2]+.018,.040,.10,.045,black,MAT.plastic,.007);b.ellipsoid(.077,H.rearAxle[1]-.125,H.rearAxle[2]+.01,.018,.026,.026,silver,MAT.alloy,12,8);
+ let bottleA=[0,.47,-.025],bottleB=[0,.65,.071];b.tube(bottleA,bottleB,.034,.033,accent,MAT.plastic,22);b.ellipsoid(...bottleA,.033,.026,.033,accent,MAT.plastic,18,10);b.ellipsoid(...bottleB,.032,.029,.032,accent,MAT.plastic,18,10);b.tube(bottleB,add(bottleB,[0,.025,.013]),.022,.019,black,MAT.plastic,14);
+ if(c.kind===14)b.tube([0,.52,-.125],[0,.66,-.20],.033,.031,hex('dfdfd6'),MAT.plastic,18);
+ return {...cyclistSegments(),body:b.upload(),front:f.upload(),fw:roadWheel(c,true),rw:roadWheel(c,false),crank:cr.upload(),pedalL:pl.upload(),pedalR:pr.upload(),meta:H};
+}
+// Sculpted protective clothing and articulated motorcyclist; body position is
+// independent of throttle. Feet and hands use fixed vehicle anchor points.
+function motorRiderParts(c){
+ const torso=new Mesh(),thigh=new Mesh(),shin=new Mesh(),boot=new Mesh(),arm=new Mesh(),forearm=new Mesh(),hand=new Mesh(),joint=new Mesh(),helmet=new Mesh();
+ const cloth=hex('353d43'),black=hex('22272c'),dark=hex('252e33'),panelC=hex(c.kind===4||c.supermoto?'b72e37':c.ducati?'a71927':c.sport?'b22b36':'626e65'),reflect=hex('c6c7bc'),shell=hex('e0e1dc'),visor=hex('253b4c');
+ // Anatomical shell: pelvis, waist, rib cage, shoulder and collar rings.
+ const rings=[[.00,.0,.135,.11],[.065,-.012,.173,.125],[.14,-.045,.158,.115],[.235,-.085,.180,.122],[.34,-.13,.205,.117],[.405,-.165,.160,.093],[.445,-.165,.073,.065]];
+ function pt(r,t){return [r[2]*Math.cos(t),r[0],r[1]+r[3]*Math.sin(t)]}
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<28;j++){let t=j*TAU/28,q=(j+1)*TAU/28,a=pt(rings[i],t),b=pt(rings[i],q),d=pt(rings[i+1],t),e=pt(rings[i+1],q),n=x=>unit([Math.cos(x),0,Math.sin(x)]);let co=(j>=1&&j<=5||j>=9&&j<=13)&&i>=2&&i<=4?panelC:cloth;torso.tri(a,b,e,co,1,n(t),n(q),n(q));torso.tri(a,e,d,co,1,n(t),n(q),n(t))}
+ torso.ellipsoid(0,.035,.01,.155,.095,.115,black,1,24,14);
+ torso.ellipsoid(0,.266,.041,.150,.152,.036,dark,1,22,12);
+ for(let i=0;i<4;i++){let y=.18+i*.052;torso.ellipsoid(0,y,.067,.107,.021,.014,black,1,18,8)}
+ torso.tube([0,.42,-.165],[0,.49,-.18],.060,.064,black,1,18);
+ for(let side of [-1,1]){
+  // Jacket seams, stretch panels, pockets and reflectors.
+  tubePath(torso,[[side*.142,.085,.035],[side*.151,.17,.029],[side*.19,.28,-.04],[side*.19,.365,-.12]],.004,black,1,7);
+  torso.box(side*.074,.345,.015,.11,.015,.009,reflect,MAT.plastic);
+  torso.box(side*.074,.19,-.165,.09,.055,.011,dark,1);torso.box(side*.074,.212,-.172,.092,.008,.006,black,1);
+ }
+ torso.tube([0,.12,-.16],[0,.40,-.268],.005,.004,black,MAT.plastic,8);
+ // Full-face helmet with shaped chin guard, curved smoked visor and hinges.
+ helmet.ellipsoid(0,0,0,.139,.161,.156,shell,MAT.paint,36,22);
+ angularHull(helmet,[[-.183,-.058,.164,.073],[-.148,-.088,.224,.098],[-.067,-.107,.249,.096],[.045,-.104,.208,.077],[.11,-.070,.125,.043]],shell,MAT.paint);
+ for(let i=0;i<24;i++)for(let j=0;j<8;j++){
+  const p=(u,v)=>{let a=-1.12+u/24*2.24,b=-.24+v/8*.62;return [.148*Math.sin(a)*Math.cos(b),.025+.164*Math.sin(b),-.169*Math.cos(a)*Math.cos(b)]};
+  const a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1),normal=q=>unit([q[0]/.148,(q[1]-.025)/.164,q[2]/.169]);helmet.tri(a,b,c,visor,MAT.plastic,normal(a),normal(b),normal(c));helmet.tri(a,c,d,visor,MAT.plastic,normal(a),normal(c),normal(d))
+ }
+ for(let side of [-1,1]){
+  roundBadge(helmet,side,.135,.038,-.012,.019,black);roundBadge(helmet,side,.14,.038,-.012,.008,hex('89949a'));
+  tubePath(helmet,[[side*.11,.111,-.07],[side*.132,.07,.00],[side*.126,.045,.086],[side*.08,.018,.137]],.007,panelC,MAT.paint,10);
+ }
+ for(let i=-1;i<=1;i++){helmet.box(i*.037,-.078,-.181,.020,.014,.006,black,MAT.plastic);helmet.box(i*.039,.139,-.043,.017,.007,.054,black,MAT.plastic)}
+ helmet.ellipsoid(0,-.005,.149,.063,.029,.010,black,MAT.plastic,18,10);
+ // Separate tapered limbs, shaped armor pads, ankle and wrist protection.
+ thigh.tube([0,0,0],[0,1,0],.100,.075,black,1,20);thigh.ellipsoid(0,.54,.035,.084,.33,.043,cloth,1,20,12);
+ shin.tube([0,0,0],[0,1,0],.076,.051,dark,1,18);shin.ellipsoid(0,.24,-.042,.068,.25,.035,black,MAT.plastic,16,12);
+ for(let i=0;i<3;i++)shin.box(0,.56+i*.083,-.045,.090,.018,.018,cloth,1);
+ roundedCase(boot,0,.015,-.052,.114,.103,.247,black,MAT.rubber,.022);boot.box(0,-.034,-.052,.115,.019,.249,hex('45494b'),MAT.rubber);boot.ellipsoid(0,.047,-.098,.052,.025,.060,dark,MAT.plastic,20,10);for(let i=0;i<3;i++)boot.box(0,.05,.024-i*.025,.09,.012,.014,cloth,1);
+ arm.tube([0,0,0],[0,1,0],.077,.059,cloth,1,18);arm.ellipsoid(0,.18,.021,.081,.22,.059,panelC,1,20,12);
+ forearm.tube([0,0,0],[0,1,0],.060,.043,cloth,1,18);forearm.ellipsoid(0,.25,.031,.060,.24,.028,dark,MAT.plastic,18,10);forearm.box(0,.74,.032,.083,.05,.013,reflect,MAT.plastic);
+ hand.ellipsoid(0,0,0,.047,.038,.06,black,MAT.rubber,22,14);
+ for(let i=0;i<4;i++)hand.ellipsoid(-.028+i*.018,.022,-.027,.009,.012,.022,cloth,MAT.plastic,12,8);
+ joint.ellipsoid(0,0,0,.077,.081,.072,dark,1,20,12);
+ return Object.fromEntries(Object.entries({torso,thigh,shin,boot,arm,forearm,hand,joint,helmet}).map(([k,v])=>[k,v.upload()]));
+}
+function renderMotorRider(model,steering,HM,c,b,weight=0){
+ const m=b.motion,seatZ=c.tracer?.40:c.sport?.40:c.ducati?HM.seat[2]:.24,hip=[0,c.seat+.045,seatZ-weight*.087],lean=(c.sport?-.43:c.tracer?-.12:0)-weight*.34;
+ const pose=matmul(trans(...hip),rotX(lean));draw(m.torso,matmul(model,pose));
+ const neck=pointTransform(pose,[0,.582,-.18]);draw(m.helmet,matmul(matmul(model,trans(...neck)),rotX(lean*.22)));
+ const bar=((c.tracer||c.ducati||c.supermoto||c.sport)&&HM.bar)||[c.kind===2?.44:c.kind===4?.40:.407,c.barY,c.imported&&!c.hybrid?-.20:-.296];
+ const peg=((c.tracer||c.ducati||c.sport)&&HM.peg)||[.216,c.peg,.17];
+ for(let side of [-1,1]){
+  const shoulder=pointTransform(pose,[side*.19,.355,-.13]),grip=pointTransform(steering,[side*(Math.abs(bar[0])||c.width*.43),bar[1],bar[2]]),elbow=lerpVec(shoulder,grip,.53);elbow[1]-=.075;elbow[0]+=side*.055;
+  const h=pointTransform(pose,[side*.128,.0,.0]),foot=[side*(Math.abs(peg[0])||.216),peg[1]+.045,peg[2]],knee=legKnee(h,foot);
+  draw(m.arm,matmul(model,limbMatrix(shoulder,elbow)));draw(m.forearm,matmul(model,limbMatrix(elbow,grip)));draw(m.hand,matmul(model,trans(...grip)));draw(m.joint,matmul(model,trans(...elbow)));
+  draw(m.thigh,matmul(model,limbMatrix(h,knee)));draw(m.shin,matmul(model,limbMatrix(knee,foot)));draw(m.joint,matmul(model,trans(...knee)));draw(m.boot,matmul(model,trans(...foot)));
+ }
+}
+function makeBike(cfg){const b=makeBikeBase(cfg);if(!cfg.mtb)b.motion=motorRiderParts(cfg);return b;}
+function makeBikeBase(cfg){if(cfg.roadbike)return roadBikeParts(cfg);if(cfg.supermoto)return supermotoParts(cfg);if(cfg.ducati)return ducatiRiderSegments(cfg);if(cfg.tracer)return tracerRiderSegments(cfg);if(cfg.mtb)return cyclistSegments();if(cfg.hybrid)return hybridMotorcycle(cfg);if(cfg.imported){let rider=new Mesh();if(cfg.sport)sportRider(rider,cfg);else riderV5(rider,cfg);return {rider:rider.upload()}}let body=new Mesh(),front=new Mesh(),lower=new Mesh(),swing=new Mesh(),shock=new Mesh(),wind=new Mesh(),rider=new Mesh();frameV5(body,swing,shock,cfg);engineV5(body,cfg);skidV5(body,cfg);exhaustV5(body,cfg);tankAndPanels(body,cfg);tailV5(body,cfg);cockpitV5(body,front,wind,cfg);fairingBridgeV5(body,cfg);forkV5(body,front,lower,cfg);riderV5(rider,cfg);return {body:body.upload(),rider:rider.upload(),front:front.upload(),lower:lower.upload(),swing:swing.upload(),shock:shock.upload(),wind:wind.upload(),fw:wheelV5(cfg,true),rw:wheelV5(cfg,false)}}
 
 const shadowMesh=new Mesh(),sn=[0,1,0],sc=hex('152026');function softShadow(m,cx,cz,rx,rz,opacity){let rings=[0,.24,.55,.80,1],fades=[1,.94,.52,.15,0];for(let j=0;j<4;j++)for(let i=0;i<48;i++){let a=i*TAU/48,b=(i+1)*TAU/48;let pt=(k,t)=>[cx+rx*rings[k]*Math.cos(t),.0004*j,cz+rz*rings[k]*Math.sin(t)],mat=k=>21-opacity*fades[k];for(let [k,t] of [[j,a],[j+1,a],[j+1,b],[j,a],[j+1,b],[j,b]])m.vert(pt(k,t),sn,sc,mat(k))}}softShadow(shadowMesh,0,0,.72,1.37,.37);softShadow(shadowMesh,0,-.76,.18,.31,.48);softShadow(shadowMesh,0,.76,.21,.33,.48);const bikeShadow=shadowMesh.upload();
-const bikes=Array(BIKES.length).fill(null),bikeCache=[];function getBike(i){if(!bikes[i])bikes[i]=makeBike(BIKES[i]);let at=bikeCache.indexOf(i);if(at>=0)bikeCache.splice(at,1);bikeCache.push(i);while(bikeCache.length>2){let k=bikeCache.shift();for(let part of Object.values(bikes[k]))gl.deleteBuffer(part.buffer);bikes[k]=null}return bikes[i]}let bike=getBike(4);
+const bikes=Array(BIKES.length).fill(null),bikeCache=[];function getBike(i){if(!bikes[i])bikes[i]=makeBike(BIKES[i]);let at=bikeCache.indexOf(i);if(at>=0)bikeCache.splice(at,1);bikeCache.push(i);while(bikeCache.length>2){let k=bikeCache.shift();for(let part of Object.values(bikes[k])){if(part.buffer)gl.deleteBuffer(part.buffer);else if(part===bikes[k].motion)for(let m of Object.values(part))gl.deleteBuffer(m.buffer)}bikes[k]=null}return bikes[i]}let bike=getBike(4);
 // A separate 3D workshop shared by the home screen and the selectable garage.
 const garageScene=(()=>{let m=new Mesh();const concrete=hex('646967'),wall=hex('25343a'),steel=hex('45595b'),dark=hex('1b292e'),stripe=hex('a4bf70');m.box(0,4.78,0,17,.15,17,hex('263238'),1);for(let x of [-4.3,0,4.3]){m.box(x,4.6,0,.60,.09,13.2,hex('333c40'),MAT.metalDark);m.box(x,4.54,0,.43,.035,12.9,hex('e8f4f3'),4)}m.box(0,-.055,0,17,.10,17,concrete,1);for(let i=-8;i<=8;i++){m.box(i,.001,0,.013,.002,16,hex('687472'),0);m.box(0,.001,i,16,.002,.013,hex('687472'),0)}m.box(0,2.4,-7.7,17,4.8,.22,wall,1);m.box(0,2.4,7.7,17,4.8,.22,wall,1);m.box(-8.0,2.4,0,.22,4.8,15.4,wall,1);m.box(8.0,2.4,0,.22,4.8,15.4,wall,1);for(let side of [-1,1]){m.box(side*7.85,1.08,0,.10,.135,15.2,stripe,4);m.box(0,1.08,side*7.55,16,.135,.10,stripe,4);m.box(side*7.85,.29,0,.10,.58,15.2,dark,1);m.box(0,.29,side*7.55,16,.58,.10,dark,1)}m.box(0,-.010,0,4.0,.03,3.8,hex('3b4949'),1);for(let side of [-1,1])m.box(side*1.98,.010,0,.04,.008,3.8,hex('d8dfce'),4);for(let z=-1.87;z<1.90;z+=.25)for(let side of [-1,1])m.box(side*1.74,.01,z,.28,.009,.105,hex('a9bd65'),4);for(let side of [-1,1]){m.box(side*6.5,1.08,-7.0,2.6,.18,.9,steel,3);m.box(side*6.5,.51,-7,2.6,.9,.82,hex('3e5a56'),3);for(let i=0;i<5;i++){m.box(side*6.5,.21+i*.16,-6.57,2.5,.13,.035,hex('657976'),3);m.box(side*6.5,.21+i*.16,-6.54,.30,.025,.02,hex('b7c3b9'),3)}m.box(side*6.5,2.15,-7.54,2.65,1.65,.06,hex('273b3b'),1);for(let c=0;c<5;c++)m.tube([side*6.5-1.0+c*.41,1.6,-7.46],[side*6.5-1.0+c*.41,2.66,-7.46],.028,.028,hex('93a5a0'),3,7)}m.box(0,2.68,-7.55,6.6,1.96,.07,hex('1d3335'),1);m.box(0,3.45,-7.48,6.50,.065,.016,stripe,4);for(let k=-2;k<=2;k++)m.box(k*1.1,2.55,-7.46,.75,.73,.027,hex(k%2?'496665':'637b71'),3);for(let side of [-1,1]){m.box(side*5.8,3.9,0,.28,.22,14.4,steel,3);m.box(side*5.8,3.78,0,.18,.04,13.8,hex('f0f3db'),4);m.box(side*4.6,2.7,7.55,3.1,1.4,.08,hex('97b5b1'),3);m.box(side*4.6,2.7,7.45,.07,1.4,.09,steel,3)}return m.upload()})();
 
 const lcdDigits=Array.from({length:10},(_,i)=>{let m=new Mesh(),digits=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgecd','abc','abcdefg','abfgcd'],segments={a:[0,.018,.018,.0037],b:[.009,.009,.0037,.016],c:[.009,-.009,.0037,.016],d:[0,-.018,.018,.0037],e:[-.009,-.009,.0037,.016],f:[-.009,.009,.0037,.016],g:[0,0,.018,.0037]};for(let k of digits[i]){let [x,y,w,h]=segments[k];m.box(x,y,0,w,h,.0015,hex('233e36'),4)}return m.upload()});
 let game='menu',mode='free',quality=0,soundOn=true,cameraMode=0,last=0,elapsed=0,frameCount=0,progress=0,finished=false,noticeTimer=0,clockStarted=false,eye=null,look=null;
-const inputs=Object.create(null),keys=Object.create(null),state={pedalAngle:0,cadence:0,shiftTimer:0,shiftCooldown:0,x:SPAWN.x,d:SPAWN.d,heading:SPAWN.heading,speed:0,steer:0,lean:0,spin:0,rpm:1200,gear:0,travel:0,maxD:0,surface:'ASPHALTE',accel:0,frontComp:0,rearComp:0,frontVel:0,rearVel:0,pitch:0,wheelAngle:0,wheelVel:0,wheelieTime:0,frontSpin:0,leanVel:0,slip:0,slipTime:0,drift:0,longForce:0,wheelRisk:0,airborne:false,airY:0,airVel:0,airGap:0,airPeak:0,airTime:0,airHeading:0,groundY:null,groundVy:0,landingAssist:0,crashT:0,crashSpeed:0,crashSide:1,crashHeading:0,crashReason:'',falls:0,bestWheelie:0,jumps:0};
+const inputs=Object.create(null),keys=Object.create(null),state={pedalAngle:0,cadence:0,shiftTimer:0,shiftCooldown:0,shiftDemand:.28,shiftKick:0,shiftGas:false,x:SPAWN.x,d:SPAWN.d,heading:SPAWN.heading,speed:0,steer:0,lean:0,spin:0,rpm:1200,gear:0,travel:0,maxD:0,surface:'ASPHALTE',accel:0,frontComp:0,rearComp:0,frontVel:0,rearVel:0,pitch:0,wheelAngle:0,wheelVel:0,riderWeight:0,stoppieAngle:0,stoppieVel:0,reverseSpeed:0,wheelieTime:0,frontSpin:0,leanVel:0,slip:0,slipTime:0,drift:0,longForce:0,wheelRisk:0,airborne:false,airY:0,airVel:0,airGap:0,airPeak:0,airTime:0,airHeading:0,groundY:null,groundVy:0,landingAssist:0,crashT:0,crashSpeed:0,crashSide:1,crashHeading:0,crashReason:'',falls:0,bestWheelie:0,jumps:0};
 function wrap(a){return Math.atan2(Math.sin(a),Math.cos(a))}function fmt(seconds){let s=Math.floor(seconds);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}function notify(msg){$('notice').textContent=msg;$('notice').classList.add('show');noticeTimer=2.8}function isHeld(key){return !!inputs[key]||!!keys[key]||(key==='wheelie'&&joystick.lift>.02)||(key==='left'&&joystick.x<-.02)||(key==='right'&&joystick.x>.02)}
 const directionTouches=new Map(),drivePointers=new Map();
 const joystick={id:null,x:0,lift:0,down:0};
@@ -1077,10 +1244,10 @@ hudMode=uiStorage.get('hud')==='full'?'full':'simple';joySize=uiStorage.get('joy
 function setHudMode(m){hudMode=m==='full'?'full':'simple';$('hud').classList.toggle('hud-full',hudMode==='full');$('hudMode').textContent=hudMode==='full'?'Complet':'Simple';uiStorage.set('hud',hudMode)}
 function setJoySize(m){joySize=m==='standard'?'standard':'large';release();$('hud').classList.toggle('joy-standard',joySize==='standard');$('joySize').textContent=joySize==='standard'?'Standard':'Grand';uiStorage.set('joy',joySize)}
 function setQuality(q){quality=q;$('quality').textContent=['Auto','Éco','Haute'][quality];uiStorage.set('quality',quality);resize()}
-const bikeGroups=['trail','trail','trail','road','enduro','mtb','mtb','road','mtb','road','road','road'];
-const groupLabels={trail:'Moto · Trail',road:'Moto · Route',enduro:'Moto · Enduro',mtb:'VTT · Tout-terrain'};
+const bikeGroups=['trail','trail','trail','road','enduro','mtb','mtb','road','mtb','road','road','road','cycle','cycle','cycle'];
+const groupLabels={trail:'Moto · Trail',road:'Moto · Route',enduro:'Moto · Enduro',mtb:'VTT · Tout-terrain',cycle:'Vélo · Route'};
 function showGarageFilter(filter,scroll=true){
- garageFilter=['all','trail','road','enduro','mtb'].includes(filter)?filter:'all';
+ garageFilter=['all','trail','road','enduro','mtb','cycle'].includes(filter)?filter:'all';
  document.querySelectorAll('[data-garage-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.garageFilter===garageFilter)));
  for(let j=0;j<BIKES.length;j++)$('bike'+j).hidden=garageFilter!=='all'&&bikeGroups[j]!==garageFilter;
  const list=document.querySelector('.garage-selector');if(list&&scroll){if(!$('bike'+bikeIndex).hidden){const b=$('bike'+bikeIndex);if(typeof b.offsetLeft==='number'){const x=b.getBoundingClientRect().left-list.getBoundingClientRect().left+list.scrollLeft;list.scrollLeft=Math.max(0,x-6)}}else list.scrollLeft=0;}
@@ -1105,6 +1272,7 @@ for(let type of ['pointerup','pointercancel','lostpointercapture'])joyPad.addEve
 $('controlMode').onclick=()=>setControlMode(controlMode==='joystick'?'buttons':'joystick');
 
 function readDirectionTouches(){
+ inputs.forward=Array.from(directionTouches.values()).some(p=>p.forward);
  for(let key of ['left','right','wheelie']){
   inputs[key]=Array.from(directionTouches.values()).some(p=>p[key]);
   const b=$(key==='wheelie'?'wheelieControl':key+'Control');b.classList.toggle('pressed',!!inputs[key]);
@@ -1119,11 +1287,11 @@ function release(){
 function updateDirectionTouch(t,x,y){const dx=x-t.x,dy=y-t.y;
  if(t.key==='wheelie'){
   t.left=dx< -15;t.right=dx>15;
-  if(dy>=20)t.wheelie=false;else if(dy<=10)t.wheelie=true;
+  if(dy>=20)t.wheelie=false;else if(dy<=10)t.wheelie=true;t.forward=dy>=20;
  }else{
   t.left=x<t.center-8;t.right=x>t.center+8
   // A small vertical slide, rather than a third touch, controls the original manual lift torque.
-  if(dy<=-18)t.wheelie=true;else if(dy>=-7)t.wheelie=false;
+  if(dy<=-18)t.wheelie=true;else if(dy>=-7)t.wheelie=false;t.forward=dy>=20;
  }
 }
 function directionStart(key,e){
@@ -1158,6 +1326,8 @@ ENGINE_PROFILES.push({...ENGINE_PROFILES[4],name:'Monocylindre 4 temps · 449 cm
 
 // Distinct 90-degree L-twin firing pattern; synthesized using the existing TRACE audio engine.
 ENGINE_PROFILES.push({name:'Bicylindre en L Testastretta · 937 cm³',fires:[0,270],weights:[1,.94],bore:1.31,decay:.023,resonance:78,edge:.61,idle:1250,max:10500,lowpass:625,level:1.0,sub:66,mid:241,rasp:785,metal:1550,intake:.31,crackle:.86,eq:4.1});
+for(const name of ['Route aéro · chaîne et roue libre','Route grimpeur · chaîne et roue libre','Endurance · chaîne et roue libre'])ENGINE_PROFILES.push({name,mtb:true,idle:0,max:155,level:0});
+
 
 const REF_RPM=3000,ENGINE_CYCLES=16;
 function rpmStations(p){return [p.idle,Math.round(p.idle+(p.max-p.idle)*.26),Math.round(p.idle+(p.max-p.idle)*.60),p.max]}
@@ -1211,6 +1381,9 @@ function makeOverrunBuffer(ctx,p){let len=Math.round(ctx.sampleRate*.21),buf=ctx
 // Bicycle drivetrain and contact sounds. Physical-inspired, generated locally;
 // click counts here tune the simulation rather than asserting exact OEM hub specs.
 const MTB_SOUND_PROFILES={
+ 12:{seed:127,hubRate:72,hubLevel:.29,chainLevel:.17,hubTone:3200,hubBody:1650,chainTone:1200,tire:.20,rough:.25},
+ 13:{seed:137,hubRate:54,hubLevel:.21,chainLevel:.16,hubTone:2630,hubBody:1410,chainTone:1100,tire:.20,rough:.27},
+ 14:{seed:147,hubRate:36,hubLevel:.16,chainLevel:.15,hubTone:2050,hubBody:1080,chainTone:980,tire:.25,rough:.32},
  5:{hubRate:52,hubTone:2350,hubBody:1250,chainTone:1020,hubLevel:.46,chainLevel:.57,tire:.45,rough:.62,seed:1731},
  6:{hubRate:110,hubTone:3100,hubBody:1700,chainTone:1370,hubLevel:.64,chainLevel:.54,tire:.65,rough:.83,seed:9631},
  8:{hubRate:78,hubTone:2650,hubBody:1460,chainTone:1150,hubLevel:.53,chainLevel:.59,tire:.58,rough:.74,seed:5123}
@@ -1394,7 +1567,7 @@ function renderCourseList(){
  $('enduroList').innerHTML=visible.map(({c,i})=>{
  const allowed=courseAllowed(c,config),record=getCourseRecord(c.key,bikeIndex),cat=categoryFor(c);
  const elev=c.legacy?'':(c.r.closed?' · +'+c.gain+' m D+':c.category==='velo-dirt'?' · −'+c.loss+' m D−':' · +'+c.gain+' m D+');
- return '<button class="course-card" id="course'+i+'" '+(allowed?'':'disabled')+' style="--course-color:'+cat.color+'"><span><small class="course-category">'+cat.label+'</small><strong>'+c.name+'</strong><small>'+c.level+' · '+formatDist(c.length)+elev+' · '+(c.r.closed?'Boucle':'Point à point')+'</small><small>'+c.desc+'</small>'+(allowed?(record?'<small class="course-record">Record : '+recordTime(record)+'</small>':''):'<small>Choisis un véhicule compatible au garage.</small>')+'</span><span class="course-arrow">'+(allowed?'›':'—')+'</span></button>';
+ return '<button class="course-card" id="course'+i+'" '+(allowed?'':'disabled')+' style="--course-color:'+cat.color+'"><span><small class="course-category">'+cat.label+'</small><strong>'+c.name+'</strong><small>'+c.level+' · '+formatDist(c.length)+elev+' · '+(c.r.closed?'Boucle':'Point à point')+'</small>'+(c.dirtPct!==null&&c.dirtPct!==undefined?'<small>'+String(100-c.dirtPct)+' % asphalte'+(c.dirtPct?' · '+c.dirtPct+' % terre':'')+' · CRF SM / Hypermotard conseillées</small>':'')+'<small>'+c.desc+'</small>'+(allowed?(record?'<small class="course-record">Record : '+recordTime(record)+'</small>':''):'<small>Choisis un véhicule compatible au garage.</small>')+'</span><span class="course-arrow">'+(allowed?'›':'—')+'</span></button>';
  }).join('');
  for(let {c,i} of visible)if(courseAllowed(c,config))$('course'+i).onclick=()=>{enduroId=i;begin('enduro')};
  $('courseCount').textContent=visible.length+' parcours';
@@ -1411,8 +1584,11 @@ function drawMap(mini){let el=$(mini?'minimap':'worldMap'),ctx=el.getContext('2d
  ctx.fillStyle='#235b64';ctx.fillRect(0,0,w,hh);ctx.beginPath();for(let i=0;i<=100;i++){let t=i*TAU/100,r=islandRadius(t),x=px(Math.cos(t)*WORLD.rx*r),y=py(Math.sin(t)*WORLD.rd*r);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();ctx.fillStyle='#66845a';ctx.fill();ctx.strokeStyle='#c9c3a0';ctx.lineWidth=mini?1.3:2*size;ctx.stroke();
  // Terrain contours and shaded mountain zones to distinguish the island's regions.
  ctx.save();ctx.globalAlpha=.19;for(let [x,d,rx,rd] of [[-420,420,460,510],[580,530,470,380],[-660,-260,480,400],[650,-570,550,450]]){for(let k=1;k<=3;k++){ctx.beginPath();ctx.ellipse(px(x),py(d),rx*zoom*(k/3),rd*zoom*(k/3),0,0,TAU);ctx.fillStyle=k===3?'#32563b':'#28472e';ctx.fill()}}ctx.restore();
- for(let r of routes){ctx.beginPath();for(let i=0;i<r.poly.length;i++){let p=r.poly[i];if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))}ctx.lineWidth=r.type==='enduro'?(mini?3.5:2.6*size):r.type==='road'?(mini?3.2:3.0*size):(mini?2:1.75*size);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=r.type==='enduro'?(mode==='enduro'&&r===enduroCourses[enduroId].r?'#ebfa8f':'#eb8650'):r.type==='road'?'#f0e2ba':'#d7a66e';if(r.id)ctx.strokeStyle=categoryFor(enduroCourses.find(c=>c.r===r)).color;if(r.type==='dirt')ctx.setLineDash(mini?[4,3]:[5*size,4*size]);else ctx.setLineDash([]);ctx.stroke()}ctx.setLineDash([]);
- if(mode==='enduro'){let c=enduroCourses[enduroId];ctx.beginPath();c.r.poly.forEach((p,i)=>{if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))});ctx.strokeStyle='#e7ff91';ctx.lineWidth=mini?4:4*size;ctx.stroke();if(!mini){for(let [i,g] of c.checkpoints.entries()){ctx.beginPath();ctx.arc(px(g.x),py(g.d),i===enduroIndex?3.5:1.5,0,TAU);ctx.fillStyle=i<enduroIndex?'#87ac6a':'#efffcb';ctx.fill()}}}
+ for(let r of routes){if(r.dirtRanges){ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=mini?3.5:3.0*size;ctx.setLineDash([]);ctx.beginPath();r.poly.forEach((p,i)=>{if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))});ctx.strokeStyle=categoryFor(enduroCourses.find(c=>c.r===r)).color;ctx.stroke();
+  // Overlay each contiguous dirt stretch without restarting dashes on individual edges.
+  for(let range of r.dirtRanges){const es=r.edges.filter(e=>e.type==='enduro'&&e.offset>=range[0]-1e-5&&e.offset<range[1]-1e-5);if(!es.length)continue;ctx.beginPath();ctx.moveTo(px(es[0].a[0]),py(es[0].a[1]));for(let e of es)ctx.lineTo(px(e.b[0]),py(e.b[1]));ctx.strokeStyle='#e3a65c';ctx.stroke();}continue;}
+  ctx.beginPath();for(let i=0;i<r.poly.length;i++){let p=r.poly[i];if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))}ctx.lineWidth=r.type==='enduro'?(mini?3.5:2.6*size):r.type==='road'?(mini?3.2:3.0*size):(mini?2:1.75*size);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=r.type==='enduro'?(mode==='enduro'&&r===enduroCourses[enduroId].r?'#ebfa8f':'#eb8650'):r.type==='road'?'#f0e2ba':'#d7a66e';if(r.id)ctx.strokeStyle=categoryFor(enduroCourses.find(c=>c.r===r)).color;if(r.type==='dirt')ctx.setLineDash(mini?[4,3]:[5*size,4*size]);else ctx.setLineDash([]);ctx.stroke()}ctx.setLineDash([]);
+ if(mode==='enduro'){let c=enduroCourses[enduroId];ctx.beginPath();c.r.poly.forEach((p,i)=>{if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))});ctx.strokeStyle='#e7ff91';ctx.lineWidth=mini?4:4*size;ctx.stroke();if(c.r.dirtRanges){ctx.lineWidth=mini?2:2*size;ctx.strokeStyle='#e3a65c';for(let range of c.r.dirtRanges){let es=c.r.edges.filter(e=>e.type==='enduro'&&e.offset>=range[0]-1e-5&&e.offset<range[1]-1e-5);if(!es.length)continue;ctx.beginPath();ctx.moveTo(px(es[0].a[0]),py(es[0].a[1]));for(let e of es)ctx.lineTo(px(e.b[0]),py(e.b[1]));ctx.stroke();}}if(!mini){for(let [i,g] of c.checkpoints.entries()){ctx.beginPath();ctx.arc(px(g.x),py(g.d),i===enduroIndex?3.5:1.5,0,TAU);ctx.fillStyle=i<enduroIndex?'#87ac6a':'#efffcb';ctx.fill()}}}
  let goal=activeGoal();if(goal){ctx.beginPath();ctx.moveTo(px(state.x),py(state.d));ctx.lineTo(px(goal.x),py(goal.d));ctx.setLineDash([6*size,4*size]);ctx.lineWidth=mini?1.5:2*size;ctx.strokeStyle='#dfff82';ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(px(goal.x),py(goal.d),mini?5:7*size,0,TAU);ctx.strokeStyle='#dfff82';ctx.lineWidth=2;ctx.stroke()}
  for(let i=0;i<POIS.length;i++){let p=POIS[i],x=px(p.x),y=py(p.d);if(x<-10||y<-10||x>w+10||y>hh+10)continue;ctx.beginPath();ctx.arc(x,y,mini?3.2:4.7*size,0,TAU);ctx.fillStyle=discovered.has(i)?'#d8fd79':'#d9ddd0';ctx.fill();ctx.strokeStyle='#243e35';ctx.lineWidth=1.3;ctx.stroke();if(!mini){ctx.font=`${11*size}px system-ui, sans-serif`;ctx.textAlign='left';ctx.lineWidth=3.0*size;ctx.strokeStyle='#284735';ctx.fillStyle='#f9f5dc';let label=p.name;let ox=x+7*size;if(ox+ctx.measureText(label).width>w-4)ox=x-7*size-ctx.measureText(label).width;ctx.strokeText(label,ox,y-7*size);ctx.fillText(label,ox,y-7*size)}}
  if(!mini&&!timedMode()){for(let c of enduroCourses.filter(c=>!c.legacy)){let x=px(c.start.x),y=py(c.start.d);ctx.fillStyle=categoryFor(c).color;ctx.strokeStyle='#203b36';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x-3*size,y-3*size,6*size,6*size);ctx.fill();ctx.stroke()}}
@@ -1423,7 +1599,7 @@ function openMap(from='playing'){mapReturn=from;showGame('map');refreshMapPanel(
 function garageOpen(from){setInspection(false);garageFrom=from;garageBefore=bikeIndex;orbitAngle=0;$('vehicleDetails').open=false;showGame('garage');showGarageFilter('all')}
 function garageExit(commit){setInspection(false);if(!commit)selectBike(garageBefore);else uiStorage.set('bike',bikeIndex);if(garageFrom==='playing'){resetBike(false);showGame('playing');notify('Retour au Port Azur · '+config.label)}else if(garageFrom==='enduroMenu')showEnduroMenu();else showGame('menu')}
 
-function resetBike(all=false){saveRideStats();release();let s=state,x=SPAWN.x,d=SPAWN.d,heading=SPAWN.heading;if(mode==='enduro'){let c=enduroCourses[enduroId],g=all||!enduroIndex?c.start:c.checkpoints[Math.min(enduroIndex-1,c.checkpoints.length-1)];x=g.x;d=g.d;heading=g.heading;}else if(!all){let n=nearestRoute(s.x,s.d,true);if(n){x=n.x;d=n.d;heading=Math.atan2(n.e.dx,n.e.dd);if(Math.cos(heading-s.heading)<0)heading=wrap(heading+PI)}}Object.assign(s,{x,d,heading,pedalAngle:0,cadence:0,shiftTimer:0,shiftCooldown:0,speed:0,steer:0,lean:0,spin:0,rpm:config.mtb?0:config.trans.idle,gear:config.mtb?1:0,surface:surfaceAt(x,d),accel:0,frontComp:0,rearComp:0,frontVel:0,rearVel:0,pitch:0,wheelAngle:0,wheelVel:0,wheelieTime:0,frontSpin:0,leanVel:0,slip:0,slipTime:0,drift:0,longForce:0,wheelRisk:0,airborne:false,airY:0,airVel:0,airGap:0,airPeak:0,airTime:0,airHeading:0,groundY:null,groundVy:0,landingAssist:0,crashT:0,crashSpeed:0,crashSide:1,crashHeading:0,crashReason:''});if(all){s.falls=0;s.bestWheelie=0;s.jumps=0;elapsed=0;progress=0;s.travel=0;s.maxD=0;finished=false;clockStarted=false;raceIndex=0;enduroIndex=0;waypoint=null}eye=null;look=null;release();if(worldReady){createNear(cell(x,CH),cell(d,CH));refreshObstacles(x,d)}}
+function resetBike(all=false){saveRideStats();release();let s=state,x=SPAWN.x,d=SPAWN.d,heading=SPAWN.heading;if(mode==='enduro'){let c=enduroCourses[enduroId],g=all||!enduroIndex?c.start:c.checkpoints[Math.min(enduroIndex-1,c.checkpoints.length-1)];x=g.x;d=g.d;heading=g.heading;}else if(!all){let n=nearestRoute(s.x,s.d,true);if(n){x=n.x;d=n.d;heading=Math.atan2(n.e.dx,n.e.dd);if(Math.cos(heading-s.heading)<0)heading=wrap(heading+PI)}}Object.assign(s,{x,d,heading,pedalAngle:0,cadence:0,shiftTimer:0,shiftCooldown:0,shiftDemand:.28,shiftKick:0,shiftGas:false,speed:0,steer:0,lean:0,spin:0,rpm:config.mtb?0:config.trans.idle,gear:config.mtb?1:0,surface:surfaceAt(x,d),accel:0,frontComp:0,rearComp:0,frontVel:0,rearVel:0,pitch:0,wheelAngle:0,wheelVel:0,riderWeight:0,stoppieAngle:0,stoppieVel:0,reverseSpeed:0,wheelieTime:0,frontSpin:0,leanVel:0,slip:0,slipTime:0,drift:0,longForce:0,wheelRisk:0,airborne:false,airY:0,airVel:0,airGap:0,airPeak:0,airTime:0,airHeading:0,groundY:null,groundVy:0,landingAssist:0,crashT:0,crashSpeed:0,crashSide:1,crashHeading:0,crashReason:''});if(all){s.falls=0;s.bestWheelie=0;s.jumps=0;elapsed=0;progress=0;s.travel=0;s.maxD=0;finished=false;clockStarted=false;raceIndex=0;enduroIndex=0;waypoint=null}eye=null;look=null;release();if(worldReady){createNear(cell(x,CH),cell(d,CH));refreshObstacles(x,d)}}
 function showGame(g){saveRideStats();stopEnginePreview();game=g;if(g!=='playing')setAudioSession(false);audioStateLabel();if(g!=='playing')$('notice').classList.remove('show');$('menu').hidden=g!=='menu';$('recordsMenu').hidden=g!=='records';$('enduroMenu').hidden=g!=='enduroMenu';$('garageMenu').hidden=g!=='garage';$('mapScreen').hidden=g!=='map';$('pauseMenu').hidden=g!=='pause'&&g!=='settings';const settingsOnly=g==='settings';$('pauseTitle').textContent=settingsOnly?'Réglages':'Pause';$('settingsBack').hidden=!settingsOnly;$('pauseRideActions').hidden=settingsOnly;$('pauseMapRow').hidden=settingsOnly;$('pauseRecordsRow').hidden=settingsOnly;$('home').hidden=settingsOnly;$('finishMenu').hidden=g!=='finish';$('fallMenu').hidden=g!=='fallen';$('hud').classList.toggle('active',g==='playing'||g==='pause'||g==='crash'||g==='fallen'||g==='map');$('hud').classList.toggle('driving',g==='playing');release();if(g==='menu'){mode='free';resetBike(true);cameraMode=0;eye=null;look=null}else if(g==='garage'||g==='settings'){eye=null;look=null}else if(g==='playing')activateSound()}
 function begin(m){if(!worldReady||m==='enduro'&&!courseAllowed(enduroCourses[enduroId],config))return;mode=m;resetBike(true);if(m==='race'){let e=routes[0].poly[1];state.heading=Math.atan2(e[0]-SPAWN.x,e[1]-SPAWN.d)}
  cameraMode=0;$('camera').textContent='Vue • 3e';$('modeLabel').textContent=mode==='enduro'?enduroCourses[enduroId].name.toUpperCase():mode==='race'?'CIRCUIT DU LITTORAL':'EXPLORATION LIBRE';showGame('playing');notify(mode==='enduro'?'Suis les balises vertes · '+enduroCourses[enduroId].checkpoints.length+' passages':mode==='race'?'Premier passage : '+POIS[racePoints[0]].name:'Explore librement · ouvre la carte pour choisir un lieu')
@@ -1438,7 +1614,7 @@ function suspensionStep(dt,accel,rough,frontH,rearH){let s=state,c=config,travel
  if(s.frontComp>travelF*.66||s.frontComp< -travelF*.30){s.frontComp=clamp(s.frontComp,-travelF*.30,travelF*.66);s.frontVel*= -.12}if(s.rearComp>travelR*.66||s.rearComp< -travelR*.30){s.rearComp=clamp(s.rearComp,-travelR*.30,travelR*.66);s.rearVel*= -.12}
  s.pitch=lerp(s.pitch,clamp(Math.atan2(frontH-rearH-s.frontComp+s.rearComp,wb),-.30,.30),1-Math.exp(-dt*11));
 }
-function triggerFall(reason,side=0){if(game!=='playing')return;saveRideStats();let s=state;s.falls++;s.crashT=0;s.crashReason=reason;s.crashSide=side||Math.sign(s.lean)||1;s.crashSpeed=s.speed*.40;s.crashHeading=s.heading;s.wheelieTime=0;s.airborne=false;s.airGap=0;s.airVel=0;s.groundY=null;cameraMode=0;$('camera').textContent='Vue • 3e';eye=null;look=null;game='crash';release();$('notice').classList.remove('show');if(typeof navigator!=='undefined'&&navigator.vibrate)try{navigator.vibrate([100,45,75])}catch(e){}}
+function triggerFall(reason,side=0){if(game!=='playing')return;saveRideStats();let s=state;s.falls++;s.crashT=0;s.crashReason=reason;s.crashSide=side||Math.sign(s.lean)||1;s.crashSpeed=s.speed*.40;s.crashHeading=s.heading;s.wheelieTime=0;s.stoppieAngle=0;s.stoppieVel=0;s.reverseSpeed=0;s.airborne=false;s.airGap=0;s.airVel=0;s.groundY=null;cameraMode=0;$('camera').textContent='Vue • 3e';eye=null;look=null;game='crash';release();$('notice').classList.remove('show');if(typeof navigator!=='undefined'&&navigator.vibrate)try{navigator.vibrate([100,45,75])}catch(e){}}
 function crashStep(dt){let s=state;s.crashT+=dt;if(clockStarted)elapsed+=dt;s.speed=Math.max(0,s.speed-dt*13);s.crashSpeed=Math.max(0,s.crashSpeed-15*dt);s.x+=Math.sin(s.crashHeading)*s.crashSpeed*dt;s.d+=Math.cos(s.crashHeading)*s.crashSpeed*dt;s.lean=lerp(s.lean,s.crashSide*1.48,1-Math.exp(-dt*6.8));s.pitch=lerp(s.pitch,0,1-Math.exp(-dt*6));s.wheelAngle=lerp(s.wheelAngle,0,1-Math.exp(-dt*5));s.rpm=lerp(s.rpm,config.mtb?0:config.trans.idle,dt*4);s.steer=lerp(s.steer,0,dt*4);if(s.crashT>=1.45){s.speed=0;s.gear=0;$('fallCount').textContent='CHUTE '+s.falls;$('fallReason').textContent=s.crashReason+(timedMode()?' · pénalité de 6 s à la reprise.':' · tu peux reprendre la route.');showGame('fallen')}}
 function flightStep(dt,fH,rH,liftAmount,brake,near){
  const s=state,c=config,wb=c.wheelbase||1.52,ax=wb/2,mid=(fH+rH)*.5,groundPitch=clamp(Math.atan2(fH-rH,wb),-.62,.62);
@@ -1457,7 +1633,7 @@ function flightStep(dt,fH,rH,liftAmount,brake,near){
    }
   }
   const ordinary=!onRamp&&prevV>(road?2.1:c.mtb?.85:1.0)&&prevV-rawV>(road?.34:.16);
-  if(s.landingAssist<=0&&s.speed>minSpeed&&s.wheelAngle<.13&&Math.abs(s.lean)<.76&&(ordinary||lip)){
+  if(s.landingAssist<=0&&s.speed>minSpeed&&s.wheelAngle<.13&&s.stoppieAngle<.05&&Math.abs(s.lean)<.76&&(ordinary||lip)){
    // Predict the unsupported centre height, comparing to both wheel contacts ahead.
    const t=lip?.22:.14,dist=s.speed*t;
    const future=(contactHeight(s.x+dx*(dist+ax),s.d+dd*(dist+ax))+contactHeight(s.x+dx*(dist-ax),s.d+dd*(dist-ax)))*.5;
@@ -1493,14 +1669,29 @@ function flightStep(dt,fH,rH,liftAmount,brake,near){
 }
 function physics(dt){
  const s=state,c=config,g=9.81,brake=isHeld('brake'),relaunch=c.mtb&&isHeld('relaunch')&&!brake,liftAmount=(inputs.wheelie||keys.wheelie)?1:joystick.lift,lift=liftAmount>.02&&!brake&&!relaunch,gas=(isHeld('gas')||relaunch)&&!brake,steerInput=clamp(((inputs.right||keys.right)?1:0)-((inputs.left||keys.left)?1:0)+joystick.x,-1,1);
+ const forwardAmount=Math.max(joystick.down,isHeld('forward')?1:0);
+ s.riderWeight=lerp(s.riderWeight||0,clamp(forwardAmount-liftAmount,-1,1),1-Math.exp(-dt*8));
  s.surface=surfaceAt(s.x,s.d);
+ // Low-speed backing by foot, not a motorcycle transmission gear.
+ const reverse=isHeld('reverse')&&!gas&&!brake&&!s.airborne&&s.wheelAngle<.07&&s.stoppieAngle<.07&&s.speed<.35;
+ if(reverse||s.reverseSpeed>.005){
+  s.reverseSpeed=lerp(s.reverseSpeed,reverse?1.35:0,1-Math.exp(-dt*(reverse?3:12)));if(s.reverseSpeed<.007)s.reverseSpeed=0;
+  if(s.speed<.35){s.speed=0;s.accel=0;s.longForce=0;s.steer=lerp(s.steer,steerInput,1-Math.exp(-dt*10));s.lean=lerp(s.lean,0,1-Math.exp(-dt*6));
+   s.heading=wrap(s.heading-Math.tan(s.steer*.55)*s.reverseSpeed*dt/(c.wheelbase||1.52));
+   const dx=-Math.sin(s.heading)*s.reverseSpeed*dt,dd=-Math.cos(s.heading)*s.reverseSpeed*dt,nx=s.x+dx,nd=s.d+dd;
+   if(surfaceAt(nx,nd)!=='EAU'&&Math.abs(nx)<WORLD.maxX&&Math.abs(nd)<WORLD.maxD&&!obstacles.some(o=>Math.hypot(o.x-nx+Math.sin(s.heading)*.35,o.d-nd+Math.cos(s.heading)*.35)<o.r+.20)){s.x=nx;s.d=nd;s.spin=wrap(s.spin+s.reverseSpeed*dt/c.rR);s.frontSpin=wrap(s.frontSpin+s.reverseSpeed*dt/c.rF)}
+   else s.reverseSpeed=0;
+   s.cadence=0;s.rpm=c.mtb?0:c.trans.idle;s.gear=c.mtb?1:0;s.groundY=null;s.stoppieAngle=0;s.wheelAngle=0;return;
+  }
+  s.reverseSpeed=0;
+ }
  if(s.surface==='EAU'&&(!s.airborne||s.airY<.25)){triggerFall((c.mtb?'Le vélo':'La moto')+' a atteint l’eau. Reprends sur la route la plus proche.');return}
  const wb=c.wheelbase||1.52,ax=wb/2,road=s.surface==='ASPHALTE',terrainGrip=road?.99:s.surface==='TERRE'?.73:s.surface==='SABLE'?.48:.53,tyre=road?(c.ducati?1.12:c.supermoto?1.15:c.kind===4?1.08:c.kind===1?.97:c.kind===3?.86:c.sport?1.12:c.tracer?1.08:1):(c.ducati?.77:c.supermoto?.79:c.kind===4?.76:c.kind===1?1.14:c.kind===3?1.22:c.sport?.75:c.tracer?.80:1);
- const mu=terrainGrip*c.grip*tyre,grip=mu*g,roll=driveResistance(c,s.speed,s.surface),dx=Math.sin(s.heading),dd=Math.cos(s.heading),f0=contactHeight(s.x+dx*ax,s.d+dd*ax),r0=contactHeight(s.x-dx*ax,s.d-dd*ax),grade=clamp((f0-r0)/wb,-.30,.30);
+ const mu=terrainGrip*c.grip*tyre*(c.roadbike&&!road?.65:1),grip=mu*g,roll=driveResistance(c,s.speed,s.surface),dx=Math.sin(s.heading),dd=Math.cos(s.heading),f0=contactHeight(s.x+dx*ax,s.d+dd*ax),r0=contactHeight(s.x-dx*ax,s.d-dd*ax),grade=clamp((f0-r0)/wb,-.30,.30);
  const wasAir=s.airborne;
- let engineDrive=drivetrainStep(s,c,gas,brake,relaunch,dt);
+ let engineDrive=drivetrainStep(s,c,gas,brake,relaunch,dt,{grade,steerInput});
  s.steer=lerp(s.steer,steerInput,1-Math.exp(-dt*(s.speed<3.5?10:5.6)));
- let wheelieFactor=1-.82*smooth(.06,.68,s.wheelAngle),angle=c.ducati?.85:c.supermoto?.89:c.mtb?.91:c.sport?.70:c.tracer?.78:.86;
+ let wheelieFactor=(1-.82*smooth(.06,.68,s.wheelAngle))*(1-.63*smooth(.04,.48,s.stoppieAngle||0)),angle=c.ducati?.85:c.supermoto?.89:c.mtb?.91:c.sport?.70:c.tracer?.78:.86;
  let lowYaw=Math.tan(angle*s.steer)*s.speed/wb,highYaw=s.steer*c.steer*(s.speed/(s.speed+1.10))*(.91-.33*smooth(7,28,s.speed)),desiredYaw=lerp(lowYaw,highYaw,smooth(1.8,6.2,s.speed))*wheelieFactor,rawLat=s.speed*desiredYaw;
  // Reserve lateral traction when steering: throttle/brake no longer consume nearly all available grip.
  const reserve=Math.min(Math.abs(rawLat),grip*(brake?.83:.91)),rearLoad=clamp(.52+s.accel*.64/(g*wb),.20,.95),longGrip=Math.min(grip*(brake?(c.supermoto?.96:.88):rearLoad*1.12),Math.sqrt(Math.max(.04,grip*grip-reserve*reserve)));
@@ -1522,18 +1713,26 @@ function physics(dt){
  s.heading=wrap(s.heading+yaw*dt);s.drift=lerp(s.drift,-Math.sign(steerInput||s.steer)*s.slip*.32,1-Math.exp(-dt*4));
  const velocityHeading=wasAir?s.airHeading:s.heading+s.drift;
  s.x+=Math.sin(velocityHeading)*s.speed*dt;s.d+=Math.cos(velocityHeading)*s.speed*dt;s.travel+=s.speed*dt;
- s.spin=wrap(s.spin-s.speed*dt/c.rR);if(wasAir||s.wheelAngle<.07)s.frontSpin=wrap(s.frontSpin-s.speed*dt/c.rF);else s.frontSpin=wrap(s.frontSpin-s.speed*dt/c.rF*Math.exp(-s.wheelieTime*.6));
+ s.spin=wrap(s.spin-s.speed*dt/c.rR*(1-.82*smooth(.03,.35,s.stoppieAngle||0)));if(wasAir||s.wheelAngle<.07)s.frontSpin=wrap(s.frontSpin-s.speed*dt/c.rF);else s.frontSpin=wrap(s.frontSpin-s.speed*dt/c.rF*Math.exp(-s.wheelieTime*.6));
  if(!wasAir){
   // Identical manual lift torque: CABRER alone never accelerates, RELANCER never lifts.
-  const canLift=lift&&s.speed>(c.mtb?1.6:2.7)&&s.speed<(c.mtb?14:25)&&s.surface!=='HERBE'&&s.surface!=='SABLE',oldAngle=s.wheelAngle,oldVel=s.wheelVel;
+  const canLift=lift&&s.stoppieAngle<.035&&s.speed>(c.mtb?1.6:2.7)&&s.speed<(c.mtb?14:25)&&s.surface!=='HERBE'&&s.surface!=='SABLE',oldAngle=s.wheelAngle,oldVel=s.wheelVel;
   if(canLift&&Math.abs(s.lean)<.40)s.wheelVel+=(1.68*c.lift*liftAmount-.36*s.wheelAngle-1.55*s.wheelVel)*dt;
-  else s.wheelVel+=((brake?-3.2:-1.65-1.10*joystick.down)-2.15*s.wheelAngle-1.9*s.wheelVel)*dt;
+  else s.wheelVel+=((brake?-3.2:-1.65-1.10*forwardAmount)-2.15*s.wheelAngle-1.9*s.wheelVel)*dt;
   s.wheelAngle+=s.wheelVel*dt;
   if(s.wheelAngle<=0){s.wheelAngle=0;if(oldAngle>0&&oldVel<-.25){s.frontVel+=Math.min(.95,Math.abs(oldVel)*.55);if(Math.abs(s.lean)>.89&&s.speed>12){triggerFall('Réception très déséquilibrée du wheeling.');return}}s.wheelVel=0}
   if(s.wheelAngle>.10){s.wheelieTime+=dt;s.bestWheelie=Math.max(s.bestWheelie,s.wheelieTime)}else if(s.wheelieTime>0){if(s.wheelieTime>.55)notify('Wheeling : '+s.wheelieTime.toFixed(1)+' s');s.wheelieTime=0}
-  if(s.wheelAngle>1.06){triggerFall('Wheeling trop haut : perte de l’équilibre.',s.lean<0?-1:1);return}
+  if(s.wheelAngle>1.14){triggerFall('Wheeling trop haut : perte de l’équilibre.',s.lean<0?-1:1);return}
   s.wheelRisk=clamp(s.wheelRisk+dt*(s.wheelAngle>.26&&Math.abs(s.lean)>.62&&s.speed>5?1:-2.5),0,2);
   if(s.wheelRisk>.32){triggerFall('Perte d’équilibre sur la roue arrière.');return}
+  // Front wheel lift is strictly manual weight transfer plus braking.
+  const nose=brake&&forwardAmount>.20&&s.speed>1.3&&s.wheelAngle<.055&&Math.abs(s.lean)<.40&&(road||(c.mtb&&!c.roadbike&&s.surface==='TERRE'));
+  const load=smooth(2.0,c.mtb?5.0:6.5,-s.accel);
+  if(nose)s.stoppieVel+=(3.6*forwardAmount*load-.72*s.stoppieAngle-2.0*s.stoppieVel)*dt;
+  else s.stoppieVel+=(-2.8-2.1*s.stoppieAngle-2.2*s.stoppieVel)*dt;
+  s.stoppieAngle=Math.max(0,s.stoppieAngle+s.stoppieVel*dt);if(s.stoppieAngle===0)s.stoppieVel=0;
+  if(s.stoppieAngle>.78||(s.stoppieAngle>.24&&Math.abs(s.lean)>.70)){triggerFall('Équilibre perdu sur la roue avant.');return}
+
  }
  let nx=Math.sin(s.heading),nd=Math.cos(s.heading),fH=contactHeight(s.x+nx*ax,s.d+nd*ax),rH=contactHeight(s.x-nx*ax,s.d-nd*ax),trail=nearestRoute(s.x,s.d);
  if(!wasAir){
@@ -1561,9 +1760,9 @@ function physics(dt){
  if(Math.abs(s.x)>WORLD.maxX||Math.abs(s.d)>WORLD.maxD){resetBike(false);notify(config.mtb?'Vélo replacé sur l’île':'Moto replacée sur l’île')}
  if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)$('notice').classList.remove('show')}
 }
-function updateHUD(){let s=state;$('speed').textContent=Math.round(s.speed*3.6);$('gear').textContent=config.mtb?'V'+(s.gear||1):s.gear?s.gear+'ᵉ':'N';$('gear').setAttribute('aria-label',config.mtb?'Vitesse '+(s.gear||1):s.gear?'Rapport '+s.gear:'Point mort');$('rpmLabel').textContent=config.mtb?Math.round(s.cadence||0)+' rpm':String(Math.round(s.rpm/50)*50);$('rpmLabel').setAttribute('aria-label',config.mtb?'Cadence '+Math.round(s.cadence||0)+' tours par minute':'Régime '+Math.round(s.rpm/50)*50+' tours par minute');$('surface').textContent=s.surface;let po=nearestPOI(s.x,s.d),near=nearestRoute(s.x,s.d);$('place').textContent=near&&(near.e.type==='enduro'||near.e.route.id)&&near.dist<near.e.width+4?near.e.route.name:po&&po.dist<145?po.p.name:near&&near.dist<near.e.width+4?near.e.route.name:'Hors piste';$('distance').textContent=mode==='enduro'?enduroIndex+'/'+enduroCourses[enduroId].checkpoints.length+' passages':mode==='race'?raceIndex+'/'+racePoints.length+' passages':formatDist(s.travel);let goal=activeGoal();$('waypointRow').hidden=!goal;if(goal){let angle=wrap(Math.atan2(goal.x-s.x,goal.d-s.d)-s.heading);$('waypointArrow').style.transform='rotate('+angle+'rad)';$('waypointText').textContent=goal.name+' · '+formatDist(Math.hypot(goal.x-s.x,goal.d-s.d))}$('nearGarage').hidden=!(game==='playing'&&mode==='free'&&Math.hypot(s.x-POIS[0].x,s.d-POIS[0].d)<85&&s.speed<1.5);$('discoverMini').textContent=discovered.size+'/'+POIS.length;$('time').textContent=fmt(elapsed);$('progress').style.width=(progress*100)+'%';document.querySelectorAll('#rpm b').forEach((b,i)=>b.classList.toggle('on',i<(config.mtb?(s.cadence||0)/13:s.rpm/config.trans.redline*10)));$('frontBar').style.width=clamp(30+100*s.frontComp/(config.travelF/1000),0,100)+'%';$('rearBar').style.width=clamp(30+100*s.rearComp/(config.travelR/1000),0,100)+'%';let warn=s.slip>.36||s.wheelAngle>.70||game==='crash'||game==='fallen';$('rideState').textContent=game==='crash'||game==='fallen'?'CHUTE':s.airborne?'EN L’AIR · '+s.airGap.toFixed(1)+' m':s.landingAssist>.22?'RÉCEPTION':s.wheelAngle>.70?'REPOSE LA ROUE · '+Math.round(s.wheelAngle*180/PI)+'°':s.wheelAngle>.10?'WHEELING '+Math.round(s.wheelAngle*180/PI)+'°':s.slip>.36?'GLISSADE · RALENTIS':'ADHÉRENCE STABLE';$('rideState').classList.toggle('warn',warn);$('rideState').classList.toggle('stable',game==='playing'&&!s.airborne&&s.landingAssist<=.22&&s.wheelAngle<=.10&&s.slip<=.36);}
-function selectBike(i){saveRideStats();stopEnginePreview();bikeIndex=i;config=BIKES[i];bike=getBike(i);setEquipmentLabels();if(config.imported)initHonda(i);$('engineType').textContent=ENGINE_PROFILES[i].name;$('gearSpec').textContent=config.maxGear+' rapports';$('topSpec').textContent=Math.round(config.top*3.6)+' km/h';if(audio){audio.master.gain.setTargetAtTime(0,audio.ctx.currentTime,.028);}$('menuTitle').innerHTML=config.name+' <em>'+config.num+'</em>';$('bikeDesc').textContent=config.desc;$('assetCredit').hidden=!config.imported;const credits={1:['espero7757','https://sketchfab.com/3d-models/ktm-790-adv-r-rally-2020-0ec0d02e4ae949ba8840207aca8e5c3c','CC BY'],2:['AXL Visual & Design','https://sketchfab.com/3d-models/motorbike-bmw-r-1200-gs-2d11344214434d5aa79452d1a15e90c4','CC BY'],3:['alban','https://sketchfab.com/models/5611ae9df1ef471da647a0d8b1e9c235/embed','Licence à vérifier'],7:['VTX','https://sketchfab.com/3d-models/honda-cbr650r-b9ec190f902d4180aa527659af3f5089','CC BY-NC-SA · adapté'],8:['Res1n','https://sketchfab.com/3d-models/enduro-bicycle-dh-79dfd2109aee44c8a0ec27dfb1d41c04','CC BY 4.0 · adapté'],4:['Jacobdesigns','https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315','CC BY 4.0']};if(i===11){$('assetCredit').textContent='Modèle 3D fourni · texture d’origine · licence à vérifier avant diffusion.';}else if(i===8||i===7){let [author,url,license]=credits[i];$('assetCredit').innerHTML='<a href="'+url+'" target="_blank" rel="noopener" style="color:inherit">'+author+'</a> · '+license;}else if(i===6){$('assetCredit').innerHTML='<a href="https://sketchfab.com/3d-models/santa-cruz-v10-downhill-mountain-bicycle-65e16e9785de4a019e35f599e47c9ee6" target="_blank" rel="noopener" style="color:inherit">Arsen Ismailov</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a> · adapté (géométrie, textures et animation)';}else if(config.supermoto){$('assetCredit').innerHTML='<a href="https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315" target="_blank" rel="noopener" style="color:inherit">Jacobdesigns</a> · CC BY 4.0 · préparation supermotard adaptée (roues, freinage, géométrie).';}else if(config.tracer){$('assetCredit').textContent='Concept original non officiel · modèle 3D fourni, version mobile articulée.';}else if(config.mtb){$('assetCredit').textContent='Modèle OBJ fourni · matériaux adaptés pour TRACE';}else if(config.imported){let [author,url,license]=credits[i];$('assetCredit').innerHTML='<a style="color:inherit" href="'+url+'" target="_blank" rel="noopener">'+author+'</a> · '+license;}$('cc').textContent=i===6?'29 / 27,5″':config.mtb?'27,5″':config.cc+' cm³';$('ccLabel').textContent=config.mtb?'Roues approx.':'Cylindrée';$('powerLabel').textContent=config.mtb?'Effort approx.':'Puissance';$('gasControl').innerHTML=config.mtb?'<span>↻</span>PÉDALER':'<span>+</span>GAZ';$('gasControl').setAttribute('aria-label',config.mtb?'Pédaler':'Accélérer');$('relaunchControl').hidden=!config.mtb;inputs.relaunch=keys.relaunch=false;drivePointers.get($('relaunchControl'))?.clear();$('relaunchControl').classList.remove('pressed');setPreviewButton();$('mass').textContent=config.mass+' kg';$('travelSpec').textContent=config.travelF+' mm';$('powerSpec').textContent=config.mtb?Math.round(config.power*1000)+' W':String(config.power).replace('.',',')+' kW';$('homeBike').textContent=config.label;$('homeBikeType').textContent=config.supermoto?'Moto · Supermotard':groupLabels[bikeGroups[i]];$('statPower').style.width=clamp(config.power/107*100,12,100)+'%';$('statAgility').style.width=clamp(config.steer/1.2*100,12,100)+'%';$('statOffroad').style.width=clamp(config.travelF/305*100,12,100)+'%';$('statStability').style.width=clamp(config.mass/260*100,12,100)+'%';$('bikeName').textContent=config.label.toUpperCase();for(let j=0;j<BIKES.length;j++)$('bike'+j).setAttribute('aria-pressed',j===i?'true':'false');eye=null;look=null;}for(let i=0;i<BIKES.length;i++)$('bike'+i).onclick=()=>selectBike(i);$('customMirrors').onclick=()=>toggleEquipment('mirrors');$('customLuggage').onclick=()=>toggleEquipment('luggage');$('customFinish').onclick=()=>toggleEquipment('finish');$('garageOpen').onclick=()=>garageOpen('menu');document.querySelectorAll('[data-garage-filter]').forEach(b=>b.onclick=()=>showGarageFilter(b.dataset.garageFilter));$('settingsOpen').onclick=()=>showGame('settings');$('settingsBack').onclick=()=>showGame('menu');$('hudMode').onclick=()=>setHudMode(hudMode==='simple'?'full':'simple');$('joySize').onclick=()=>setJoySize(joySize==='large'?'standard':'large');$('nearGarage').onclick=()=>garageOpen('playing');$('garageConfirm').onclick=()=>garageExit(true);$('garageBack').onclick=()=>garageExit(false);$('orbit').onclick=()=>{orbitAngle+=PI/4;eye=null;look=null};$('listenEngine').onclick=startEnginePreview;$('focusSound').onclick=startEnginePreview;$('inspect').onclick=()=>setInspection(true);$('focusClose').onclick=()=>setInspection(false);$('focusOrbit').onclick=$('orbit').onclick;$('garageMenu').addEventListener('pointerdown',e=>{if(!inspection||game!=='garage'||e.target.closest('button'))return;dragOrbit={id:e.pointerId,x:e.clientX,angle:orbitAngle};$('garageMenu').setPointerCapture(e.pointerId)});$('garageMenu').addEventListener('pointermove',e=>{if(!dragOrbit||dragOrbit.id!==e.pointerId)return;orbitAngle=dragOrbit.angle+(e.clientX-dragOrbit.x)*.012;eye=null;look=null});for(let type of ['pointerup','pointercancel','lostpointercapture'])$('garageMenu').addEventListener(type,()=>{dragOrbit=null});$('mapButton').onclick=()=>{if(game==='playing')openMap('playing')};$('pauseMap').onclick=()=>openMap('pause');$('mapClose').onclick=()=>showGame(mapReturn);$('clearWaypoint').onclick=()=>setWaypoint(null);$('worldMap').addEventListener('pointerdown',e=>{if(game!=='map'||!mapTransform||timedMode())return;let el=$('worldMap'),r=el.getBoundingClientRect(),t=mapTransform,xx=(e.clientX-r.left)*t.w/r.width,yy=(e.clientY-r.top)*t.hh/r.height,x=t.cx+(xx-t.offsetX)/t.zoom,d=t.cd-(yy-t.offsetY)/t.zoom,p=nearestPOI(x,d);if(p&&p.dist*t.zoom<18)setWaypoint(p.i);else if(rawH(x,d)>.15)setWaypoint({x,d,name:'Repère libre'});});$('recover').onclick=()=>{resetBike(false);if(timedMode()&&clockStarted)elapsed+=6;showGame('playing');notify((config.mtb?'Vélo relevé':'Moto relevée')+(timedMode()?' · +6 s':''))};$('fallHome').onclick=()=>showGame('menu');$('rpm').innerHTML='<b></b>'.repeat(10);$('start').onclick=()=>begin('free');$('race').onclick=()=>begin('race');$('enduroOpen').onclick=showEnduroMenu;$('enduroBack').onclick=()=>showGame('menu');$('resume').onclick=()=>showGame('playing');$('pause').onclick=()=>{if(game==='playing')showGame('pause')};$('restart').onclick=()=>begin(mode);$('home').onclick=()=>showGame('menu');$('finishHome').onclick=()=>showGame('menu');$('again').onclick=()=>begin(mode);$('reset').onclick=()=>{if(game!=='playing'&&game!=='pause')return;if(game==='pause')showGame('playing');resetBike(false);if(timedMode()&&clockStarted)elapsed+=5;notify((config.mtb?'Vélo replacé':'Moto replacée')+(timedMode()?' · +5 s':''))};function toggleCamera(){cameraMode=1-cameraMode;eye=null;look=null;$('camera').textContent=cameraMode?'Vue • 1re':'Vue • 3e'}$('camera').onclick=toggleCamera;$('audioHome').onclick=startEnginePreview;$('sound').onclick=()=>{if(!soundOn||!audio||audio.ctx.state!=='running'){soundOn=true;activateSound(true)}else{soundOn=false;setAudioSession(false)}audioStateLabel();audioTick()};$('quality').onclick=()=>setQuality((quality+1)%3);
-const mapping={ArrowLeft:'left',KeyQ:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyZ:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake',KeyE:'relaunch',ShiftLeft:'wheelie',ShiftRight:'wheelie',KeyX:'wheelie'};window.addEventListener('keydown',e=>{if(mapping[e.code]&&game==='playing'&&(mapping[e.code]!=='relaunch'||config.mtb)){e.preventDefault();keys[mapping[e.code]]=true}if(e.repeat)return;if(e.code==='Escape'){if(game==='playing')showGame('pause');else if(game==='pause')showGame('playing');else if(game==='settings')showGame('menu');else if(game==='map')showGame(mapReturn);else if(game==='records')showGame(recordsReturn);else if(game==='enduroMenu')showGame('menu');else if(game==='garage'){if(inspection)setInspection(false);else garageExit(false)}}if(e.code==='KeyM'){if(game==='playing')openMap('playing');else if(game==='map')showGame(mapReturn)}if(e.code==='KeyC'&&game==='playing')toggleCamera();if(e.code==='KeyR'&&game==='playing')$('reset').click()});window.addEventListener('keyup',e=>{if(mapping[e.code])keys[mapping[e.code]]=false});const directionPad=$('directionPad');
+function updateHUD(){let s=state;$('speed').textContent=Math.round((s.reverseSpeed||s.speed)*3.6);$('reverseControl').hidden=s.speed>.35||s.airborne||s.wheelAngle>.07||s.stoppieAngle>.07;$('gear').textContent=s.reverseSpeed>.04?'R':config.mtb?'V'+(s.gear||1):s.gear?s.gear+'ᵉ':'N';$('gear').setAttribute('aria-label',config.mtb?'Vitesse '+(s.gear||1):s.gear?'Rapport '+s.gear:'Point mort');$('rpmLabel').textContent=config.mtb?Math.round(s.cadence||0)+' rpm':String(Math.round(s.rpm/50)*50);$('rpmLabel').setAttribute('aria-label',config.mtb?'Cadence '+Math.round(s.cadence||0)+' tours par minute':'Régime '+Math.round(s.rpm/50)*50+' tours par minute');$('surface').textContent=s.surface;let po=nearestPOI(s.x,s.d),near=nearestRoute(s.x,s.d);$('place').textContent=near&&(near.e.type==='enduro'||near.e.route.id)&&near.dist<near.e.width+4?near.e.route.name:po&&po.dist<145?po.p.name:near&&near.dist<near.e.width+4?near.e.route.name:'Hors piste';$('distance').textContent=mode==='enduro'?enduroIndex+'/'+enduroCourses[enduroId].checkpoints.length+' passages':mode==='race'?raceIndex+'/'+racePoints.length+' passages':formatDist(s.travel);let goal=activeGoal();$('waypointRow').hidden=!goal;if(goal){let angle=wrap(Math.atan2(goal.x-s.x,goal.d-s.d)-s.heading);$('waypointArrow').style.transform='rotate('+angle+'rad)';$('waypointText').textContent=goal.name+' · '+formatDist(Math.hypot(goal.x-s.x,goal.d-s.d))}$('nearGarage').hidden=!(game==='playing'&&mode==='free'&&Math.hypot(s.x-POIS[0].x,s.d-POIS[0].d)<85&&s.speed<1.5);$('discoverMini').textContent=discovered.size+'/'+POIS.length;$('time').textContent=fmt(elapsed);$('progress').style.width=(progress*100)+'%';document.querySelectorAll('#rpm b').forEach((b,i)=>b.classList.toggle('on',i<(config.mtb?(s.cadence||0)/13:s.rpm/config.trans.redline*10)));$('frontBar').style.width=clamp(30+100*s.frontComp/(config.travelF/1000),0,100)+'%';$('rearBar').style.width=clamp(30+100*s.rearComp/(config.travelR/1000),0,100)+'%';let warn=s.slip>.36||s.wheelAngle>.76||s.stoppieAngle>.57||game==='crash'||game==='fallen';$('rideState').textContent=game==='crash'||game==='fallen'?'CHUTE':s.reverseSpeed>.04?'RECUL':s.stoppieAngle>.04?'STOPPIE '+Math.round(s.stoppieAngle*180/PI)+'°':s.airborne?'EN L’AIR · '+s.airGap.toFixed(1)+' m':s.landingAssist>.22?'RÉCEPTION':s.wheelAngle>.76?'REPOSE LA ROUE · '+Math.round(s.wheelAngle*180/PI)+'°':s.wheelAngle>.10?'WHEELING '+Math.round(s.wheelAngle*180/PI)+'°':s.slip>.36?'GLISSADE · RALENTIS':'ADHÉRENCE STABLE';$('rideState').classList.toggle('warn',warn);$('rideState').classList.toggle('stable',game==='playing'&&!s.airborne&&s.landingAssist<=.22&&s.wheelAngle<=.10&&s.slip<=.36);}
+function selectBike(i){saveRideStats();stopEnginePreview();bikeIndex=i;config=BIKES[i];bike=getBike(i);setEquipmentLabels();if(config.imported)initHonda(i);$('engineType').textContent=ENGINE_PROFILES[i].name;$('gearSpec').textContent=config.maxGear+' rapports';$('topSpec').textContent=Math.round(config.top*3.6)+' km/h';if(audio){audio.master.gain.setTargetAtTime(0,audio.ctx.currentTime,.028);}$('menuTitle').innerHTML=config.name+' <em>'+config.num+'</em>';$('bikeDesc').textContent=config.desc;$('assetCredit').hidden=!config.imported;const credits={1:['espero7757','https://sketchfab.com/3d-models/ktm-790-adv-r-rally-2020-0ec0d02e4ae949ba8840207aca8e5c3c','CC BY'],2:['AXL Visual & Design','https://sketchfab.com/3d-models/motorbike-bmw-r-1200-gs-2d11344214434d5aa79452d1a15e90c4','CC BY'],3:['alban','https://sketchfab.com/models/5611ae9df1ef471da647a0d8b1e9c235/embed','Licence à vérifier'],7:['VTX','https://sketchfab.com/3d-models/honda-cbr650r-b9ec190f902d4180aa527659af3f5089','CC BY-NC-SA · adapté'],8:['Res1n','https://sketchfab.com/3d-models/enduro-bicycle-dh-79dfd2109aee44c8a0ec27dfb1d41c04','CC BY 4.0 · adapté'],4:['Jacobdesigns','https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315','CC BY 4.0']};if(i===11){$('assetCredit').textContent='Modèle 3D fourni · texture d’origine · licence à vérifier avant diffusion.';}else if(i===8||i===7){let [author,url,license]=credits[i];$('assetCredit').innerHTML='<a href="'+url+'" target="_blank" rel="noopener" style="color:inherit">'+author+'</a> · '+license;}else if(i===6){$('assetCredit').innerHTML='<a href="https://sketchfab.com/3d-models/santa-cruz-v10-downhill-mountain-bicycle-65e16e9785de4a019e35f599e47c9ee6" target="_blank" rel="noopener" style="color:inherit">Arsen Ismailov</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a> · adapté (géométrie, textures et animation)';}else if(config.supermoto){$('assetCredit').innerHTML='<a href="https://sketchfab.com/3d-models/free-honda-crf-450-c80f0e732e844580af412958c9d67315" target="_blank" rel="noopener" style="color:inherit">Jacobdesigns</a> · CC BY 4.0 · préparation supermotard adaptée (roues, freinage, géométrie).';}else if(config.tracer){$('assetCredit').textContent='Concept original non officiel · modèle 3D fourni, version mobile articulée.';}else if(config.mtb){$('assetCredit').textContent='Modèle OBJ fourni · matériaux adaptés pour TRACE';}else if(config.imported){let [author,url,license]=credits[i];$('assetCredit').innerHTML='<a style="color:inherit" href="'+url+'" target="_blank" rel="noopener">'+author+'</a> · '+license;}$('cc').textContent=i===6?'29 / 27,5″':config.mtb?'27,5″':config.cc+' cm³';$('ccLabel').textContent=config.mtb?'Roues approx.':'Cylindrée';$('powerLabel').textContent=config.mtb?'Effort approx.':'Puissance';$('gasControl').innerHTML=config.mtb?'<span>↻</span>PÉDALER':'<span>+</span>GAZ';$('gasControl').setAttribute('aria-label',config.mtb?'Pédaler':'Accélérer');$('relaunchControl').hidden=!config.mtb;inputs.relaunch=keys.relaunch=false;drivePointers.get($('relaunchControl'))?.clear();$('relaunchControl').classList.remove('pressed');setPreviewButton();$('mass').textContent=config.mass+' kg';$('travelSpec').textContent=config.travelF+' mm';$('powerSpec').textContent=config.mtb?Math.round(config.power*1000)+' W':String(config.power).replace('.',',')+' kW';$('homeBike').textContent=config.label;$('homeBikeType').textContent=(config.supermoto||config.ducati)?'Moto · Supermotard':groupLabels[bikeGroups[i]];$('statPower').style.width=clamp(config.power/107*100,12,100)+'%';$('statAgility').style.width=clamp(config.steer/1.2*100,12,100)+'%';$('statOffroad').style.width=clamp(config.travelF/305*100,12,100)+'%';$('statStability').style.width=clamp(config.mass/260*100,12,100)+'%';$('bikeName').textContent=config.label.toUpperCase();for(let j=0;j<BIKES.length;j++)$('bike'+j).setAttribute('aria-pressed',j===i?'true':'false');eye=null;look=null;}for(let i=0;i<BIKES.length;i++)$('bike'+i).onclick=()=>selectBike(i);$('customMirrors').onclick=()=>toggleEquipment('mirrors');$('customLuggage').onclick=()=>toggleEquipment('luggage');$('customFinish').onclick=()=>toggleEquipment('finish');$('garageOpen').onclick=()=>garageOpen('menu');document.querySelectorAll('[data-garage-filter]').forEach(b=>b.onclick=()=>showGarageFilter(b.dataset.garageFilter));$('settingsOpen').onclick=()=>showGame('settings');$('settingsBack').onclick=()=>showGame('menu');$('hudMode').onclick=()=>setHudMode(hudMode==='simple'?'full':'simple');$('joySize').onclick=()=>setJoySize(joySize==='large'?'standard':'large');$('nearGarage').onclick=()=>garageOpen('playing');$('garageConfirm').onclick=()=>garageExit(true);$('garageBack').onclick=()=>garageExit(false);$('orbit').onclick=()=>{orbitAngle+=PI/4;eye=null;look=null};$('listenEngine').onclick=startEnginePreview;$('focusSound').onclick=startEnginePreview;$('inspect').onclick=()=>setInspection(true);$('focusClose').onclick=()=>setInspection(false);$('focusOrbit').onclick=$('orbit').onclick;$('garageMenu').addEventListener('pointerdown',e=>{if(!inspection||game!=='garage'||e.target.closest('button'))return;dragOrbit={id:e.pointerId,x:e.clientX,angle:orbitAngle};$('garageMenu').setPointerCapture(e.pointerId)});$('garageMenu').addEventListener('pointermove',e=>{if(!dragOrbit||dragOrbit.id!==e.pointerId)return;orbitAngle=dragOrbit.angle+(e.clientX-dragOrbit.x)*.012;eye=null;look=null});for(let type of ['pointerup','pointercancel','lostpointercapture'])$('garageMenu').addEventListener(type,()=>{dragOrbit=null});$('mapButton').onclick=()=>{if(game==='playing')openMap('playing')};$('pauseMap').onclick=()=>openMap('pause');$('mapClose').onclick=()=>showGame(mapReturn);$('clearWaypoint').onclick=()=>setWaypoint(null);$('worldMap').addEventListener('pointerdown',e=>{if(game!=='map'||!mapTransform||timedMode())return;let el=$('worldMap'),r=el.getBoundingClientRect(),t=mapTransform,xx=(e.clientX-r.left)*t.w/r.width,yy=(e.clientY-r.top)*t.hh/r.height,x=t.cx+(xx-t.offsetX)/t.zoom,d=t.cd-(yy-t.offsetY)/t.zoom,p=nearestPOI(x,d);if(p&&p.dist*t.zoom<18)setWaypoint(p.i);else if(rawH(x,d)>.15)setWaypoint({x,d,name:'Repère libre'});});$('recover').onclick=()=>{resetBike(false);if(timedMode()&&clockStarted)elapsed+=6;showGame('playing');notify((config.mtb?'Vélo relevé':'Moto relevée')+(timedMode()?' · +6 s':''))};$('fallHome').onclick=()=>showGame('menu');$('rpm').innerHTML='<b></b>'.repeat(10);$('start').onclick=()=>begin('free');$('race').onclick=()=>begin('race');$('enduroOpen').onclick=showEnduroMenu;$('enduroBack').onclick=()=>showGame('menu');$('resume').onclick=()=>showGame('playing');$('pause').onclick=()=>{if(game==='playing')showGame('pause')};$('restart').onclick=()=>begin(mode);$('home').onclick=()=>showGame('menu');$('finishHome').onclick=()=>showGame('menu');$('again').onclick=()=>begin(mode);$('reset').onclick=()=>{if(game!=='playing'&&game!=='pause')return;if(game==='pause')showGame('playing');resetBike(false);if(timedMode()&&clockStarted)elapsed+=5;notify((config.mtb?'Vélo replacé':'Moto replacée')+(timedMode()?' · +5 s':''))};function toggleCamera(){cameraMode=1-cameraMode;eye=null;look=null;$('camera').textContent=cameraMode?'Vue • 1re':'Vue • 3e'}$('camera').onclick=toggleCamera;$('audioHome').onclick=startEnginePreview;$('sound').onclick=()=>{if(!soundOn||!audio||audio.ctx.state!=='running'){soundOn=true;activateSound(true)}else{soundOn=false;setAudioSession(false)}audioStateLabel();audioTick()};$('quality').onclick=()=>setQuality((quality+1)%3);
+const mapping={ArrowLeft:'left',KeyQ:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyZ:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake',KeyE:'relaunch',KeyF:'forward',KeyB:'reverse',ShiftLeft:'wheelie',ShiftRight:'wheelie',KeyX:'wheelie'};window.addEventListener('keydown',e=>{if(mapping[e.code]&&game==='playing'&&(mapping[e.code]!=='relaunch'||config.mtb)){e.preventDefault();keys[mapping[e.code]]=true}if(e.repeat)return;if(e.code==='Escape'){if(game==='playing')showGame('pause');else if(game==='pause')showGame('playing');else if(game==='settings')showGame('menu');else if(game==='map')showGame(mapReturn);else if(game==='records')showGame(recordsReturn);else if(game==='enduroMenu')showGame('menu');else if(game==='garage'){if(inspection)setInspection(false);else garageExit(false)}}if(e.code==='KeyM'){if(game==='playing')openMap('playing');else if(game==='map')showGame(mapReturn)}if(e.code==='KeyC'&&game==='playing')toggleCamera();if(e.code==='KeyR'&&game==='playing')$('reset').click()});window.addEventListener('keyup',e=>{if(mapping[e.code])keys[mapping[e.code]]=false});const directionPad=$('directionPad');
 directionPad.addEventListener('pointerdown',e=>{let target=e.target.closest('[data-key]');if(!target||!['wheelie','left','right'].includes(target.dataset.key))return;e.preventDefault();directionStart(target.dataset.key,e)});
 directionPad.addEventListener('pointermove',e=>{let t=directionTouches.get(e.pointerId);if(!t)return;e.preventDefault();updateDirectionTouch(t,e.clientX,e.clientY);readDirectionTouches()});
 function finishDirection(e){if(directionTouches.delete(e.pointerId))readDirectionTouches()}
@@ -1588,8 +1787,13 @@ function shockBetween(top,bottom,moved){
  return pivot(matmul(matmul(rotX(a1),scale(1,k,1)),rotX(-a0)),...top);
 }
 function drawTransparent(mesh,m){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(mesh,m);gl.depthMask(true);gl.disable(gl.BLEND)}
-function render(dt,t){let preview=game==='menu'||game==='settings'||game==='garage'||game==='enduroMenu'||(game==='records'&&recordsReturn==='menu'),s=preview?{...state,x:0,d:0,heading:0,speed:0,lean:0,pitch:0,wheelAngle:0,frontComp:0,rearComp:0,steer:0,frontSpin:0,spin:0}:state,heading=s.heading,ax=(config.wheelbase||1.52)/2,ground=preview?0:contactHeight(s.x,s.d),fw=[Math.sin(heading),0,-Math.cos(heading)],rt=[Math.cos(heading),0,Math.sin(heading)],frontG=preview?0:contactHeight(s.x+fw[0]*ax,s.d-fw[2]*ax),rearG=preview?0:contactHeight(s.x-fw[0]*ax,s.d+fw[2]*ax),fallen=game==='crash'||game==='fallen',pitch=preview?0:s.pitch+(s.airborne?0:s.wheelAngle),roll=s.lean;
- let HM=config.imported?MODEL_DATA[bikeIndex].meta:HONDA_DATA.meta,py=config.imported?HM.pivot[1]:PIVOT_Y,pz=config.imported?HM.pivot[2]:PIVOT_Z,rearSwing=pivot(rotX(-Math.atan2(s.rearComp+(config.supermoto?config.smRearSag:0),ax-pz)),0,py,pz),lowerTravel=trans(0,s.frontComp,s.frontComp*(config.imported?.50:.30)),rLocal=pointTransform(rearSwing,(config.mtb||config.sport||config.tracer||config.supermoto||config.ducati)?HM.rearAxle:[0,config.rR,RAX]);let rotation=matmul(matmul(rotY(-heading),rotX(pitch)),rotZ(roll)),rearRot=pointTransform(rotation,rLocal),contactRadius=config.rR*Math.abs(Math.cos(roll))+(config.tyreR*.5)*Math.abs(Math.sin(roll)),rootY=(!preview&&s.airborne?s.airY-Math.sin(pitch)*ax:rearG)+contactRadius-rearRot[1];if(fallen)rootY=lerp(rootY,ground+.22,smooth(.12,1.05,s.crashT));let origin=[s.x,rootY,-s.d],model=matmul(trans(...origin),rotation),targetEye,targetLook,portrait=innerHeight>innerWidth;
+function render(dt,t){let preview=game==='menu'||game==='settings'||game==='garage'||game==='enduroMenu'||(game==='records'&&recordsReturn==='menu'),s=preview?{...state,x:0,d:0,heading:0,speed:0,lean:0,pitch:0,wheelAngle:0,riderWeight:0,stoppieAngle:0,reverseSpeed:0,frontComp:0,rearComp:0,steer:0,frontSpin:0,spin:0}:state,heading=s.heading,ax=(config.wheelbase||1.52)/2,ground=preview?0:contactHeight(s.x,s.d),fw=[Math.sin(heading),0,-Math.cos(heading)],rt=[Math.cos(heading),0,Math.sin(heading)],frontG=preview?0:contactHeight(s.x+fw[0]*ax,s.d-fw[2]*ax),rearG=preview?0:contactHeight(s.x-fw[0]*ax,s.d+fw[2]*ax),fallen=game==='crash'||game==='fallen',pitch=preview?0:s.pitch+(s.airborne?0:s.wheelAngle-(s.stoppieAngle||0)),roll=s.lean;
+ let HM=config.roadbike?bike.meta:config.imported?MODEL_DATA[bikeIndex].meta:HONDA_DATA.meta,py=config.imported?HM.pivot[1]:PIVOT_Y,pz=config.imported?HM.pivot[2]:PIVOT_Z,rearSwing=config.roadbike?identity():pivot(rotX(-Math.atan2(s.rearComp+(config.supermoto?config.smRearSag:0),ax-pz)),0,py,pz),lowerTravel=trans(0,s.frontComp,s.frontComp*(config.imported?.50:.30)),rLocal=pointTransform(rearSwing,(config.mtb||config.sport||config.tracer||config.supermoto||config.ducati)?HM.rearAxle:[0,config.rR,RAX]);let rotation=matmul(matmul(rotY(-heading),rotX(pitch)),rotZ(roll)),rearRot=pointTransform(rotation,rLocal),contactRadius=config.rR*Math.abs(Math.cos(roll))+(config.tyreR*.5)*Math.abs(Math.sin(roll)),rootY=(!preview&&s.airborne?s.airY-Math.sin(pitch)*ax:rearG)+contactRadius-rearRot[1];if(!preview&&!s.airborne&&s.stoppieAngle>.001){
+ let frontLoc=(config.mtb||config.sport||config.tracer||config.ducati||config.supermoto)?HM.frontAxle:[0,config.rF,FAX];
+ let travel=config.roadbike?[0,0,0]:config.ducati||config.tracer?mul(HM.steerAxis,s.frontComp):[0,s.frontComp+(config.supermoto?config.smFrontSag:0),(s.frontComp+(config.supermoto?config.smFrontSag:0))*.50];
+ let frontRot=pointTransform(rotation,add(frontLoc,travel)),frontGround=contactHeight(s.x+frontRot[0],s.d-frontRot[2]),radius=config.rF*Math.abs(Math.cos(roll))+(config.tyreF*.5)*Math.abs(Math.sin(roll));
+ rootY=frontGround+radius-frontRot[1];
+ }if(fallen)rootY=lerp(rootY,ground+.22,smooth(.12,1.05,s.crashT));let origin=[s.x,rootY,-s.d],model=matmul(trans(...origin),rotation),targetEye,targetLook,portrait=innerHeight>innerWidth;
  if(preview){let base=game==='garage'?(inspection?[portrait?3.60:2.58,portrait?1.63:1.27,portrait?-1.74:-1.28]:[portrait?3.77:3.18,portrait?1.71:1.52,portrait?-1.90:-1.55]):[portrait?(config.imported?-3.45:-3.2):-3.75,portrait?1.95:1.55,config.imported?(portrait?-2.20:-2.0):(portrait?1.35:1.55)];if(config.mtb)base=mul(base,.92);targetEye=add(origin,pointTransform(rotY(game==='garage'?orbitAngle:0),base));let right=unit(cross(sub(origin,targetEye),[0,1,0]));targetLook=inspection&&game==='garage'?add(origin,[0,config.mtb?.52:portrait?.61:.75,0]):add(origin,add([0,portrait?-.38:.72,0],mul(right,portrait?0:(game==='garage'?-.94:(config.imported?-1.12:-1.64)))));
  }else if(cameraMode&&!fallen){targetEye=pointTransform(model,config.mtb?[0,config.seat+.54,-.08]:[0,config.seat+.58,.235]);targetLook=add(targetEye,add(mul(fw,25),[0,Math.sin(pitch)*13-4.8,0]));}
  else {let dist=config.mtb?(portrait?3.7:3.55):config.imported?(portrait?4.3:4.15):(portrait?4.7:5.0),camHeight=config.imported?(portrait?2.25:1.95):(portrait?2.45:2.30);targetEye=add(origin,add(add(mul(fw,-dist),[0,camHeight+.35*s.wheelAngle,0]),mul(rt,fallen?1.75:(config.imported?1.80:1.10)+1.25*smooth(.10,.62,s.wheelAngle))));targetLook=add(origin,add(mul(fw,fallen?1.25:config.imported?(portrait?3.25:3.25):portrait?4.15:4.7),[0,fallen?.6:portrait?1.32:1.10,0]));}
@@ -1598,13 +1802,19 @@ function render(dt,t){let preview=game==='menu'||game==='settings'||game==='gara
  drawTransparent(bikeShadow,matmul(matmul(trans(s.x,ground+.016,-s.d),rotY(-heading)),config.mtb?scale(.75,1,.76):identity()));
 
  let steerVis=s.steer*lerp(config.mtb?.57:config.sport?.49:.56,.15,smooth(2,8,s.speed))*(1-.55*smooth(.05,.70,s.wheelAngle));
- if(config.mtb){
+ if(config.roadbike){
+ const steering=pivot(matmul(matmul(rotX(.29),rotY(-steerVis*1.25)),rotX(-.29)),...HM.steer),frontModel=matmul(model,steering),phase=preview?0:s.pedalAngle,crankPose=pivot(rotX(phase),...HM.crank),crankModel=matmul(model,crankPose);
+ draw(bike.body,model);draw(bike.front,frontModel);draw(bike.fw,matmul(matmul(frontModel,trans(...HM.frontAxle)),rotX(s.frontSpin)));draw(bike.rw,matmul(matmul(model,trans(...HM.rearAxle)),rotX(s.spin)));
+ draw(bike.crank,crankModel);draw(bike.pedalL,matmul(crankModel,pivot(rotX(-phase),...HM.pedalL)));draw(bike.pedalR,matmul(crankModel,pivot(rotX(-phase),...HM.pedalR)));
+ if(!preview&&!cameraMode&&!fallen)renderCyclist(model,steering,crankPose,HM,bike,s.riderWeight,true);
+ }
+ else if(config.mtb){
   const steerAngle=steerVis*1.25,angle=config.dh?.52:.39,steerRot=matmul(matmul(rotX(angle),rotY(-steerAngle)),rotX(-angle)),steering=pivot(steerRot,...HM.steer),frontModel=matmul(model,steering),lowerModel=matmul(frontModel,trans(0,s.frontComp,s.frontComp*(config.dh?.57:.43))),swingModel=matmul(model,rearSwing);
   const pedalPhase=preview?0:(s.pedalAngle||0),crankPose=pivot(rotX(pedalPhase),...HM.crank),crankModel=matmul(model,crankPose);
   const shockScale=clamp(1-s.rearComp/.27,.65,1.19),shockPose=config.dh?shockBetween(HM.shockTop,HM.shockBottom,pointTransform(rearSwing,HM.shockBottom)):pivot(scale(1,shockScale,1),...HM.shockTop);
   const cassettePose=matmul(swingModel,pivot(rotX(preview?0:(s.pedalAngle||0)*2.1),...HM.rearAxle));
   drawHonda(vp,eye,preview,{body:model,front:frontModel,lower:lowerModel,swing:swingModel,shock:matmul(model,shockPose),cassette:cassettePose,fw:matmul(lowerModel,pivot(rotX(s.frontSpin),...HM.frontAxle)),rw:matmul(swingModel,pivot(rotX(s.spin),...HM.rearAxle)),crank:crankModel,pedalL:matmul(crankModel,pivot(rotX(-pedalPhase),...HM.pedalL)),pedalR:matmul(crankModel,pivot(rotX(-pedalPhase),...HM.pedalR))});
-  if(!preview&&!cameraMode&&!fallen)renderCyclist(model,steering,crankPose,HM,bike);
+  if(!preview&&!cameraMode&&!fallen)renderCyclist(model,steering,crankPose,HM,bike,s.riderWeight);
  }
  else if(config.hybrid){
   drawHonda(vp,eye,preview,{body:model});
@@ -1622,13 +1832,13 @@ function render(dt,t){let preview=game==='menu'||game==='settings'||game==='gara
   const angle=HM.rake,steerRot=matmul(matmul(rotX(angle),rotY(-steerVis)),rotX(-angle)),steering=pivot(steerRot,...HM.steer),frontModel=matmul(model,steering);
   const axis=HM.steerAxis,travel=trans(axis[0]*s.frontComp,axis[1]*s.frontComp,axis[2]*s.frontComp),lowerModel=matmul(frontModel,travel),swingModel=matmul(model,rearSwing);
   drawHonda(vp,eye,preview,{body:model,front:frontModel,lower:lowerModel,swing:swingModel,fw:matmul(lowerModel,pivot(rotX(s.frontSpin),...HM.frontAxle)),rw:matmul(swingModel,pivot(rotX(s.spin),...HM.rearAxle))});
-  if(!preview&&!cameraMode&&!fallen)renderDucatiRider(model,steering,HM,bike);
+  
  }
  else if(config.tracer){
   const angle=HM.rake,steerRot=matmul(matmul(rotX(angle),rotY(-steerVis)),rotX(-angle)),steering=pivot(steerRot,...HM.steer),frontModel=matmul(model,steering);
   const axis=HM.steerAxis,travel=trans(axis[0]*s.frontComp,axis[1]*s.frontComp,axis[2]*s.frontComp),lowerModel=matmul(frontModel,travel),swingModel=matmul(model,rearSwing);
   drawHonda(vp,eye,preview,{body:model,front:frontModel,lower:lowerModel,swing:swingModel,fw:matmul(lowerModel,pivot(rotX(s.frontSpin),...HM.frontAxle)),rw:matmul(swingModel,pivot(rotX(s.spin),...HM.rearAxle))});
-  if(!preview&&!cameraMode&&!fallen)renderTracerRider(model,steering,HM,bike);
+  
  }
  else if(config.supermoto){
   const angle=.47,steerRot=matmul(matmul(rotX(angle),rotY(-steerVis)),rotX(-angle)),steering=pivot(steerRot,...HM.steer),frontModel=matmul(model,steering);
@@ -1654,8 +1864,10 @@ function render(dt,t){let preview=game==='menu'||game==='settings'||game==='gara
  let steering=pivot(rotY(-steerVis),0,config.barY-.08,-.43),frontModel=matmul(model,steering),lowerModel=matmul(frontModel,lowerTravel);draw(bike.front,frontModel);draw(bike.lower,lowerModel);draw(bike.fw,matmul(matmul(lowerModel,trans(0,config.rF,FAX)),rotX(s.frontSpin)));draw(bike.rw,matmul(matmul(matmul(model,rearSwing),trans(0,config.rR,RAX)),rotX(s.spin)));
  }
 
- if(!preview&&!cameraMode&&!fallen&&!config.mtb&&!config.tracer&&!config.ducati){draw(bike.rider,model)}else if(fallen){let slide=smooth(.12,1.0,s.crashT),riderPoint=add([s.x,ground+.09,-s.d],add(mul(rt,-s.crashSide*(.30+slide*1.95)),mul(fw,slide*1.2)));riderPoint[1]=contactHeight(riderPoint[0],-riderPoint[2])+.055+(.90*(1-slide));let riderRot=matmul(rotY(-s.crashHeading),rotZ(s.crashSide*lerp(.30,1.52,slide)));draw(bike.rider,matmul(trans(...riderPoint),riderRot))}
- if(!preview&&cameraMode&&!fallen&&(!config.imported||config.hybrid)){let digits=String(Math.round(s.speed*3.6)).padStart(3,'0');for(let i=0;i<3;i++)draw(lcdDigits[Number(digits[i])],matmul(model,trans(-.067+i*.026,config.dashY-.002,config.dashZ+.032)));draw(lcdDigits[s.gear],matmul(model,trans(.067,config.dashY-.002,config.dashZ+.032)))}if(!config.imported||config.hybrid)drawTransparent(bike.wind,model);
+ if(!preview&&!cameraMode&&!fallen&&!config.mtb){
+ const ra=config.ducati||config.tracer?HM.rake:config.sport?.43:config.imported?.47:0,turn=matmul(matmul(rotX(ra),rotY(-steerVis)),rotX(-ra)),at=config.imported?HM.steer:[0,config.barY-.08,-.43],steering=pivot(turn,...at);renderMotorRider(model,steering,HM,config,bike,s.riderWeight);
+ }else if(fallen){let slide=smooth(.12,1.0,s.crashT),riderPoint=add([s.x,ground+.09,-s.d],add(mul(rt,-s.crashSide*(.30+slide*1.95)),mul(fw,slide*1.2)));riderPoint[1]=contactHeight(riderPoint[0],-riderPoint[2])+.055+(.90*(1-slide));let riderRot=matmul(rotY(-s.crashHeading),rotZ(s.crashSide*lerp(.30,1.52,slide)));draw(bike.rider,matmul(trans(...riderPoint),riderRot))}
+ if(!preview&&cameraMode&&!fallen&&(!config.imported||config.hybrid)&&!config.roadbike){let digits=String(Math.round(s.speed*3.6)).padStart(3,'0');for(let i=0;i<3;i++)draw(lcdDigits[Number(digits[i])],matmul(model,trans(-.067+i*.026,config.dashY-.002,config.dashZ+.032)));draw(lcdDigits[s.gear],matmul(model,trans(.067,config.dashY-.002,config.dashZ+.032)))}if((!config.imported||config.hybrid)&&!config.roadbike)drawTransparent(bike.wind,model);
 }
 function loop(t){let dt=last?Math.min(.05,(t-last)/1000):.016;last=t;if(game==='playing'){if(frameCount%6===0)streamWorld(state.x,state.d);let ns=Math.ceil(dt/.010);for(let i=0;i<ns&&game==='playing';i++)physics(dt/ns)}else if(game==='crash')crashStep(dt);if(frameCount++%5===0){if(game==='playing'||game==='pause'||game==='crash'||game==='fallen'){updateHUD();drawMap(true)}}if(frameCount%2===0)audioTick();render(dt,t);requestAnimationFrame(loop)}
 selectBike(initialBike);showGame('menu');setControlMode(controlMode);setHudMode(hudMode);setJoySize(joySize);$('quality').textContent=['Auto','Éco','Haute'][quality];requestAnimationFrame(loop);buildWorld().then(()=>{worldReady=true;$('loadState').hidden=true;$('start').disabled=false;$('race').disabled=false;$('enduroOpen').disabled=false;}).catch(e=>{console.error(e);$('error').hidden=false;$('error').textContent='Impossible de préparer l’île. Recharge la page.';});
