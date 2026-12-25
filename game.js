@@ -91,7 +91,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec3 p,n,localPos;varying vec2 uv;uniform vec3 uEye,uBase,uFog,uEmission;uniform float uMetal,uRough,uColorTex,uMRTex,uNormalTex,uStudio,uScan,uFinish,uAlphaCut,uOpacity;uniform sampler2D sColor,sMR,sNormal;
+varying vec3 p,n,localPos;varying vec2 uv;uniform vec3 uEye,uBase,uFog,uEmission;uniform float uMetal,uRough,uColorTex,uMRTex,uNormalTex,uStudio,uScan,uFinish,uAlphaCut,uOpacity,uDucatiPaint;uniform sampler2D sColor,sMR,sNormal;
 const float PI=3.14159265;
 vec3 linearize(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));}
 vec3 srgb(vec3 c){c=max(c,vec3(0.));return mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));}
@@ -108,9 +108,22 @@ void main(){
  #ifdef HAS_DERIVATIVES
  if(uNormalTex>.5){vec3 dp1=dFdx(p),dp2=dFdy(p),dp2perp=cross(dp2,N),dp1perp=cross(N,dp1);vec2 duv1=dFdx(uv),duv2=dFdy(uv);vec3 T=dp2perp*duv1.x+dp1perp*duv2.x,B=dp2perp*duv1.y+dp1perp*duv2.y;float inv=inversesqrt(max(max(dot(T,T),dot(B,B)),.000001));vec3 map=texture2D(sNormal,uv).xyz*2.-1.;map.xy*=.50;N=normalize(mat3(T*inv,B*inv,N)*map);}
  #endif
- vec3 base=uBase;if(uColorTex>.5){vec4 texel=texture2D(sColor,uv);if(texel.a<uAlphaCut)discard;base*=linearize(texel.rgb);}
+ // Only the Ducati uses this paint calibration. The scanned diffuse image is magenta.
+ // Soft hue/chroma mask keeps Ducati lettering, black trim, tyres and metals unchanged.
+ float ducatiRed=0.;vec3 base=uBase;
+ if(uColorTex>.5){vec4 texel=texture2D(sColor,uv);if(texel.a<uAlphaCut)discard;
+  if(uDucatiPaint>.5){
+   vec3 c=texel.rgb;
+   ducatiRed=smoothstep(.075,.24,c.r-max(c.g,c.b))*smoothstep(.13,.36,c.r)*
+     (1.-smoothstep(.38,.72,c.g/max(c.r,.02)));
+   vec3 rosso=vec3(min(1.,c.r*1.10+.025),c.g*.58,min(c.b*.20,c.r*.11));
+   texel.rgb=mix(c,rosso,ducatiRed);
+  }
+  base*=linearize(texel.rgb);
+ }
  vec3 mr=texture2D(sMR,uv).rgb;
  float metal=clamp(uMetal*mix(1.,mr.b,uMRTex),0.,1.),rough=clamp(uRough*mix(1.,mr.g,uMRTex),.16,1.);
+ rough=mix(rough,.36,ducatiRed);metal=mix(metal,.035,ducatiRed);
  vec3 V=normalize(uEye-p),f0=mix(vec3(.04),base,metal),R=reflect(-V,N);
  float nv=max(dot(N,V),.001),sky=smoothstep(-.4,.7,N.y),refl=smoothstep(-.35,.8,R.y);
  vec3 envD=mix(vec3(.13,.12,.105),vec3(.69,.78,.85),sky);
@@ -128,9 +141,10 @@ void main(){
  light+=lightPBR(N,V,normalize(vec3(.10,.4,.92)),base,f0,metal,rough,vec3(.65,.72,.80)*uStudio);
  // Soft highlight shoulder, preserving dark rubber and white graphics without clipping.
  light+=uEmission;vec3 col=srgb(light/(1.+light*.24)); if(uScan>.5){vec3 photo=texture2D(sColor,uv).rgb;float hi=max(max(photo.r,photo.g),photo.b),lo=min(min(photo.r,photo.g),photo.b);float shell=smoothstep(.64,.83,localPos.y)*(1.-smoothstep(.65,.97,localPos.z))*smoothstep(.045,.16,abs(localPos.x));float colorArea=smoothstep(.055,.18,hi-lo)*smoothstep(.14,.28,hi);photo=mix(photo,mix(photo,vec3(dot(photo,vec3(.24,.57,.19)))*vec3(.30,.37,.44),.76),shell*colorArea*uFinish); col=pow(photo,vec3(.90))*(.87+.16*max(dot(N,normalize(vec3(-.6,.9,.4))),0.));}
+ col=mix(col,vec3(col.r,min(col.g,col.r*.76),min(col.b,col.g*.87+.008)),ducatiRed*.7);
  float d=length(uEye-p),fog=1.-exp(-pow(d*.00121,2.));gl_FragColor=vec4(mix(col,uFog,clamp(fog,0.,.99)),uOpacity);
 }`);
-const hondaLoc=Object.fromEntries(['uModel','uVP','uEye','uFog','uBase','uMetal','uRough','uColorTex','uMRTex','uNormalTex','uStudio','uScan','uFinish','uAlphaCut','uEmission','uOpacity','sColor','sMR','sNormal'].map(n=>[n,gl.getUniformLocation(hondaProgram,n)]));
+const hondaLoc=Object.fromEntries(['uModel','uVP','uEye','uFog','uBase','uMetal','uRough','uColorTex','uMRTex','uNormalTex','uStudio','uScan','uFinish','uAlphaCut','uEmission','uOpacity','uDucatiPaint','sColor','sMR','sNormal'].map(n=>[n,gl.getUniformLocation(hondaProgram,n)]));
 const hondaAttrs=['aPos','aNormal','aUV'].map(n=>gl.getAttribLocation(hondaProgram,n));
 let hondaGPU=null,hondaTexturesReady=false;const modelGPU=new Map();
 function initHonda(id=bikeIndex){
@@ -159,7 +173,7 @@ function initHonda(id=bikeIndex){
 }
 function drawHonda(vp,eye,preview,matrices){
  const g=initHonda(bikeIndex),U=hondaLoc;
- gl.useProgram(hondaProgram);gl.uniformMatrix4fv(U.uVP,false,vp);gl.uniform3fv(U.uEye,eye);gl.uniform3fv(U.uFog,[.70,.82,.77]);gl.uniform1f(U.uStudio,preview?1:0);gl.uniform1f(U.uScan,g.asset.meta.scan?1:0);gl.uniform1f(U.uFinish,equipment[bikeIndex]?.finish||0);
+ gl.useProgram(hondaProgram);gl.uniformMatrix4fv(U.uVP,false,vp);gl.uniform3fv(U.uEye,eye);gl.uniform3fv(U.uFog,[.70,.82,.77]);gl.uniform1f(U.uStudio,preview?1:0);gl.uniform1f(U.uDucatiPaint,bikeIndex===11?1:0);gl.uniform1f(U.uScan,g.asset.meta.scan?1:0);gl.uniform1f(U.uFinish,equipment[bikeIndex]?.finish||0);
  gl.uniform1i(U.sColor,0);gl.uniform1i(U.sMR,1);gl.uniform1i(U.sNormal,2);
  gl.bindBuffer(gl.ARRAY_BUFFER,g.vertex);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.index);
  for(let a of hondaAttrs)gl.enableVertexAttribArray(a);

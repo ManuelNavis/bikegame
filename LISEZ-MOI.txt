@@ -1,50 +1,19 @@
-TRACE — Île des Alizés | V9.7.5 — DUCATI HYPERMOTARD 950
-Mise à jour de la V9.7.4 — 25 décembre 2026
+TRACE V9.7.5.1 — Correctif Ducati Rosso
+=======================================
+Cette mise à jour nécessite une V9.7.5 déjà installée, avec ducati-data.js
+et ducati-texture.jpg à la racine du dépôt. Ces deux fichiers et tous les
+anciens modèles restent inchangés.
 
-INSTALLATION
-1. Décompresser l'archive.
-2. Remplacer à la racine du dépôt GitHub Pages existant :
-   index.html, game.js, sw.js, manifest.webmanifest.
-3. Ajouter à cette même racine les deux nouveaux fichiers :
-   ducati-data.js et ducati-texture.jpg.
-4. Ne supprimer aucun ancien fichier (modèles, sons, textures, icônes).
-5. Valider le commit, attendre le déploiement GitHub Pages, fermer et
-   rouvrir l'application pour permettre le renouvellement du cache PWA.
+Remplacer uniquement : index.html, game.js, sw.js et manifest.webmanifest.
+Le nouveau cache PWA sera activé après le déploiement GitHub Pages.
+Fermer et rouvrir le jeu si l'ancien rendu s'affiche encore.
 
-GARAGE > ROUTE > DUCATI HYPERMOTARD 950
-La Honda CRF 450 SM et tous les véhicules précédents restent disponibles.
-Les records restent propres à chaque véhicule ; les anciens identifiants
-et clés de stockage ne changent pas. La Ducati a son propre identifiant.
+Correctif : shader de peinture ciblé exclusivement sur l'Hypermotard 950.
+Les pixels rouges/magenta du modèle phototexturé sont calibrés vers un
+rouge Ducati plus naturel. Les logos, les zones neutres, les métaux et
+les autres véhicules ne reçoivent pas cette correction. Le modèle 3D,
+la texture source, le son, les performances et les records sont conservés.
 
-MODÈLE 3D
-- Conversion du fichier --270_2019_Ducati_Hyperm_MAX.max et conservation
-  de sa texture d'origine (optimisée de 4096 à 2048 pixels).
-- Modèle redressé, empattement normalisé à 1,493 m, béquille déployée retirée.
-- 15 282 triangles conservés après triangulation et nettoyage.
-- Six groupes articulés : châssis, direction, bas de fourche, monobras,
-  roue avant, roue arrière. Les bras du pilote suivent le guidon.
-- Le modèle source est principalement fusionné : la séparation mécanique
-  est approximative ; des jonctions peuvent être visibles en mouvement.
-
-CARACTÉRISTIQUES ET PHYSIQUE
-- Ducati Hypermotard 950 standard 2019, bicylindre en L 937 cm³,
-  84 kW (114 ch), 96 Nm, masse tous pleins faits 200 kg.
-- Suspensions AV/AR 170/150 mm, pneus 120/70 ZR17 et 180/55 ZR17.
-- Six rapports selon fiche constructeur : 37/15, 30/17, 28/20,
-  26/22, 24/23, 23/24 ; primaire 1,85 et secondaire 43/15.
-- Limite de 220 km/h dans TRACE (choix de simulation, non constructeur).
-- Adhérence et agilité calibrées pour la route, cabrage manuel sans
-  accélération automatique, chutes et sauts conservés.
-- Profil L-twin spécifique synthétisé, sans enregistrement réel.
-  Les sons des autres véhicules ne sont pas modifiés.
-
-SOURCE TECHNIQUE
-Ducati, brochure MY2019, caractéristiques Hypermotard 950 standard :
-https://ducati-scc.com/assets/files/bikes/hypermotard-950/HY_MY2019_ENG.pdf
-Le fichier .max et la texture sont fournis par l'utilisateur ; la licence
-n'est pas vérifiée. Vérifier l'autorisation de diffusion avant publication
-sur un dépôt ou une page publique accessible à d'autres personnes.
-
-VALIDATION
-Code JavaScript vérifié avec Node ; tests de simulation et de rendu
-GLES2 hors écran. Pas de test physique sur iPhone ou Android réel.
+Validé par rendu GLES2 réel (garage, éclairage extérieur et deuxième angle)
+et tests de simulation. Le rendu peut varier selon l'écran et l'éclairage.
+Pas de test sur téléphone réel.
