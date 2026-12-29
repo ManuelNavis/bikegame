@@ -1,6 +1,6 @@
 /* TRACE : mise à jour des fichiers publiés, sans effacer les sauvegardes. */
 const PREFIX='trace700-';
-const BUILD='v978-pwa-20261229';
+const BUILD='v100-realism-20261229';
 const INITIAL=PREFIX+BUILD;
 const META=PREFIX+'update-meta-v1';
 const SCOPE=self.registration.scope;

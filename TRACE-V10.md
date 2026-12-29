@@ -1,0 +1,11 @@
+# TRACE V10.0 — Notes de version
+- Monde : deux villages supplémentaires, route des Hauts, accès et boucle de stunt, circulation locale (voitures, camions et cyclistes).
+- Réglages : météo dynamique, soleil/pluie/nuit, phares, circulation et fantôme. Météo et pression des pneus affectent l'adhérence.
+- Garage : couleur, suspension, pneus, pression, échappement moto, casque ; profils enregistrés par véhicule. La personnalisation des textures importées repose sur un masque de couleur approximatif.
+- Modes : stunt 90 s, groupe IA, peloton IA 2 km avec aspiration et classement estimé, endurance 3 km avec carburant et usure. Les nouveaux modes sont accessibles depuis Modes dans le menu.
+- Photo : Pause > Photo, régler rotation, hauteur et distance, puis enregistrer. L'export dépend de la prise en charge PNG du navigateur.
+- Fantômes : un meilleur parcours doit être enregistré avec V10 pour générer la trajectoire.
+- Pilotage : transferts de masse visuels, position debout hors route, tête mobile et vibrations cockpit.
+- Mise à jour : service worker versionné, fichiers et records historiques conservés. Le jeu reste hors ligne après chargement.
+- Limitations : IA locale simplifiée, pas de multijoueur réseau, capture non testée sur iOS réel. La course cycliste est un prototype avec classement calculé à partir de la progression ; pas de serveur.
+- Validation : syntaxe JavaScript, logique de scoring, adhérence, endurance, réglages, fantôme, IDs HTML, compilation et liaison OpenGL ES des trois shaders.
