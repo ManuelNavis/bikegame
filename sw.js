@@ -1,6 +1,6 @@
 /* TRACE : mise à jour des fichiers publiés, sans effacer les sauvegardes. */
 const PREFIX='trace700-';
-const BUILD='v110-new-island-20261230';
+const BUILD='v120-worlds-20261230';
 const INITIAL=PREFIX+BUILD;
 const META=PREFIX+'update-meta-v1';
 const SCOPE=self.registration.scope;
