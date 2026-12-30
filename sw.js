@@ -1,6 +1,6 @@
 /* TRACE : mise à jour des fichiers publiés, sans effacer les sauvegardes. */
 const PREFIX='trace700-';
-const BUILD='v103-sky-rain-20261230';
+const BUILD='v104-material-textures-20261230';
 const INITIAL=PREFIX+BUILD;
 const META=PREFIX+'update-meta-v1';
 const SCOPE=self.registration.scope;
