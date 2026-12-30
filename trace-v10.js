@@ -25,11 +25,11 @@ const TraceV10=(()=>{
       if(trick){if(trick!==run.lastTrick){run.chain++;run.lastTrick=trick}run.trick=trick;run.combo+=dt*(trick==='Saut'?65:trick==='Stoppie'?55:40)*(1+Math.min(run.chain-1,4)*.25);run.comboClock=1.5;run.peak=Math.max(run.peak,run.combo);}
       else{run.trick='';run.lastTrick='';run.comboClock-=dt;if(run.comboClock<=0){run.score+=Math.round(run.combo);run.combo=0;run.chain=0;}}
     }
-    if(run.kind==='endurance'){run.fuel=clamp(run.fuel-dt*(gas?.0025:.00035)*(1+s.speed/35),0,1);run.wear=clamp(run.wear+dt*(.00012+s.slip*.008+(s.speed/40)*.0004),0,1)}
+    if(run.kind==='endurance'){run.fuel=clamp(run.fuel-dt*(mtb?(gas?.0011:.00012)*(1+s.speed/18):(gas?.0025:.00035)*(1+s.speed/35)),0,1);run.wear=clamp(run.wear+dt*(.00012+s.slip*.008+(s.speed/40)*.0004),0,1)}
   }
   function fall(run){if(run.kind==='stunt'){run.combo=0;run.chain=0;run.comboClock=0;run.lastTrick=''}}
   function bank(run){run.score+=Math.round(run.combo);run.combo=0;return run.score}
-  function ghostKey(course,bike){return 'trace_v10_ghost_'+course+'_'+bike}
+  function ghostKey(course,bike){return 'trace_v11_ghost_'+course+'_'+bike}
   function ghostRead(course,bike){const g=safe(ghostKey(course,bike),null);return g&&Number.isFinite(g.time)&&Array.isArray(g.frames)&&g.frames.every(f=>Array.isArray(f)&&f.length===4&&f.every(Number.isFinite))?g:null}
   function ghostSave(course,bike,time,frames){const best=ghostRead(course,bike);if(time>0&&frames.length>3&&(!best||time<best.time))save(ghostKey(course,bike),{time,frames})}
   function ghostAt(g,t){if(!g||!g.frames.length||t<0||t>g.time+1)return null;const a=g.frames;let lo=0,hi=a.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(a[mid][0]<=t)lo=mid;else hi=mid-1}const f=a[lo],n=a[Math.min(lo+1,a.length-1)],p=clamp((t-f[0])/(n[0]-f[0]||1),0,1);return {x:f[1]+(n[1]-f[1])*p,d:f[2]+(n[2]-f[2])*p,heading:f[3]+Math.atan2(Math.sin(n[3]-f[3]),Math.cos(n[3]-f[3]))*p}}

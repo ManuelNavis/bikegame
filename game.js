@@ -367,89 +367,96 @@ function drawHonda(vp,eye,preview,matrices,id=bikeIndex,npc=false){
 }
 
 // A fictional tropical island: continuous two-dimensional terrain, road loops, junctions and trails.
-const WORLD={minX:-1920,maxX:1920,minD:-1680,maxD:1680,rx:1790,rd:1540},CH=240,SPAWN={x:0,d:-1040,heading:0};
+const WORLD={minX:-1920,maxX:1920,minD:-1680,maxD:1680,rx:1790,rd:1540},CH=240,SPAWN={x:180,d:-1120,heading:Math.atan2(-440,-10)};
 const POIS=[
- {name:'Port Azur',type:'Garage',x:0,d:-1040,desc:'Garage, ponton et départ des balades.'},
- {name:'Anse des Cocotiers',type:'Plage',x:-1000,d:-730,desc:'Route côtière, sable et palmeraie.'},
- {name:'Phare des Alizés',type:'Belvédère',x:-1340,d:170,desc:'Une vue dégagée sur la côte ouest.'},
- {name:'Jardin des Palmes',type:'Forêt',x:0,d:1180,desc:'Halte au nord, au milieu des palmiers.'},
- {name:'Cap Est',type:'Côte',x:1280,d:280,desc:'Falaises et océan à l’est.'},
- {name:'Bourg du Morne',type:'Village',x:0,d:-350,desc:'Maisons tropicales et croisement central.'},
- {name:'Belvédère des Nuages',type:'Montagne',x:-420,d:420,desc:'Un sommet accessible par la piste.'},
- {name:'Vallée Verte',type:'Piste',x:500,d:40,desc:'Chemins de terre et végétation dense.'},
- {name:'Crête du Vent',type:'Montagne',x:680,d:650,desc:'Une piste vallonnée qui rejoint la route nord.'},
- {name:'Enduro des Palmes',type:'Circuit enduro',x:-100,d:850,desc:'Boucle forestière, bosses douces et virages relevés.'},
- {name:'Enduro des Ravines',type:'Circuit enduro',x:-630,d:-30,desc:'Montées, ornières et passages sinueux.'},
- {name:'Enduro des Crêtes',type:'Circuit enduro',x:680,d:650,desc:'Terrain rocheux, bosses et épingles techniques.'}
+ {name:'Port Azur',type:'Garage',x:180,d:-1120,desc:'Garage, ponton et départ des balades.'},
+ {name:'Anse des Cocotiers',type:'Plage',x:-850,d:-890,desc:'Route côtière, sable et palmeraie.'},
+ {name:'Phare des Alizés',type:'Belvédère',x:-1430,d:80,desc:'Une vue dégagée sur la côte ouest.'},
+ {name:'Jardin des Palmes',type:'Forêt',x:-200,d:1210,desc:'Halte au nord, au milieu des palmiers.'},
+ {name:'Cap Est',type:'Côte',x:1370,d:140,desc:'Falaises et océan à l’est.'},
+ {name:'Bourg du Morne',type:'Village',x:-120,d:-280,desc:'Maisons tropicales et croisement central.'},
+ {name:'Belvédère des Nuages',type:'Montagne',x:-680,d:420,desc:'Un sommet accessible par la piste.'},
+ {name:'Vallée Verte',type:'Piste',x:650,d:40,desc:'Chemins de terre et végétation dense.'},
+ {name:'Crête du Vent',type:'Montagne',x:-350,d:340,desc:'Une piste vallonnée qui rejoint la route nord.'},
+ {name:'Enduro des Palmes',type:'Circuit enduro',x:-450,d:920,desc:'Boucle forestière, bosses douces et virages relevés.'},
+ {name:'Enduro des Ravines',type:'Circuit enduro',x:-800,d:150,desc:'Montées, ornières et passages sinueux.'},
+ {name:'Enduro des Crêtes',type:'Circuit enduro',x:-240,d:720,desc:'Terrain rocheux, bosses et épingles techniques.'}
 
 ];
 const roadDefs=[
- {name:'Route du Littoral',type:'road',closed:true,points:[[0,-1040],[-570,-960],[-1000,-730],[-1260,-290],[-1340,170],[-1150,660],[-680,1010],[0,1180],[650,1040],[1080,730],[1280,280],[1230,-320],[780,-780],[430,-1010]]},
- {name:'Route du Morne',type:'road',points:[[0,-1040],[-30,-800],[60,-570],[0,-350],[-80,-70],[100,220],[70,480],[-30,770],[0,1180]]},
- {name:'Route des Vallées',type:'road',points:[[-1340,170],[-960,100],[-590,-130],[-300,-310],[0,-350],[340,-280],[650,-100],[990,-90],[1230,-320]]},
- {name:'Traversée du Vent',type:'road',points:[[70,480],[350,570],[720,470],[1010,350],[1280,280]]},
- {name:'Piste des Nuages',type:'dirt',points:[[-1150,660],[-890,700],[-700,540],[-420,420],[-280,640],[-100,850],[0,1180]]},
- {name:'Chemin de la Canopée',type:'dirt',points:[[-1000,-730],[-720,-460],[-630,-30],[-420,420],[-220,340],[100,220]]},
- {name:'Piste de la Vallée',type:'dirt',points:[[60,-570],[320,-550],[680,-440],[740,-180],[500,40],[430,260],[680,650],[650,1040]]},
- {name:'Piste des Crêtes',type:'dirt',points:[[0,-350],[210,-80],[500,40],[710,150],[850,410],[680,650],[350,570],[70,480]]},
- {name:'Chemin des Sables',type:'dirt',points:[[780,-780],[1030,-760],[1350,-460],[1390,-80],[1280,280]]},
- {name:'Enduro des Palmes',type:'enduro',course:0,difficulty:1,width:2.35,closed:true,points:[[-100,850],[-150,892],[-216,943],[-284,968],[-349,930],[-370,870],[-342,818],[-298,804],[-261,835],[-222,869],[-178,835],[-145,811]]},
- {name:'Enduro des Ravines',type:'enduro',course:1,difficulty:2,width:1.9,closed:true,points:[[-630,-30],[-580,-15],[-527,35],[-493,82],[-443,96],[-388,65],[-347,93],[-354,155],[-408,211],[-466,193],[-480,149],[-524,125],[-569,87],[-602,43]]},
- {name:'Enduro des Crêtes',type:'enduro',course:2,difficulty:3,width:1.65,closed:true,points:[[680,650],[737,688],[804,677],[851,714],[900,756],[961,739],[984,687],[942,650],[900,614],[872,553],[820,556],[784,596],[744,604],[712,621]]}
+ {name:'Route du Littoral',type:'road',closed:true,points:[[180,-1120],[-260,-1130],[-600,-1030],[-850,-890],[-1110,-650],[-1300,-370],[-1430,80],[-1330,420],[-1110,760],[-750,1050],[-200,1210],[270,1190],[680,1030],[1040,750],[1290,430],[1370,140],[1290,-240],[1110,-620],[820,-930],[510,-1090]]},
+ {name:'Route du Morne',type:'road',points:[[180,-1120],[160,-950],[100,-730],[-30,-510],[-120,-280],[-20,0],[120,270],[220,560],[120,880],[-200,1210]]},
+ {name:'Route des Vallées',type:'road',points:[[-1430,80],[-1190,15],[-950,-125],[-710,-245],[-430,-320],[-120,-280],[170,-350],[390,-390],[580,-340],[850,-250],[1080,-200],[1290,-240]]},
+ {name:'Traversée du Vent',type:'road',points:[[220,560],[475,660],[740,590],[1010,490],[1290,430]]},
+ {name:'Piste des Nuages',type:'dirt',points:[[-1110,760],[-990,610],[-850,520],[-680,420],[-560,510],[-480,710],[-450,920],[-200,1210]]},
+ {name:'Chemin de la Canopée',type:'dirt',points:[[-850,-890],[-800,-700],[-630,-540],[-660,-345],[-815,-110],[-800,150],[-680,420]]},
+ {name:'Piste de la Vallée',type:'dirt',points:[[100,-730],[280,-680],[390,-390],[440,-130],[650,40],[820,170],[960,350],[1010,490]]},
+ {name:'Piste des Crêtes',type:'dirt',points:[[-120,-280],[-230,-80],[-390,130],[-350,340],[-230,510],[-240,720],[-450,920]]},
+ {name:'Chemin des Sables',type:'dirt',points:[[820,-930],[1020,-800],[1170,-530],[1290,-240]]},
+ {name:'Enduro des Palmes',type:'enduro',course:0,difficulty:1,width:2.35,closed:true,points:[[-450,920],[-518,966],[-580,1010],[-640,980],[-668,914],[-628,865],[-560,870],[-508,845],[-470,875]]},
+ {name:'Enduro des Ravines',type:'enduro',course:1,difficulty:2,width:1.9,closed:true,points:[[-800,150],[-870,200],[-940,180],[-994,242],[-960,315],[-890,345],[-825,300],[-775,320],[-730,280],[-745,211]]},
+ {name:'Enduro des Crêtes',type:'enduro',course:2,difficulty:3,width:1.65,closed:true,points:[[-240,720],[-314,745],[-365,800],[-325,862],[-250,897],[-180,856],[-150,800],[-205,775],[-185,733]]}
 
 ];
 // V9.7: original dedicated courses, in separate areas of the same open world.
 roadDefs.push(
- {name:'Grand Prix du Cap',type:'road',track:true,category:'moto-road',id:'gp_cap',width:6.0,closed:true,level:'Intermédiaire',desc:'Piste large · grandes courbes, freinages et lignes droites',spacing:45,points:[[300,-890],[500,-900],[685,-855],[725,-760],[640,-695],[510,-690],[405,-730],[260,-680],[205,-744],[225,-825]]},
- {name:'Motocross des Cocotiers',type:'enduro',category:'moto-dirt',id:'mx_cocotiers',difficulty:2,width:3.1,closed:true,profile:'mx',level:'Intermédiaire',desc:'Terrain large · 4 bosses de saut et virages relevés',spacing:22,points:[[-1100,-440],[-1000,-465],[-950,-430],[-1010,-370],[-957,-315],[-865,-350],[-830,-280],[-920,-230],[-1050,-260],[-1110,-330]]},
- {name:'Rallye des Alizés',type:'enduro',category:'moto-dirt',id:'rally_alizes',difficulty:1,width:3.7,closed:true,profile:'rally',level:'Intermédiaire',desc:'Piste roulante · grandes courbes de terre et dénivelé',spacing:38,points:[[160,830],[270,755],[430,780],[535,850],[500,947],[382,1020],[236,1010],[135,945]]},
- {name:'Boucle des Cannes',type:'road',track:true,category:'velo-road',id:'cannes',width:2.6,closed:true,level:'Accessible',desc:'Asphalte · circuit roulant, courbes douces et petites relances',spacing:36,points:[[-540,-920],[-330,-930],[-178,-874],[-145,-775],[-232,-710],[-412,-705],[-535,-760],[-587,-838]]},
- {name:'Ascension du Morne',type:'road',category:'velo-road',id:'ascension',width:2.8,closed:false,level:'Difficile',desc:'Contre-la-montre en côte · lacets et gestion de l’effort',spacing:30,points:[[-1180,255],[-1080,255],[-1025,320],[-1095,400],[-1045,465],[-965,437],[-972,351],[-902,320],[-850,373],[-907,455],[-850,498],[-782,458],[-756,394],[-692,365]]},
- {name:'Cross-country de la Canopée',type:'enduro',category:'velo-dirt',id:'xc_canopee',difficulty:1,width:1.55,profile:'xc',closed:true,level:'Intermédiaire',desc:'Singletrack · montées, descentes et petite bosse de saut',spacing:20,points:[[-950,765],[-900,752],[-850,768],[-820,810],[-862,851],[-901,824],[-934,843],[-967,806]]},
- {name:'DH des Nuages',type:'enduro',category:'velo-dirt',id:'dh_nuages',difficulty:2,width:1.75,profile:'dh',closed:false,level:'Difficile',desc:'Descente chronométrée · 3 bosses de saut et épingles',spacing:20,points:[[-515,545],[-560,600],[-528,654],[-600,691],[-586,742],[-674,770],[-691,820],[-770,860],[-810,910]]}
+ {name:'Grand Prix du Cap',type:'road',track:true,category:'moto-road',id:'gp_cap',width:6.0,closed:true,level:'Intermédiaire',desc:'Piste large · grandes courbes, freinages et lignes droites',spacing:45,points:[[590,-780],[765,-760],[890,-680],[930,-560],[860,-485],[720,-475],[610,-540],[500,-520],[465,-625],[495,-735]]},
+ {name:'Motocross des Cocotiers',type:'enduro',category:'moto-dirt',id:'mx_cocotiers',difficulty:2,width:3.1,closed:true,profile:'mx',level:'Intermédiaire',desc:'Terrain large · 4 bosses de saut et virages relevés',spacing:22,points:[[-1120,-460],[-1020,-495],[-980,-445],[-1050,-395],[-975,-340],[-900,-380],[-875,-310],[-945,-250],[-1050,-280],[-1135,-340]]},
+ {name:'Rallye des Alizés',type:'enduro',category:'moto-dirt',id:'rally_alizes',difficulty:1,width:3.7,closed:true,profile:'rally',level:'Intermédiaire',desc:'Piste roulante · grandes courbes de terre et dénivelé',spacing:38,points:[[390,950],[520,840],[675,825],[850,890],[850,980],[710,1020],[565,1090],[415,1060]]},
+ {name:'Boucle des Cannes',type:'road',track:true,category:'velo-road',id:'cannes',width:2.6,closed:true,level:'Accessible',desc:'Asphalte · circuit roulant, courbes douces et petites relances',spacing:36,points:[[-485,-805],[-300,-835],[-170,-760],[-140,-640],[-225,-565],[-415,-580],[-510,-660],[-550,-740]]},
+ {name:'Ascension du Morne',type:'road',track:true,category:'velo-road',id:'ascension',width:2.8,closed:false,level:'Difficile',desc:'Contre-la-montre en côte · lacets et gestion de l’effort',spacing:30,points:[[-1330,420],[-1210,400],[-1130,450],[-1200,515],[-1150,600],[-1050,615],[-1080,535],[-1010,485],[-930,515],[-935,610],[-880,650],[-810,610],[-760,495],[-680,420]]},
+ {name:'Cross-country de la Canopée',type:'enduro',category:'velo-dirt',id:'xc_canopee',difficulty:1,width:1.55,profile:'xc',closed:true,level:'Intermédiaire',desc:'Singletrack · montées, descentes et petite bosse de saut',spacing:20,points:[[-910,870],[-845,840],[-790,860],[-770,920],[-825,960],[-880,940],[-940,967],[-970,910]]},
+ {name:'DH des Nuages',type:'enduro',category:'velo-dirt',id:'dh_nuages',difficulty:2,width:1.75,profile:'dh',closed:false,level:'Difficile',desc:'Descente chronométrée · 3 bosses de saut et épingles',spacing:20,points:[[-680,420],[-615,350],[-655,290],[-580,215],[-610,155],[-530,110],[-565,35],[-485,-45],[-505,-145],[-430,-320]]}
 );
 // Short asphalt access roads connect the new paved courses to the island network.
 roadDefs.push(
- {name:'Accès Grand Prix',type:'road',width:2.6,points:[[300,-890],[297,-948],[323,-1035]]},
- {name:'Accès des Cannes',type:'road',width:2.5,points:[[-540,-920],[-550,-945],[-570,-960]]},
- {name:'Accès du Morne',type:'road',width:2.7,points:[[-1180,255],[-1248,248],[-1330,245]]}
+ {name:'Accès Grand Prix',type:'road',width:2.6,points:[[510,-1090],[540,-966],[590,-780]]},
+ {name:'Accès des Cannes',type:'road',width:2.5,points:[[-600,-1030],[-560,-920],[-485,-805]]}
 );
 // V9.7.6: three original supermotard courses; asphalt and dirt are real per-edge surfaces.
 roadDefs.push(
- {name:'Karting des Alizés',type:'road',track:true,category:'moto-supermot',id:'sm_karting',width:3.75,closed:true,level:'Accessible',desc:'100 % asphalte · épingles, chicanes et relances',spacing:22,points:[[-365,-620],[-250,-645],[-160,-605],[-150,-530],[-200,-501],[-235,-545],[-288,-535],[-310,-477],[-380,-490],[-410,-553]]},
- {name:'Supermotard de la Mangrove',type:'road',track:true,category:'moto-supermot',id:'sm_mangrove',width:3.6,closed:true,profile:'supermot',difficulty:1,level:'Intermédiaire',desc:'Asphalte et terre · petite bosse, transitions et virages serrés',spacing:25,dirtSegments:[3,4,5],jumpSegments:[4],points:[[-865,-1030],[-770,-1090],[-635,-1130],[-490,-1105],[-450,-1045],[-580,-1033],[-660,-1065],[-740,-1015],[-810,-980]]},
- {name:'Supermotard du Cap Est',type:'road',track:true,category:'moto-supermot',id:'sm_cap_est',width:4.15,closed:true,profile:'supermot',difficulty:1,level:'Difficile',desc:'Circuit mixte · ligne droite, épingles, terre et petite bosse',spacing:27,dirtSegments:[4,5,6],jumpSegments:[6],points:[[970,35],[1140,20],[1205,75],[1180,150],[1090,200],[1030,165],[1100,115],[1030,85],[930,105],[915,55]]},
- {name:'Accès Karting',type:'road',access:true,width:2.6,points:[[-150,-530],[-135,-440],[-133.32,-347.76]]},
- {name:'Accès Mangrove',type:'road',access:true,width:2.55,points:[[-810,-980],[-790,-935],[-766.53,-885.97]]},
- {name:'Accès Supermotard du Cap Est',type:'road',access:true,width:2.7,points:[[1140,20],[1220,13],[1296.89,16.87]]}
+ {name:'Karting des Alizés',type:'road',track:true,category:'moto-supermot',id:'sm_karting',width:3.75,closed:true,level:'Accessible',desc:'100 % asphalte · épingles, chicanes et relances',spacing:22,points:[[280,-940],[370,-975],[449,-925],[440,-850],[385,-825],[350,-865],[300,-835],[275,-780],[230,-810],[225,-883]]},
+ {name:'Supermotard de la Mangrove',type:'road',track:true,category:'moto-supermot',id:'sm_mangrove',width:3.6,closed:true,profile:'supermot',difficulty:1,level:'Intermédiaire',desc:'Asphalte et terre · petite bosse, transitions et virages serrés',spacing:25,dirtSegments:[3,4,5],jumpSegments:[4],points:[[-1050,-780],[-960,-825],[-920,-720],[-995,-675],[-1050,-712],[-1100,-680],[-1170,-730],[-1135,-790]]},
+ {name:'Supermotard du Cap Est',type:'road',track:true,category:'moto-supermot',id:'sm_cap_est',width:4.15,closed:true,profile:'supermot',difficulty:1,level:'Difficile',desc:'Circuit mixte · ligne droite, épingles, terre et petite bosse',spacing:27,dirtSegments:[4,5,6],jumpSegments:[6],points:[[1040,30],[1160,5],[1220,70],[1190,155],[1100,185],[1050,140],[1115,90],[1045,78],[985,120],[970,50]]},
+ {name:'Accès Karting',type:'road',access:true,width:2.6,points:[[160,-950],[220,-950],[280,-940]]},
+ {name:'Accès Mangrove',type:'road',access:true,width:2.55,points:[[-850,-890],[-940,-850],[-1050,-780]]},
+ {name:'Accès Supermotard du Cap Est',type:'road',access:true,width:2.7,points:[[1370,140],[1275,90],[1220,70]]}
+);
+roadDefs.push(
+ {name:'Route des Plantations',type:'road',width:3.55,points:[[580,-340],[625,-145],[660,90],[570,315],[475,660]]},
+ {name:'Route du Nord',type:'road',width:3.6,points:[[-750,1050],[-595,1140],[-365,1090],[-200,1210]]},
+ {name:'Route du Port',type:'road',width:4.1,points:[[180,-1120],[340,-1160],[510,-1090]]},
+ {name:'Accès du Motocross',type:'dirt',width:3.2,points:[[-1300,-370],[-1205,-420],[-1120,-460]]},
+ {name:'Accès du Rallye',type:'road',access:true,width:3.35,points:[[270,1190],[350,1100],[390,950]]},
+ {name:'Accès du Cross-country',type:'dirt',width:2.9,points:[[-1110,760],[-1000,800],[-910,870]]}
 );
 const courseCategories=[
- {id:'moto-road',label:'Moto · Route',color:'#f5cf77'},
- {id:'moto-dirt',label:'Moto · Tout-terrain',color:'#f09453'},
- {id:'moto-supermot',label:'Moto · Supermotard',color:'#d2a2eb'},
- {id:'velo-road',label:'Vélo · Route',color:'#80d9ee'},
- {id:'velo-dirt',label:'VTT · Tout-terrain',color:'#a9df8b'},
- {id:'mixte',label:'Enduro historique',color:'#eb8650'}
+ {id:'moto-road',label:'Route · Vitesse',color:'#f5cf77'},
+ {id:'moto-dirt',label:'Motocross / Rallye',color:'#f09453'},
+ {id:'moto-supermot',label:'Supermotard · Mixte',color:'#d2a2eb'},
+ {id:'velo-road',label:'Route · Ascension',color:'#80d9ee'},
+ {id:'velo-dirt',label:'Cross-country / DH',color:'#a9df8b'},
+ {id:'mixte',label:'Enduro · Technique',color:'#eb8650'}
 ];
 // Jump crests are route distances (metres), height, rise length and landing length.
 // These are fictional game obstacles, not real-world riding instructions.
 const jumpLayouts={
  'Motocross des Cocotiers':[[65,1.10,5.2,9],[205,1.25,5.8,11],[385,1.05,5,9],[695,1.20,5.4,11]],
  'DH des Nuages':[[105,.78,3.8,7.8],[315,.95,4.2,8.5],[465,.80,3.8,8]],
- 'Enduro des Palmes':[[95,.56,4.2,7.5],[625,.62,4.8,8]],
+ 'Enduro des Palmes':[[95,.56,4.2,7.5],[450,.62,4.8,8]],
  'Enduro des Ravines':[[685,.72,4.6,8]],
  'Enduro des Crêtes':[[105,.78,4.5,8]],
  'Cross-country de la Canopée':[[245,.76,3.0,6.4]]
 };
 for(let r of roadDefs)if(jumpLayouts[r.name])r.jumps=jumpLayouts[r.name];
-POIS.push({name:'Village des Amandiers',type:'Village',x:340,d:-280,desc:'Cases colorées et terrasses créoles.'},{name:'Hameau de la Rivière',type:'Village',x:70,d:480,desc:'Maisons et départ de la montée panoramique.'},{name:'Zone de Stunt',type:'Zone sportive',x:120,d:-820,desc:'Boucle d’entraînement et espace de figures.'});
-roadDefs.push({name:'Route des Hauts',type:'road',width:3.1,points:[[70,480],[-20,525],[-94,570],[-170,590],[-140,660],[-220,705],[-170,775],[-100,850]]},{name:'Accès Stunt',type:'road',width:3,points:[[-30,-800],[40,-805],[86,-832],[120,-820]]},{name:'Zone de Stunt',type:'road',track:true,width:5.4,closed:true,points:[[120,-820],[160,-850],[218,-840],[240,-799],[198,-766],[145,-775],[106,-794]]});
+POIS.push({name:'Village des Amandiers',type:'Village',x:580,d:-340,desc:'Cases colorées et terrasses créoles.'},{name:'Hameau de la Rivière',type:'Village',x:220,d:560,desc:'Maisons et départ de la montée panoramique.'},{name:'Zone de Stunt',type:'Zone sportive',x:345,d:-1040,desc:'Boucle d’entraînement et espace de figures.'});
+roadDefs.push({name:'Route des Hauts',type:'road',width:3.1,points:[[220,560],[65,610],[-65,595],[-120,650],[-70,735],[-160,805],[-120,900],[-260,970],[-450,920]]},{name:'Accès Stunt',type:'road',width:3,points:[[180,-1120],[285,-1100],[345,-1040]]},{name:'Zone de Stunt',type:'road',track:true,width:5.4,closed:true,points:[[345,-1040],[390,-1070],[445,-1060],[470,-1025],[450,-985],[400,-985],[355,-1000]]});
 const roadIndex=new Map(),routeEdges=[],routes=[],EDGE_CELL=96;let tileObstacles=[],obstacles=[];
 const gridKey=(a,b)=>a+','+b, cell=(a,n)=>Math.floor(a/n),sq=a=>a*a;
-function islandRadius(theta){return 1+.040*Math.sin(3*theta+.6)+.026*Math.cos(5*theta-1)+.022*Math.sin(8*theta)}
+function islandRadius(theta){return 1+.075*Math.sin(3*theta+.6)+.038*Math.cos(5*theta-1)+.025*Math.sin(8*theta)}
 function islandEdge(x,d){let nx=x/WORLD.rx,nd=d/WORLD.rd,t=Math.atan2(nd,nx);return islandRadius(t)-Math.hypot(nx,nd)}
 const gauss=(x,d,a,b,rx,rd)=>Math.exp(-sq((x-a)/rx)-sq((d-b)/rd));
-function rawH(x,d){let edge=islandEdge(x,d),land=smooth(-.04,.105,edge),mount=gauss(x,d,-420,420,460,510)*162+gauss(x,d,580,530,470,380)*101+gauss(x,d,-660,-260,480,400)*47+gauss(x,d,650,-570,550,450)*22;let rolling=(noise(x/95,d/95)-.5)*9+(noise(x/310,d/310)-.45)*16;return lerp(-5.5,Math.max(3,8+mount+rolling),land)}
+function rawH(x,d){let edge=islandEdge(x,d),land=smooth(-.04,.105,edge),mount=gauss(x,d,-680,420,470,530)*156+gauss(x,d,-270,780,360,360)*77+gauss(x,d,-750,-170,470,400)*42+gauss(x,d,690,500,630,550)*28;let rolling=(noise(x/95,d/95)-.5)*3.2+(noise(x/310,d/310)-.45)*9;return lerp(-5.5,Math.max(3,8+mount+rolling),land)}
 function cat(a,b,c,d,t){let t2=t*t,t3=t2*t;return [0,1].map(i=>.5*((2*b[i])+(-a[i]+c[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t2+(-a[i]+3*b[i]-3*c[i]+d[i])*t3))}
 function prepareRoutes(){for(let def of roadDefs){let ps=def.points,n=ps.length,poly=[],sourceSegments=[],total=0;function get(i){return ps[def.closed?(i+n)%n:clamp(i,0,n-1)]}for(let i=0;i<(def.closed?n:n-1);i++){let a=get(i-1),b=get(i),c=get(i+1),d=get(i+2),isDirt=def.dirtSegments?.includes(i),steps=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/(def.type==='enduro'||isDirt?2.1:def.id?4.5:9));for(let j=0;j<steps;j++){poly.push(cat(a,b,c,d,j/steps));sourceSegments.push(i)}}poly.push(def.closed?poly[0]:ps[n-1]);let rr={...def,poly,length:0,edges:[]};routes.push(rr);for(let i=0;i<poly.length-1;i++){let a=poly[i],b=poly[i+1],dx=b[0]-a[0],dd=b[1]-a[1],len=Math.hypot(dx,dd);if(len<.1)continue;let prev=poly[Math.max(0,i-1)],next=poly[Math.min(poly.length-1,i+2)],aDx=b[0]-prev[0],aDd=b[1]-prev[1],bDx=next[0]-a[0],bDd=next[1]-a[1],an=Math.hypot(aDx,aDd)||1,bn=Math.hypot(bDx,bDd)||1;let e={a,b,dx,dd,len,len2:len*len,route:rr,type:def.dirtSegments?.includes(sourceSegments[i])?'enduro':def.type,sourceSegment:sourceSegments[i],width:def.width||(def.type==='road'?4.2:2.55),ya:rawH(...a),yb:rawH(...b),offset:total,n0:[aDd/an,-aDx/an],n1:[bDd/bn,-bDx/bn]};total+=len;routeEdges.push(e);rr.edges.push(e);for(let ix=cell(Math.min(a[0],b[0])-30,EDGE_CELL);ix<=cell(Math.max(a[0],b[0])+30,EDGE_CELL);ix++)for(let id=cell(Math.min(a[1],b[1])-30,EDGE_CELL);id<=cell(Math.max(a[1],b[1])+30,EDGE_CELL);id++){let k=gridKey(ix,id);if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(e)}}rr.length=total;
  if(def.dirtSegments?.length){
@@ -491,8 +498,8 @@ function newCourse(r,def=r){
 }
 enduroCourses.push(newCourse(routes.find(r=>r.name==='Route des Vallées'),{id:'sprint_vallees',name:'Sprint des Vallées',category:'moto-road',level:'Intermédiaire',desc:'Route ouverte · longues accélérations et virages enchaînés',spacing:45}));
 for(let r of routes.filter(r=>r.id))enduroCourses.push(newCourse(r));
-let enduroId=0,enduroIndex=0,courseFilter='compatible';
-const courseAllowed=(course,b)=>course.category==='mixte'||(course.category.startsWith('velo-')?!!b.mtb&&(!b.roadbike||course.category==='velo-road'):!b.mtb);
+let enduroId=0,enduroIndex=0,courseFilter='all';
+const courseAllowed=(course,b)=>!!course&&!!b;
 const categoryFor=c=>courseCategories.find(x=>x.id===c.category);
 
 function trailRise(e,t,side){
@@ -1711,7 +1718,7 @@ function audioTick(){
 
 let inspection=false,dragOrbit=null;function setInspection(flag){inspection=!!flag;dragOrbit=null;$('garageMenu').classList.toggle('inspect',inspection);$('focusBar').hidden=!inspection;$('focusName').textContent=config.label;$('focusEngine').textContent=ENGINE_PROFILES[bikeIndex].name;eye=null;look=null;}
 let waypoint=null,discovered=new Set(),raceIndex=0,garageFrom='menu',garageBefore=0,orbitAngle=0,mapReturn='playing',mapTransform=null,worldReady=false;
-const racePoints=[1,2,3,4,0];try{let saved=JSON.parse(localStorage.getItem('trace_discovered_v3')||'[]');if(Array.isArray(saved))discovered=new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<POIS.length))}catch(e){}
+const racePoints=[1,2,3,4,0];try{let saved=JSON.parse(localStorage.getItem('trace_discovered_v11')||'[]');if(Array.isArray(saved))discovered=new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<POIS.length))}catch(e){}
 // Persistent playing statistics are independent of old course time keys.
 const RECORDS_KEY='trace_vehicle_stats_v95';
 let recordStorageOK=true,recordDirty=false,recordSaveClock=0,recordsReturn='menu',recordsBikeIndex=0;
@@ -1720,7 +1727,7 @@ function readRideStats(){let raw={};try{raw=JSON.parse(localStorage.getItem(RECO
 const rideStats=readRideStats();
 function saveRideStats(){if(!recordDirty)return;try{localStorage.setItem(RECORDS_KEY,JSON.stringify(rideStats));recordDirty=false;recordSaveClock=0;recordStorageOK=true}catch(e){recordStorageOK=false;recordSaveClock=0}}
 function trackRide(dt){let r=rideStats[bikeIndex],meters=state.speed*dt,top=Math.max(r.speed,state.speed),wheelie=Math.max(r.wheelie,state.wheelieTime);if(meters>0||top>r.speed||wheelie>r.wheelie){r.distance+=meters;r.speed=top;r.wheelie=wheelie;recordDirty=true}recordSaveClock+=dt;if(recordSaveClock>=4){recordSaveClock=0;saveRideStats()}}
-function timeKey(metric,i){return metric==='race'?'trace_best_island_v7_'+i:metric.startsWith('enduro_')?'trace_enduro_v94_'+Number(metric.slice(7))+'_'+i:'trace_circuit_v97_'+metric.slice(7)+'_'+i}
+function timeKey(metric,i){return 'trace_map11_time_'+metric+'_'+i}
 function getCourseRecord(metric,i){try{let v=Number(localStorage.getItem(timeKey(metric,i)));return Number.isFinite(v)&&v>0?v:0}catch(e){recordStorageOK=false;return 0}}
 function recordTime(t){let n=Math.round(t*100),minutes=Math.floor(n/6000),seconds=Math.floor(n/100)%60;return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')+'.'+String(n%100).padStart(2,'0')}
 function metricText(metric,v){if(!v)return '—';if(metric==='speed')return Math.round(v*3.6)+' km/h';if(metric==='wheelie')return v.toFixed(1)+' s';if(metric==='distance')return formatDist(v);return recordTime(v)}
@@ -1741,43 +1748,78 @@ function timedMode(){return mode==='race'||mode==='enduro'}
 function activeGoal(){return mode==='enduro'?enduroCourses[enduroId].checkpoints[enduroIndex]||null:mode==='race'&&raceIndex<racePoints.length?POIS[racePoints[raceIndex]]:waypoint}
 function renderCourseList(){
  $('enduroBike').textContent=config.label;
- $('courseFilters').innerHTML=[{id:'compatible',label:'Pour mon véhicule'},{id:'all',label:'Tous'},...courseCategories].map(cat=>'<button type="button" class="course-filter" aria-pressed="'+(cat.id===courseFilter)+'" data-filter="'+cat.id+'">'+cat.label+'</button>').join('');
+ $('courseFilters').innerHTML=[{id:'all',label:'Tous les circuits'},...courseCategories].map(cat=>'<button type="button" class="course-filter" aria-pressed="'+(cat.id===courseFilter)+'" data-filter="'+cat.id+'">'+cat.label+'</button>').join('');
  for(let btn of $('courseFilters').querySelectorAll('button'))btn.onclick=()=>{courseFilter=btn.dataset.filter;renderCourseList()};
  const visible=enduroCourses.map((c,i)=>({c,i})).filter(({c})=>courseFilter==='all'||(courseFilter==='compatible'?courseAllowed(c,config):c.category===courseFilter));
  $('enduroList').innerHTML=visible.map(({c,i})=>{
  const allowed=courseAllowed(c,config),record=getCourseRecord(c.key,bikeIndex),cat=categoryFor(c);
  const elev=c.legacy?'':(c.r.closed?' · +'+c.gain+' m D+':c.category==='velo-dirt'?' · −'+c.loss+' m D−':' · +'+c.gain+' m D+');
- return '<button class="course-card" id="course'+i+'" '+(allowed?'':'disabled')+' style="--course-color:'+cat.color+'"><span><small class="course-category">'+cat.label+'</small><strong>'+c.name+'</strong><small>'+c.level+' · '+formatDist(c.length)+elev+' · '+(c.r.closed?'Boucle':'Point à point')+'</small>'+(c.dirtPct!==null&&c.dirtPct!==undefined?'<small>'+String(100-c.dirtPct)+' % asphalte'+(c.dirtPct?' · '+c.dirtPct+' % terre':'')+' · CRF SM / Hypermotard conseillées</small>':'')+'<small>'+c.desc+'</small>'+(allowed?(record?'<small class="course-record">Record : '+recordTime(record)+'</small>':''):'<small>Choisis un véhicule compatible au garage.</small>')+'</span><span class="course-arrow">'+(allowed?'›':'—')+'</span></button>';
+ return '<button class="course-card" id="course'+i+'" '+(allowed?'':'disabled')+' style="--course-color:'+cat.color+'"><span><small class="course-category">'+cat.label+'</small><strong>'+c.name+'</strong><small>'+c.level+' · '+formatDist(c.length)+elev+' · '+(c.r.closed?'Boucle':'Point à point')+'</small>'+(c.dirtPct!==null&&c.dirtPct!==undefined?'<small>'+String(100-c.dirtPct)+' % asphalte'+(c.dirtPct?' · '+c.dirtPct+' % terre':'')+' · Tous véhicules</small>':'')+'<small>'+c.desc+'</small>'+(allowed?(record?'<small class="course-record">Record : '+recordTime(record)+'</small>':''):'<small>Choisis un véhicule compatible au garage.</small>')+'</span><span class="course-arrow">'+(allowed?'›':'—')+'</span></button>';
  }).join('');
  for(let {c,i} of visible)if(courseAllowed(c,config))$('course'+i).onclick=()=>{enduroId=i;begin('enduro')};
  $('courseCount').textContent=visible.length+' parcours';
 }
-function showEnduroMenu(){courseFilter='compatible';showGame('enduroMenu');renderCourseList();$('enduroList').scrollTop=0;document.querySelector('.enduro-panel').scrollTop=0}
+function showEnduroMenu(){courseFilter='all';showGame('enduroMenu');renderCourseList();$('enduroList').scrollTop=0;document.querySelector('.enduro-panel').scrollTop=0}
 $('courseGarage').onclick=()=>garageOpen('enduroMenu');
 
 function nearestPOI(x,d){let out=null,dist=Infinity;for(let i=0;i<POIS.length;i++){let p=POIS[i],ds=Math.hypot(p.x-x,p.d-d);if(ds<dist){dist=ds;out={p,i,dist}}}return out}
 function setWaypoint(i){if(timedMode()&&game!=='menu'&&game!=='garage'){ $('mapInfo').textContent='Le circuit impose les points de passage dans l’ordre.';return}waypoint=typeof i==='number'?{...POIS[i],id:i}:i;refreshMapPanel();if(game==='map')drawMap(false)}
-function refreshMapPanel(){let goal=activeGoal();$('discoverMini').textContent=discovered.size+'/'+POIS.length;$('mapDiscover').textContent=discovered.size+' / '+POIS.length+' lieux découverts';$('poiList').innerHTML=POIS.map((p,i)=>`<button id="poi${i}" class="poi-button" aria-pressed="${goal&&goal.name===p.name?'true':'false'}"><span>${p.name}<br><small>${p.type} · ${formatDist(Math.hypot(p.x-state.x,p.d-state.d))}</small></span><span class="poi-check">${discovered.has(i)?'✓':'○'}</span></button>`).join('');if(!timedMode()){$('poiList').innerHTML+=enduroCourses.filter(c=>!c.legacy).map(c=>'<button id="map_'+c.key+'" class="poi-button" aria-pressed="'+(goal?.name===c.name)+'"><span>'+c.name+'<br><small>Départ · '+categoryFor(c).label+' · '+formatDist(Math.hypot(c.start.x-state.x,c.start.d-state.d))+'</small></span><span class="poi-check">›</span></button>').join('');for(let c of enduroCourses.filter(c=>!c.legacy))$('map_'+c.key).onclick=()=>setWaypoint({...c.start,name:c.name,desc:c.desc})}for(let i=0;i<POIS.length;i++)$('poi'+i).onclick=()=>setWaypoint(i);$('mapInfo').textContent=goal?goal.name+' · '+formatDist(Math.hypot(goal.x-state.x,goal.d-state.d))+' — '+(goal.desc||'Repère à vol d’oiseau.'):'Touchez un lieu ou un point de la carte. La flèche indique la direction à vol d’oiseau.'}
-function exploreProgress(){if(mode==='enduro'){let c=enduroCourses[enduroId],g=c.checkpoints[enduroIndex];if(g&&Math.hypot(state.x-g.x,state.d-g.d)<=g.radius&&state.speed>.15&&(c.legacy||Math.cos(state.heading-g.heading)>.15)){enduroIndex++;if(enduroIndex>=c.checkpoints.length){progress=1;finish();return}if(enduroIndex%4===0)notify('Passage '+enduroIndex+'/'+c.checkpoints.length)}return}let q=nearestPOI(state.x,state.d);if(q&&q.dist<65&&!discovered.has(q.i)){discovered.add(q.i);try{localStorage.setItem('trace_discovered_v3',JSON.stringify([...discovered]))}catch(e){}notify('Lieu découvert : '+q.p.name)}if(mode==='race'&&raceIndex<racePoints.length){let p=POIS[racePoints[raceIndex]];if(Math.hypot(p.x-state.x,p.d-state.d)<70){raceIndex++;if(raceIndex>=racePoints.length){finish();return}notify('Point de passage validé · '+POIS[racePoints[raceIndex]].name)}}}
+function refreshMapPanel(){let goal=activeGoal();$('discoverMini').textContent=discovered.size+'/'+POIS.length;$('mapDiscover').textContent=discovered.size+' / '+POIS.length+' lieux découverts';$('poiList').innerHTML=POIS.map((p,i)=>({p,i})).sort((a,b)=>Math.hypot(a.p.x-state.x,a.p.d-state.d)-Math.hypot(b.p.x-state.x,b.p.d-state.d)).map(({p,i})=>`<button id="poi${i}" class="poi-button" aria-pressed="${goal&&goal.name===p.name?'true':'false'}"><span>${p.name}<br><small>${p.type} · ${formatDist(Math.hypot(p.x-state.x,p.d-state.d))}</small></span><span class="poi-check">${discovered.has(i)?'✓':'○'}</span></button>`).join('');if(!timedMode()){$('poiList').innerHTML+='<div class="poi-section">Départs des circuits</div>'+enduroCourses.filter(c=>!c.legacy).map(c=>'<button id="map_'+c.key+'" class="poi-button" aria-pressed="'+(goal?.name===c.name)+'"><span>'+c.name+'<br><small>Départ · '+categoryFor(c).label+' · '+formatDist(Math.hypot(c.start.x-state.x,c.start.d-state.d))+'</small></span><span class="poi-check">›</span></button>').join('');for(let c of enduroCourses.filter(c=>!c.legacy))$('map_'+c.key).onclick=()=>setWaypoint({...c.start,name:c.name,desc:c.desc})}for(let i=0;i<POIS.length;i++)$('poi'+i).onclick=()=>setWaypoint(i);$('mapInfo').textContent=goal?goal.name+' · '+formatDist(Math.hypot(goal.x-state.x,goal.d-state.d))+' — '+(goal.desc||'Itinéraire indicatif par les routes et pistes.'):'Choisis un lieu : le tracé vert indique l’itinéraire sur le réseau. La flèche indique la direction directe.'}
+function exploreProgress(){if(mode==='enduro'){let c=enduroCourses[enduroId],g=c.checkpoints[enduroIndex];if(g&&Math.hypot(state.x-g.x,state.d-g.d)<=g.radius&&state.speed>.15&&(c.legacy||Math.cos(state.heading-g.heading)>.15)){enduroIndex++;if(enduroIndex>=c.checkpoints.length){progress=1;finish();return}if(enduroIndex%4===0)notify('Passage '+enduroIndex+'/'+c.checkpoints.length)}return}let q=nearestPOI(state.x,state.d);if(q&&q.dist<65&&!discovered.has(q.i)){discovered.add(q.i);try{localStorage.setItem('trace_discovered_v11',JSON.stringify([...discovered]))}catch(e){}notify('Lieu découvert : '+q.p.name)}if(mode==='race'&&raceIndex<racePoints.length){let p=POIS[racePoints[raceIndex]];if(Math.hypot(p.x-state.x,p.d-state.d)<70){raceIndex++;if(raceIndex>=racePoints.length){finish();return}notify('Point de passage validé · '+POIS[racePoints[raceIndex]].name)}}}
 function mapCanvasSize(el,full){let r=el.getBoundingClientRect?el.getBoundingClientRect():null,dpr=Math.min(devicePixelRatio||1,1.8);let w=r&&r.width>0?Math.round(r.width*dpr):el.width||200,hh=r&&r.height>0?Math.round(r.height*dpr):el.height||180;if(el.width!==w)el.width=w;if(el.height!==hh)el.height=hh;return [w,hh]}
-function drawMap(mini){let el=$(mini?'minimap':'worldMap'),ctx=el.getContext('2d');if(!ctx||!ctx.fillRect)return;let [w,hh]=mapCanvasSize(el,!mini),cx=mini?state.x:0,cd=mini?state.d:0,zoom=mini?Math.min(w,hh)/660:Math.min(w/3950,hh/3450)*.95,offsetX=w/2,offsetY=hh/2,px=x=>offsetX+(x-cx)*zoom,py=d=>offsetY-(d-cd)*zoom;let size=mini?1:Math.max(1,w/800);if(!mini)mapTransform={cx,cd,zoom,offsetX,offsetY,w,hh};
+
+// V11: network guidance — display a route via roads and tracks instead of a straight line.
+let navGraph=null,navCache=null;
+function mapNavigation(goal){
+ if(!goal||timedMode())return null;
+ if(navCache&&navCache.goal===goal&&navCache.bike===bikeIndex&&Math.hypot(state.x-navCache.x,state.d-navCache.d)<75)return navCache.path;
+ if(!navGraph){
+  const nodes=[],cells=new Map(),unit=12,k=(x,d)=>Math.floor(x/unit)+','+Math.floor(d/unit);
+  const connect=(a,b,cost)=>{a.links.push([b.id,cost]);b.links.push([a.id,cost])};
+  for(const r of routes){
+   let prev=null,first=null;
+   for(const p of r.poly){
+    const n={id:nodes.length,x:p[0],d:p[1],r,links:[]};nodes.push(n);if(!first)first=n;
+    if(prev)connect(prev,n,Math.hypot(n.x-prev.x,n.d-prev.d)*(r.type==='road'?1:r.type==='dirt'?1.5:1.9));
+    const ix=Math.floor(n.x/unit),id=Math.floor(n.d/unit);
+    for(let dx=-1;dx<=1;dx++)for(let dd=-1;dd<=1;dd++)for(const b of cells.get((ix+dx)+','+(id+dd))||[]){
+     if(b.r===r)continue;const dist=Math.hypot(n.x-b.x,n.d-b.d);if(dist<=6.5)connect(n,b,Math.max(.1,dist)*1.1);
+    }
+    const key=k(n.x,n.d);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(n);prev=n;
+   }
+   if(r.closed&&first&&prev)connect(first,prev,.1);
+  }
+  navGraph=nodes;
+ }
+ const nodes=navGraph,nearest=(x,d)=>{let best=null,dist=Infinity;for(const n of nodes){let a=(n.x-x)**2+(n.d-d)**2;if(a<dist){best=n;dist=a}}return best};
+ const start=nearest(state.x,state.d),end=nearest(goal.x,goal.d),dist=new Float64Array(nodes.length).fill(Infinity),prev=new Int32Array(nodes.length).fill(-1),heap=[];
+ function push(p){let i=heap.length;heap.push(p);while(i){let j=(i-1)>>1;if(heap[j][0]<=p[0])break;heap[i]=heap[j];i=j}heap[i]=p}
+ function pop(){let root=heap[0],p=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let j=i*2+1;if(j+1<heap.length&&heap[j+1][0]<heap[j][0])j++;if(heap[j][0]>=p[0])break;heap[i]=heap[j];i=j}heap[i]=p}return root}
+ dist[start.id]=0;push([0,start.id]);
+ while(heap.length){const [score,i]=pop();if(score!==dist[i])continue;if(i===end.id)break;
+  for(const [j,w] of nodes[i].links){let value=score+w;if(value<dist[j]){dist[j]=value;prev[j]=i;push([value,j])}}
+ }
+ let path=null;if(Number.isFinite(dist[end.id])){path=[];let i=end.id;while(i!==-1){path.push(nodes[i]);if(i===start.id)break;i=prev[i]}path.reverse()}
+ navCache={goal,bike:bikeIndex,x:state.x,d:state.d,path};return path;
+}
+function drawMap(mini){let el=$(mini?'minimap':'worldMap'),ctx=el.getContext('2d');if(!ctx||!ctx.fillRect)return;let [w,hh]=mapCanvasSize(el,!mini),cx=mini?state.x:0,cd=mini?state.d:0,zoom=mini?Math.min(w,hh)/660:Math.min(w/3950,hh/3450)*.95,offsetX=w/2,offsetY=hh/2,px=x=>offsetX+(x-cx)*zoom,py=d=>offsetY-(d-cd)*zoom;let size=mini?1:Math.max(.85,w/780);if(!mini)mapTransform={cx,cd,zoom,offsetX,offsetY,w,hh};
  ctx.fillStyle='#235b64';ctx.fillRect(0,0,w,hh);ctx.beginPath();for(let i=0;i<=100;i++){let t=i*TAU/100,r=islandRadius(t),x=px(Math.cos(t)*WORLD.rx*r),y=py(Math.sin(t)*WORLD.rd*r);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();ctx.fillStyle='#66845a';ctx.fill();ctx.strokeStyle='#c9c3a0';ctx.lineWidth=mini?1.3:2*size;ctx.stroke();
  // Terrain contours and shaded mountain zones to distinguish the island's regions.
- ctx.save();ctx.globalAlpha=.19;for(let [x,d,rx,rd] of [[-420,420,460,510],[580,530,470,380],[-660,-260,480,400],[650,-570,550,450]]){for(let k=1;k<=3;k++){ctx.beginPath();ctx.ellipse(px(x),py(d),rx*zoom*(k/3),rd*zoom*(k/3),0,0,TAU);ctx.fillStyle=k===3?'#32563b':'#28472e';ctx.fill()}}ctx.restore();
+ ctx.save();ctx.globalAlpha=.19;for(let [x,d,rx,rd] of [[-680,420,470,530],[-270,780,360,360],[-750,-170,470,400],[690,500,630,550]]){for(let k=1;k<=3;k++){ctx.beginPath();ctx.ellipse(px(x),py(d),rx*zoom*(k/3),rd*zoom*(k/3),0,0,TAU);ctx.fillStyle=k===3?'#32563b':'#28472e';ctx.fill()}}ctx.restore();
  for(let r of routes){if(r.dirtRanges){ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=mini?3.5:3.0*size;ctx.setLineDash([]);ctx.beginPath();r.poly.forEach((p,i)=>{if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))});ctx.strokeStyle=categoryFor(enduroCourses.find(c=>c.r===r)).color;ctx.stroke();
   // Overlay each contiguous dirt stretch without restarting dashes on individual edges.
   for(let range of r.dirtRanges){const es=r.edges.filter(e=>e.type==='enduro'&&e.offset>=range[0]-1e-5&&e.offset<range[1]-1e-5);if(!es.length)continue;ctx.beginPath();ctx.moveTo(px(es[0].a[0]),py(es[0].a[1]));for(let e of es)ctx.lineTo(px(e.b[0]),py(e.b[1]));ctx.strokeStyle='#e3a65c';ctx.stroke();}continue;}
-  ctx.beginPath();for(let i=0;i<r.poly.length;i++){let p=r.poly[i];if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))}ctx.lineWidth=r.type==='enduro'?(mini?3.5:2.6*size):r.type==='road'?(mini?3.2:3.0*size):(mini?2:1.75*size);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=r.type==='enduro'?(mode==='enduro'&&r===enduroCourses[enduroId].r?'#ebfa8f':'#eb8650'):r.type==='road'?'#f0e2ba':'#d7a66e';if(r.id)ctx.strokeStyle=categoryFor(enduroCourses.find(c=>c.r===r)).color;if(r.type==='dirt')ctx.setLineDash(mini?[4,3]:[5*size,4*size]);else ctx.setLineDash([]);ctx.stroke()}ctx.setLineDash([]);
+  ctx.beginPath();for(let i=0;i<r.poly.length;i++){let p=r.poly[i];if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))}ctx.lineWidth=r.type==='enduro'?(mini?3.5:2.6*size):r.type==='road'?(r.name==='Route du Littoral'?(mini?4.4:4.2*size):r.track?(mini?2.8:2.7*size):(mini?2.5:2.6*size)):(mini?2:1.75*size);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=r.type==='enduro'?(mode==='enduro'&&r===enduroCourses[enduroId].r?'#ebfa8f':'#eb8650'):r.type==='road'?(r.name==='Route du Littoral'?'#fff1c0':'#dedfd0'):'#d7a66e';if(r.id)ctx.strokeStyle=categoryFor(enduroCourses.find(c=>c.r===r)).color;if(r.type==='dirt')ctx.setLineDash(mini?[4,3]:[5*size,4*size]);else ctx.setLineDash([]);ctx.stroke()}ctx.setLineDash([]);
  if(mode==='enduro'){let c=enduroCourses[enduroId];ctx.beginPath();c.r.poly.forEach((p,i)=>{if(i===0)ctx.moveTo(px(p[0]),py(p[1]));else ctx.lineTo(px(p[0]),py(p[1]))});ctx.strokeStyle='#e7ff91';ctx.lineWidth=mini?4:4*size;ctx.stroke();if(c.r.dirtRanges){ctx.lineWidth=mini?2:2*size;ctx.strokeStyle='#e3a65c';for(let range of c.r.dirtRanges){let es=c.r.edges.filter(e=>e.type==='enduro'&&e.offset>=range[0]-1e-5&&e.offset<range[1]-1e-5);if(!es.length)continue;ctx.beginPath();ctx.moveTo(px(es[0].a[0]),py(es[0].a[1]));for(let e of es)ctx.lineTo(px(e.b[0]),py(e.b[1]));ctx.stroke();}}if(!mini){for(let [i,g] of c.checkpoints.entries()){ctx.beginPath();ctx.arc(px(g.x),py(g.d),i===enduroIndex?3.5:1.5,0,TAU);ctx.fillStyle=i<enduroIndex?'#87ac6a':'#efffcb';ctx.fill()}}}
- let goal=activeGoal();if(goal){ctx.beginPath();ctx.moveTo(px(state.x),py(state.d));ctx.lineTo(px(goal.x),py(goal.d));ctx.setLineDash([6*size,4*size]);ctx.lineWidth=mini?1.5:2*size;ctx.strokeStyle='#dfff82';ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(px(goal.x),py(goal.d),mini?5:7*size,0,TAU);ctx.strokeStyle='#dfff82';ctx.lineWidth=2;ctx.stroke()}
- for(let i=0;i<POIS.length;i++){let p=POIS[i],x=px(p.x),y=py(p.d);if(x<-10||y<-10||x>w+10||y>hh+10)continue;ctx.beginPath();ctx.arc(x,y,mini?3.2:4.7*size,0,TAU);ctx.fillStyle=discovered.has(i)?'#d8fd79':'#d9ddd0';ctx.fill();ctx.strokeStyle='#243e35';ctx.lineWidth=1.3;ctx.stroke();if(!mini){ctx.font=`${11*size}px system-ui, sans-serif`;ctx.textAlign='left';ctx.lineWidth=3.0*size;ctx.strokeStyle='#284735';ctx.fillStyle='#f9f5dc';let label=p.name;let ox=x+7*size;if(ox+ctx.measureText(label).width>w-4)ox=x-7*size-ctx.measureText(label).width;ctx.strokeText(label,ox,y-7*size);ctx.fillText(label,ox,y-7*size)}}
+ let goal=activeGoal();if(goal){ctx.beginPath();ctx.moveTo(px(state.x),py(state.d));let path=mapNavigation(goal);if(path)for(const n of path)ctx.lineTo(px(n.x),py(n.d));ctx.lineTo(px(goal.x),py(goal.d));ctx.setLineDash([6*size,4*size]);ctx.lineWidth=mini?1.5:2*size;ctx.strokeStyle='#dfff82';ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(px(goal.x),py(goal.d),mini?5:7*size,0,TAU);ctx.strokeStyle='#dfff82';ctx.lineWidth=2;ctx.stroke()}
+ const labelBoxes=[];for(let i=0;i<POIS.length;i++){let p=POIS[i],x=px(p.x),y=py(p.d);if(x<-10||y<-10||x>w+10||y>hh+10)continue;ctx.beginPath();ctx.arc(x,y,mini?3.2:4.7*size,0,TAU);ctx.fillStyle=discovered.has(i)?'#d8fd79':'#d9ddd0';ctx.fill();ctx.strokeStyle='#243e35';ctx.lineWidth=1.3;ctx.stroke();if(!mini){ctx.font=`${11*size}px system-ui, sans-serif`;ctx.textAlign='left';ctx.lineWidth=3.0*size;ctx.strokeStyle='#284735';ctx.fillStyle='#f9f5dc';let label=p.name;let ox=x+7*size;if(ox+ctx.measureText(label).width>w-4)ox=x-7*size-ctx.measureText(label).width;let tw=ctx.measureText(label).width+5*size;for(let [lx,ly] of [[ox,y-7*size],[ox,y+15*size],[x-tw-6*size,y-7*size]]){let b=[lx,ly-12*size,lx+tw,ly+3*size];if(b[0]<2||b[2]>w-2||b[1]<2||b[3]>hh-2||labelBoxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;labelBoxes.push(b);ctx.strokeText(label,lx,ly);ctx.fillText(label,lx,ly);break}}}
  if(!mini&&!timedMode()){for(let c of enduroCourses.filter(c=>!c.legacy)){let x=px(c.start.x),y=py(c.start.d);ctx.fillStyle=categoryFor(c).color;ctx.strokeStyle='#203b36';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x-3*size,y-3*size,6*size,6*size);ctx.fill();ctx.stroke()}}
  ctx.save();ctx.translate(px(state.x),py(state.d));ctx.rotate(state.heading);let rr=mini?8:9*size;ctx.beginPath();ctx.moveTo(0,-rr);ctx.lineTo(rr*.64,rr*.75);ctx.lineTo(0,rr*.39);ctx.lineTo(-rr*.64,rr*.75);ctx.closePath();ctx.fillStyle='#d8fd79';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#142820';ctx.stroke();ctx.restore();
  ctx.fillStyle='#eef1d9';ctx.font=`${mini?10:12*size}px system-ui, sans-serif`;ctx.textAlign='left';ctx.fillText('N',7*size,14*size);if(!mini){let km=1000*zoom;ctx.strokeStyle='#eef1d9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w-15-km,hh-22);ctx.lineTo(w-15,hh-22);ctx.stroke();ctx.textAlign='right';ctx.fillText('1 km',w-15,hh-28)}
 }
 function openMap(from='playing'){mapReturn=from;showGame('map');refreshMapPanel();drawMap(false);setTimeout(()=>{if(game==='map')drawMap(false)},100)}
 function garageOpen(from){setInspection(false);garageFrom=from;garageBefore=bikeIndex;orbitAngle=0;$('vehicleDetails').open=false;showGame('garage');showGarageFilter('all')}
-function garageExit(commit){setInspection(false);if(!commit)selectBike(garageBefore);else uiStorage.set('bike',bikeIndex);if(garageFrom==='playing'){resetBike(false);showGame('playing');notify('Retour au Port Azur · '+config.label)}else if(garageFrom==='enduroMenu')showEnduroMenu();else showGame('menu')}
+function garageExit(commit){setInspection(false);if(!commit)selectBike(garageBefore);else uiStorage.set('bike',bikeIndex);if(garageFrom==='playing'){resetBike(false);showGame('playing');notify('Véhicule sélectionné · '+config.label)}else if(garageFrom==='enduroMenu')showEnduroMenu();else showGame('menu')}
 
 function resetBike(all=false){saveRideStats();release();let s=state,x=SPAWN.x,d=SPAWN.d,heading=SPAWN.heading;if(mode==='enduro'){let c=enduroCourses[enduroId],g=all||!enduroIndex?c.start:c.checkpoints[Math.min(enduroIndex-1,c.checkpoints.length-1)];x=g.x;d=g.d;heading=g.heading;}else if(!all){let n=nearestRoute(s.x,s.d,true);if(n){x=n.x;d=n.d;heading=Math.atan2(n.e.dx,n.e.dd);if(Math.cos(heading-s.heading)<0)heading=wrap(heading+PI)}}Object.assign(s,{x,d,heading,pedalAngle:0,cadence:0,shiftTimer:0,shiftCooldown:0,shiftDemand:.28,shiftKick:0,shiftGas:false,speed:0,steer:0,lean:0,spin:0,rpm:config.mtb?0:config.trans.idle,gear:config.mtb?1:0,surface:surfaceAt(x,d),accel:0,frontComp:0,rearComp:0,frontVel:0,rearVel:0,pitch:0,wheelAngle:0,wheelVel:0,riderWeight:0,stoppieAngle:0,stoppieVel:0,reverseSpeed:0,wheelieTime:0,frontSpin:0,leanVel:0,slip:0,slipTime:0,drift:0,longForce:0,wheelRisk:0,airborne:false,airY:0,airVel:0,airGap:0,airPeak:0,airTime:0,airHeading:0,groundY:null,groundVy:0,landingAssist:0,crashT:0,crashSpeed:0,crashSide:1,crashHeading:0,crashReason:''});if(all){s.falls=0;s.bestWheelie=0;s.jumps=0;elapsed=0;progress=0;s.travel=0;s.maxD=0;finished=false;clockStarted=false;raceIndex=0;enduroIndex=0;waypoint=null}eye=null;look=null;release();if(worldReady){createNear(cell(x,CH),cell(d,CH));refreshObstacles(x,d)}}
 function showGame(g){$('v10PhotoMenu').hidden=g!=='photo';$('v10ActivityMenu').hidden=true;saveRideStats();stopEnginePreview();game=g;if(g!=='playing')setAudioSession(false);audioStateLabel();if(g!=='playing')$('notice').classList.remove('show');$('menu').hidden=g!=='menu';$('recordsMenu').hidden=g!=='records';$('enduroMenu').hidden=g!=='enduroMenu';$('garageMenu').hidden=g!=='garage';$('mapScreen').hidden=g!=='map';$('pauseMenu').hidden=g!=='pause'&&g!=='settings';const settingsOnly=g==='settings';$('pauseTitle').textContent=settingsOnly?'Réglages':'Pause';$('settingsBack').hidden=!settingsOnly;$('pauseRideActions').hidden=settingsOnly;$('pauseMapRow').hidden=settingsOnly;$('pauseRecordsRow').hidden=settingsOnly;$('home').hidden=settingsOnly;$('finishMenu').hidden=g!=='finish';$('fallMenu').hidden=g!=='fallen';$('hud').classList.toggle('active',g==='playing'||g==='pause'||g==='crash'||g==='fallen'||g==='map');$('hud').classList.toggle('driving',g==='playing');release();if(g==='menu'){v10.traffic=[];v10.ghost=null;v10.run=TraceV10.newRun();mode='free';resetBike(true);cameraMode=0;eye=null;look=null}else if(g==='garage'||g==='settings'){eye=null;look=null}else if(g==='playing')activateSound()}
@@ -2054,7 +2096,7 @@ function render(dt,t){let preview=game==='menu'||game==='settings'||game==='gara
 
 // TRACE V10 - world, garage, activities, photo and replay integration.
 const v10={hour:11.5,wet:0,weatherClock:0,autoWeather:0,climate:TraceV10.climate(11.5,0),fog:[.70,.82,.77],run:TraceV10.newRun(),nextActivity:'free',traffic:[],trafficClock:0,draft:0,ghost:null,ghostFrames:[],ghostTick:0,tune:TraceV10.tune(bikeIndex),photo:{angle:.5,height:2.4,distance:5},models:null,lastHud:0,light:false};
-const v10Labels={free:'EXPLORATION LIBRE',stunt:'STUNT · 90 S',group:'BALADE EN GROUPE',peloton:'COURSE CYCLISTE · 2 KM',endurance:'ENDURANCE · 3 KM'};
+const v10Labels={free:'EXPLORATION LIBRE',stunt:'STUNT · 90 S',group:'BALADE EN GROUPE',peloton:'COURSE EN GROUPE · 2 KM',endurance:'ENDURANCE · 3 KM'};
 function v10TuneUI(){
  v10.tune=TraceV10.tune(bikeIndex);
  const names={paint:['Origine','Rouge','Bleu','Orange','Blanc','Graphite','Vert'],suspension:['Souple','Standard','Ferme'],tyre:['Mixte','Route','Tout-terrain'],pressure:['Basse','Standard','Haute'],exhaust:['Origine','Sport'],helmet:['Origine','Blanc','Orange','Bleu']};
@@ -2242,13 +2284,13 @@ function v10SpawnTraffic(){
  const direction=Math.cos(state.heading-Math.atan2(n.e.dx,n.e.dd))>=0?1:-1,offset=n.e.offset+n.t*n.e.len;
  if(!group)v10.traffic=v10.traffic.filter(a=>Math.hypot(a.x-state.x,a.d-state.d)<370);
  for(let i=0;i<count&&v10.traffic.length<count;i++){
-  const dir=group?direction:(i%3===0?-direction:direction),type=kind==='peloton'?'cycle':kind==='group'?'moto':i%6===0?'cycle':i%5===0?'truck':i%5===2?'moto':i%4===0?'car2':'car';
+  const dir=group?direction:(i%3===0?-direction:direction),type=group?(config.mtb?'cycle':'moto'):i%6===0?'cycle':i%5===0?'truck':i%5===2?'moto':i%4===0?'car2':'car';
   let off=offset+(group?(kind==='peloton'?12+i*4:18+i*9):i%2?-(60+i*20):65+i*20)*direction;
   if(!route.closed&&(off<5||off>route.length-5))off=offset-(off-offset);
   off=TraceTraffic.offset(route,off);
   if(!route.closed&&(off<5||off>route.length-5))continue;
   const lane=kind==='peloton'?(1.05+i%2*.85):type==='cycle'?2.8:kind==='group'?(1.20+i%2*.95):2.05;
-  const a={route,offset:off,dir,type,lane,priority:v10.trafficSerial=(v10.trafficSerial||0)+1,speed:kind==='peloton'?7.5:kind==='group'?11:type==='cycle'?6:11,temper:.85+(i*37%19)/60,acceleration:0,lean:0,distance:0,spin:0};
+  const a={route,offset:off,dir,type,lane,priority:v10.trafficSerial=(v10.trafficSerial||0)+1,speed:group?(config.mtb?7.5:11):type==='cycle'?6:11,temper:.85+(i*37%19)/60,acceleration:0,lean:0,distance:0,spin:0};
   if(type==='moto')a.bikeId=config.mtb?(i%2?0:9):(i%3===0?0:bikeIndex);else if(type==='cycle')a.bikeId=config.roadbike?bikeIndex:12;
   if(type==='moto')a.vehicleWidth=BIKES[a.bikeId].width;
   Object.assign(a,v10RoadPosition(a));a.startLead=group?Math.max(0,(off-offset)*direction):0;
@@ -2294,7 +2336,7 @@ function v10TrafficStep(dt){
  for(let i=0;i<v10.traffic.length;i++){
   const a=v10.traffic[i];TraceTraffic.safeStep(a,decisions[i],Math.min(dt,.10),routeSample,v10.traffic,{...state,type:config.mtb?'cycle':'moto'},v102Advance);v101NextRoad(a);
   const dx=a.x-state.x,dd=a.d-state.d,dist=Math.hypot(dx,dd),forward=dx*Math.sin(state.heading)+dd*Math.cos(state.heading),side=Math.abs(dx*Math.cos(state.heading)-dd*Math.sin(state.heading));
-  if(a.type==='cycle'&&config.roadbike&&forward>1.8&&forward<15&&side<1.35&&Math.cos(a.heading-state.heading)>.85)v10.draft=Math.max(v10.draft,(1-forward/15)*(1-side/1.5));
+  if(a.type===(config.mtb?'cycle':'moto')&&forward>1.8&&forward<15&&side<1.35&&Math.cos(a.heading-state.heading)>.85)v10.draft=Math.max(v10.draft,(1-forward/15)*(1-side/1.5));
   const len=TraceTraffic.profile(a)[3],arx=dx*Math.cos(a.heading)-dd*Math.sin(a.heading),arz=dx*Math.sin(a.heading)+dd*Math.cos(a.heading);
   if(mode==='free'&&!state.airborne&&Math.abs(arx)<(a.type==='truck'?1.35:a.type==='car'||a.type==='car2'?1.05:.42)&&Math.abs(arz)<len*.5+.55&&state.speed>1){
    state.speed=Math.max(0,Math.min(state.speed*.62,a.speed*.70));state.longForce=0;
@@ -2365,18 +2407,16 @@ function v10StartRun(m){
 }
 function v10BeginActivity(kind){
  if(!worldReady)return;
- if(kind==='peloton'&&!config.roadbike){notify('Choisis un vélo de route dans le garage.');$('v10ActivityStatus').textContent='Choisis un vélo de route dans le garage.';return;}
- if(kind==='endurance'&&config.mtb){$('v10ActivityStatus').textContent='L’endurance nécessite une moto.';return}
  $('v10ActivityMenu').hidden=true;v10.nextActivity=kind;begin('free');
  if(kind==='stunt'){const r=routes.find(r=>r.name==='Zone de Stunt');if(r){const p=routeSample(r,15);Object.assign(state,{x:p.x,d:p.d,heading:p.heading});eye=null;look=null;streamWorld(state.x,state.d)}}
- $('modeLabel').textContent=v10Labels[kind];notify({stunt:'Enchaîne les figures pendant 90 secondes.',group:'Rejoins les motards sur la route.',peloton:'Aspire derrière le peloton puis sprinte sur 2 km.',endurance:'Parcours 3 km en gérant carburant et pneus.'}[kind]||'Explore librement');
+ $('modeLabel').textContent=v10Labels[kind];notify({stunt:'Enchaîne les figures pendant 90 secondes.',group:config.mtb?'Rejoins les cyclistes sur la route.':'Rejoins les motards sur la route.',peloton:'Affronte les IA sur 2 km.',endurance:config.mtb?'Parcours 3 km en gérant ton énergie et tes pneus.':'Parcours 3 km en gérant carburant et pneus.'}[kind]||'Explore librement');
 }
 function v10FinishActivity(success=true){
  const run=v10.run;if(run.finished)return;run.finished=true;
  let msg='';
- if(run.kind==='stunt'){const score=TraceV10.bank(run),best=TraceV10.recordActivity('stunt',score);msg='Score : '+score+' pts · Record : '+best+' pts.'}
- else if(run.kind==='peloton'){const best=TraceV10.recordActivity('peloton',run.time,true);msg='2 km en '+recordTime(run.time)+' · '+run.rank+'/10 · Record '+recordTime(best)+'.'}
- else if(run.kind==='endurance'){msg=success?'3 km parcourus · Carburant '+Math.round(run.fuel*100)+' % · Usure '+Math.round(run.wear*100)+' %.':'Carburant épuisé · '+formatDist(state.travel)+' parcourus.';if(success)TraceV10.recordActivity('endurance',run.time,true)}
+ if(run.kind==='stunt'){const score=TraceV10.bank(run),best=TraceV10.recordActivity('map11_stunt_'+bikeIndex,score);msg='Score : '+score+' pts · Record : '+best+' pts.'}
+ else if(run.kind==='peloton'){const best=TraceV10.recordActivity('map11_peloton_'+bikeIndex,run.time,true);msg='2 km en '+recordTime(run.time)+' · '+run.rank+'/'+(run.field||10)+' · Record '+recordTime(best)+'.'}
+ else if(run.kind==='endurance'){msg=success?'3 km parcourus · '+(config.mtb?'Énergie':'Carburant')+' '+Math.round(run.fuel*100)+' % · Usure '+Math.round(run.wear*100)+' %.':(config.mtb?'Énergie épuisée':'Carburant épuisé')+' · '+formatDist(state.travel)+' parcourus.';if(success)TraceV10.recordActivity('map11_endurance_'+bikeIndex,run.time,true)}
  $('finishText').textContent=msg;showGame('finish');
 }
 function v10Frame(dt){
@@ -2385,7 +2425,7 @@ function v10Frame(dt){
   if(mode==='free'&&(TraceV10.settings.traffic||r.kind==='group'||r.kind==='peloton')&&r.kind!=='stunt')v10TrafficStep(dt);else{v10.traffic=[];v10.draft=0}
   if(timedMode()&&clockStarted){v10.ghostTick+=dt;if(v10.ghostTick>=.25&&v10.ghostFrames.length<12000){v10.ghostTick=0;v10.ghostFrames.push([+elapsed.toFixed(2),+s.x.toFixed(2),+s.d.toFixed(2),+s.heading.toFixed(3)])}}
   if(r.kind==='stunt'&&r.time>=90)v10FinishActivity();
-  if(r.kind==='peloton'&&r.started){r.distance=Math.min(2000,(r.distance||0)+(s.surface==='ASPHALTE'?s.speed*dt:0));r.rank=1+v10.traffic.filter(a=>a.type==='cycle'&&a.distance+(a.startLead||0)>r.distance).length;if(r.distance>=2000)v10FinishActivity();}
+  if(r.kind==='peloton'&&r.started){r.distance=Math.min(2000,(r.distance||0)+(s.surface==='ASPHALTE'?s.speed*dt:0));r.rank=1+v10.traffic.filter(a=>a.type===(config.mtb?'cycle':'moto')&&a.distance+(a.startLead||0)>r.distance).length;r.field=1+v10.traffic.length;if(r.distance>=2000)v10FinishActivity();}
   if(r.kind==='endurance'&&(s.travel>=3000||r.fuel<=0&&s.speed<.6))v10FinishActivity(s.travel>=3000);
  }
  v10.lastHud+=dt;if(v10.lastHud>.2){v10.lastHud=0;v10HUD()}
@@ -2394,7 +2434,7 @@ function v10HUD(){
  const r=v10.run,env=v10.climate,hh=(Math.floor(env.hour)%24).toString().padStart(2,'0'),mm=Math.floor(env.hour%1*60).toString().padStart(2,'0');
  $('v10WeatherHud').textContent=(env.wet>.35?'Pluie':env.day<.45?'Nuit':'Soleil')+' · '+hh+':'+mm;
  const a=$('v10ActivityHud');a.hidden=r.kind==='free'&&!v10.ghost;
- a.textContent=r.kind==='stunt'?Math.max(0,Math.ceil(90-r.time))+' s · '+Math.round(r.score+r.combo)+' pts'+(r.trick?' · '+r.trick+' ×'+Math.min(5,r.chain):''):r.kind==='endurance'?Math.min(3000,Math.round(state.travel))+'/3000 m · ⛽ '+Math.round(r.fuel*100)+' % · Pneus '+Math.round((1-r.wear)*100)+' %':r.kind==='peloton'?Math.round(r.distance||0)+'/2000 m · '+(r.rank||10)+'/10'+(v10.draft>.15?' · Aspiration':''):r.kind==='group'?'Balade avec les motards':v10.ghost?'Fantôme · '+recordTime(v10.ghost.time):'';
+ a.textContent=r.kind==='stunt'?Math.max(0,Math.ceil(90-r.time))+' s · '+Math.round(r.score+r.combo)+' pts'+(r.trick?' · '+r.trick+' ×'+Math.min(5,r.chain):''):r.kind==='endurance'?Math.min(3000,Math.round(state.travel))+'/3000 m · '+(config.mtb?'Énergie ':'Carburant ')+Math.round(r.fuel*100)+' % · Pneus '+Math.round((1-r.wear)*100)+' %':r.kind==='peloton'?Math.round(r.distance||0)+'/2000 m · '+(r.rank||1)+'/'+(r.field||10)+(v10.draft>.15?' · Aspiration':''):r.kind==='group'?(config.mtb?'Balade avec les cyclistes':'Balade avec les motards'):v10.ghost?'Fantôme · '+recordTime(v10.ghost.time):'';
 }
 function v10PhotoOpen(){if(game!=='playing'&&game!=='pause')return;v10.photo={angle:.5,height:2.4,distance:5};$('v10PhotoAngle').value=0.5;$('v10PhotoHeight').value=2.4;$('v10PhotoDistance').value=5;showGame('photo');eye=null;look=null}
 function v10PhotoSave(){try{render(0,performance.now());const link=document.createElement('a');link.download='TRACE-photo-'+Date.now()+'.png';link.href=canvas.toDataURL('image/png');link.click();}catch(e){$('v10PhotoStatus').textContent='Capture indisponible sur ce navigateur.'}}
