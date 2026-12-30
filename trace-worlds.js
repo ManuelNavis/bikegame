@@ -7,14 +7,17 @@ const TraceWorlds=(()=>{
  const stunt=(name,points)=>({name,type:'road',track:true,stunt:true,closed:true,width:6.0,points});
  const poi=(name,type,kind,x,d,desc)=>({name,type,kind,x,d,desc});
  const coast={
- id:'corail',name:'Côte de Corail',tag:'Littoral tropical',description:'Boulevard côtier, villages et routes de campagne. Circuits en retrait de la circulation.',
- theme:{map:'#70926b',ground:['365d39','789955','375d3a'],vegetation:1,palms:.74,shape:[.034,.025,.014],base:9,rolling:2.6,mountains:[[-800,675,440,460,39],[655,530,500,450,27],[-600,-250,510,550,15]]},
- world:{rx:1830,rd:1560},
+ id:'corail',name:'Côte de Corail',tag:'Littoral tropical',description:'Lagon turquoise, plage, marché et villages créoles. Le seul monde insulaire, avec un grand boulevard côtier.',
+ theme:{map:'#70926b',ground:['365d39','789955','375d3a'],vegetation:1,palms:.74,shape:[.047,.031,.018],base:8,rolling:2.2,paved:[[0,0,302,345],[-60,-350,82,66],[55,-350,39,75],[1360,350,48,30]],mountains:[[-800,675,440,460,39],[655,530,500,450,27],[-600,-250,510,550,15]]},
+ world:{rx:1710,rd:1430},
  routes:[
  road('Boulevard de Corail',[[0,-1160],[-550,-1090],[-1000,-900],[-1260,-550],[-1370,-350],[-1390,0],[-1370,350],[-1220,690],[-820,1000],[-300,1120],[0,1150],[550,1100],[1000,880],[1260,550],[1360,350],[1380,-30],[1360,-350],[1210,-650],[850,-940],[430,-1110]],4.8,true),
  road('Avenue du Marché',[[0,-1160],[0,-930],[0,-700],[0,-350],[0,0],[0,350],[0,670],[0,1150]],4.0),
  road('Route des Salines',[[-1370,-350],[-1000,-370],[-700,-350],[-350,-350],[0,-350],[300,-350],[520,-350],[950,-370],[1360,-350]],3.8),
  road('Route des Vergers',[[-1370,350],[-1060,380],[-700,350],[-340,350],[0,350],[310,350],[650,350],[1010,370],[1360,350]],3.8),
+ road('Rue des Hibiscus',[[-350,-350],[-295,-140],[-255,60],[-340,350]],3.15),
+ road('Rue des Bougainvilliers',[[300,-350],[252,-140],[260,110],[310,350]],3.15),
+ road('Rue des Commerces',[[-255,60],[-115,45],[0,0],[130,55],[260,110]],3.1),
  course('corail_gp','Parc Saint-Roch','moto-road',[[-830,-470],[-980,-560],[-960,-730],[-780,-830],[-545,-830],[-410,-730],[-425,-600],[-560,-540],[-650,-575],[-690,-470]],{width:5.7,spacing:36,desc:'Asphalte large, grande ligne droite et chicane'}),
  course('corail_criterium','Critérium de la Baie','velo-road',[[540,-480],[380,-565],[375,-735],[520,-840],[775,-825],[930,-710],[885,-565],[735,-465]],{width:3.9,spacing:30,level:'Accessible',desc:'Boucle roulante, virages ouverts et relances'}),
  course('corail_mix','Supermotard des Dunes','moto-supermot',[[-750,-230],[-1010,-200],[-1050,-50],[-930,90],[-835,45],[-885,-35],[-740,-10],[-590,125],[-475,60],[-495,-100],[-590,-170]],{width:4.0,profile:'supermot',difficulty:1,spacing:25,dirtSegments:[3,4,5,6],jumpSegments:[5],desc:'Portion asphaltée, terre compacte et sauts progressifs'}),
@@ -33,58 +36,53 @@ const TraceWorlds=(()=>{
  pois:[poi('Marina de Corail','Garage','garage',0,-1160,'Départ et stationnement.'),poi('Anse des Sables','Plage','beach',-1000,-900,'Plage et promenade.'),poi('Pointe de l’Écume','Phare','lighthouse',-1390,0,'Vue sur l’océan.'),poi('Les Vergers','Village','village',-700,350,'Croisement des routes et accès aux pistes.'),poi('Marché Central','Village','village',0,-350,'Commerces et avenue principale.'),poi('Belvédère de Jade','Belvédère','view',550,1100,'Panorama de la côte.'),poi('Port des Pêcheurs','Village','village',1360,350,'Quartier côtier.'),poi('Aire de Figures','Zone sportive','stunt',120,-700,'Zone réservée aux figures.')]
  };
  const mountain={
- id:'massif',name:'Massif des Brumes',tag:'Montagne & forêt',description:'Cols, routes sinueuses, descentes et chemins forestiers. De vrais dénivelés, avec des zones de départ séparées.',
- theme:{map:'#566d53',ground:['344d36','698150','2d483b'],vegetation:1.13,palms:.10,shape:[.047,.018,.024],base:10,rolling:4,mountains:[[-760,870,640,610,142],[790,880,640,620,128],[-620,60,480,490,36],[700,50,490,490,27]]},
- world:{rx:1840,rd:1600},
+ id:'massif',name:'Massif des Brumes',tag:'Alpin · Vallées & cols',description:'Un territoire continental : lacets, vallées encaissées, conifères, pierriers et refuges. Aucun littoral.',
+ theme:{map:'#657068',ground:['475b49','819479','485a52'],vegetation:1.04,palms:0,shape:[0,0,0],inland:true,base:65,rolling:3.1,mountains:[[-1180,500,720,780,105],[-540,890,650,650,70],[1180,1160,680,700,140],[380,1400,540,570,98],[-1700,1750,700,650,210],[1770,1760,730,780,180]]},
+ world:{rx:1920,rd:1680},
  routes:[
- road('Route des Trois Cols',[[180,-1150],[-250,-1070],[-780,-990],[-1120,-730],[-1270,-380],[-1380,0],[-1330,310],[-1300,640],[-1120,900],[-950,1010],[-730,1030],[-570,1170],[-250,1150],[80,1180],[620,1080],[1040,850],[1280,500],[1340,310],[1390,-80],[1280,-380],[1100,-710],[750,-990]],4.4,true),
- road('Route de la Vieille Scierie',[[180,-1150],[120,-930],[40,-720],[-25,-400],[-60,-305],[25,-80],[-40,130],[65,310],[20,610],[145,870],[80,1180]],3.7),
- road('Traversée basse',[[-1270,-380],[-1040,-350],[-680,-320],[-350,-360],[-60,-305],[290,-350],[620,-320],[950,-375],[1280,-380]],3.7),
- road('Traversée des Érables',[[-1330,310],[-1060,330],[-600,310],[-300,370],[65,310],[320,340],[610,370],[980,320],[1340,310]],3.7),
- course('brumes_mx','Motocross de la Scierie','moto-dirt',[[-680,-455],[-860,-465],[-965,-570],[-880,-640],[-1000,-735],[-820,-820],[-675,-745],[-580,-800],[-445,-685],[-500,-565]],{width:4.1,profile:'mx',difficulty:1,spacing:24,desc:'Circuit de motocross, bosses progressives et virages relevés',jumps:[[96,.85,5,9],[310,1.05,6,11],[590,.72,5,8]]}),
- course('brumes_gp','Circuit du Granit','moto-road',[[620,-460],[420,-535],[400,-730],[570,-865],[825,-850],[1000,-715],[950,-570],[810,-490]],{width:5.0,spacing:35,desc:'Circuit asphalté dans la vallée, freinages et grandes courbes'}),
- course('brumes_sm','Supermotard de la Carrière','moto-supermot',[[-690,-180],[-920,-180],[-1030,-60],[-970,115],[-825,210],[-775,105],[-860,28],[-700,50],[-510,200],[-430,35],[-510,-120]],{width:3.8,profile:'supermot',difficulty:1,spacing:25,dirtSegments:[3,4,5,6],jumpSegments:[4],desc:'Asphalte de carrière et section de terre technique'}),
- course('brumes_enduro','L’Enclos des Pins','mixte',[[610,210],[415,95],[480,-10],[395,-160],[570,-235],[750,-175],[920,-205],[1010,-60],[930,105],[795,215]],{width:2.7,difficulty:2,spacing:25,desc:'Montées courtes, ornières et passages en forêt'}),
- course('brumes_dh','Descente de l’Aiguille','velo-dirt',[[-770,840],[-670,775],[-800,720],[-660,650],[-740,590],[-605,535],[-690,475],[-600,370]],{closed:false,width:2.7,profile:'dh',difficulty:2,spacing:23,desc:'Descente de montagne avec épingles et relief naturel',jumps:[[140,.56,4.2,8],[420,.66,4.8,8]]}),
- course('brumes_col','Ascension de la Roche Noire','velo-road',[[610,470],[780,525],[675,600],[860,645],[765,735],[930,800],[820,900],[780,980]],{closed:false,width:3.65,level:'Difficile',spacing:31,desc:'Ascension chronométrée sur lacets, gestion de l’effort'}),
- stunt('Plateau des Figures',[[120,-720],[180,-780],[270,-750],[310,-650],[250,-565],[155,-580],[110,-635]]),
- access('Accès Scierie',[[-680,-320],[-675,-390],[-680,-455]],true),
- access('Accès Granit',[[620,-320],[620,-390],[620,-460]]),
- access('Accès Carrière',[[-680,-320],[-685,-245],[-690,-180]]),
- access('Accès Pins',[[610,370],[625,280],[610,210]],true),
- access('Accès Sommet Aiguille',[[-730,1030],[-745,935],[-770,840]],true),
- access('Sortie Aiguille',[[-600,370],[-600,310]],true),
- access('Accès Roche Noire',[[610,370],[610,470]]),
- access('Sortie Roche Noire',[[780,980],[620,1080]]),
- access('Accès Plateau',[[40,-720],[80,-720],[120,-720]])
+ road('Route des Épingles',[[-900,-1000],[-1180,-820],[-1360,-540],[-1450,-170],[-1320,150],[-1120,340],[-1280,530],[-1090,710],[-870,650],[-780,850],[-540,970],[-300,840],[-370,610],[-495,530],[-365,440],[-170,430],[-260,185],[-120,-30],[-320,-290],[-310,-525],[-550,-710],[-580,-930]],4.15,true),
+ road('Route du Torrent',[[-120,-30],[140,-110],[340,-300],[660,-390],[920,-310],[1190,-80],[1360,80]],4.0),
+ road('Route de la Haute Vallée',[[1360,80],[1190,350],[950,450],[780,630],[510,770],[220,690],[-170,430]],3.8),
+ course('brumes_gp','Circuit du Granit','moto-road',[[760,-610],[560,-720],[610,-1010],[830,-1150],[1090,-1060],[1250,-870],[1180,-670],[1000,-600]],{width:5.2,spacing:34,desc:'Anneau de vitesse de fond de vallée, longues courbes et freinages'}),
+ course('brumes_mx','Motocross de la Scierie','moto-dirt',[[20,-560],[-180,-620],[-260,-810],[-120,-1000],[130,-1080],[320,-960],[240,-860],[375,-710],[240,-600],[135,-700]],{width:3.8,profile:'mx',difficulty:1,spacing:24,desc:'Piste de vallée, bosses et virages relevés',jumps:[[95,.85,5,9],[310,1.05,6,11],[590,.72,5,8]]}),
+ course('brumes_sm','Supermotard de la Carrière','moto-supermot',[[-1060,-420],[-1160,-230],[-1010,-80],[-1080,110],[-880,230],[-760,100],[-890,-40],[-700,-160],[-540,-270],[-720,-400]],{width:3.8,profile:'supermot',difficulty:1,spacing:26,dirtSegments:[3,4,5,6],jumpSegments:[4],desc:'Ancienne carrière, piste mixte sinueuse'}),
+ course('brumes_enduro','L’Enclos des Pins','mixte',[[640,-160],[450,-45],[385,130],[550,280],[720,190],[810,340],[980,225],[1050,50],[920,-130],[785,-80]],{width:2.6,difficulty:2,spacing:24,desc:'Enduro dans les bois, franchissements en pente'}),
+ course('brumes_dh','Descente de l’Aiguille','velo-dirt',[[1180,1050],[1250,970],[1110,880],[1275,820],[1150,720],[1310,650],[1230,540],[1190,405]],{closed:false,width:2.65,profile:'dh',difficulty:2,spacing:22,desc:'Descente du versant est, épingles et pierriers',jumps:[[142,.55,4,8],[440,.65,4.8,8]]}),
+ course('brumes_col','Ascension de la Roche Noire','velo-road',[[220,690],[55,850],[270,920],[100,1030],[350,1150],[210,1270],[460,1390]],{closed:false,width:3.55,level:'Difficile',spacing:31,desc:'Route de col avec lacets, dénivelé et panorama'}),
+ stunt('Plateau des Figures',[[-1030,-760],[-960,-805],[-855,-790],[-835,-710],[-900,-650],[-1000,-670],[-1050,-705]]),
+ access('Accès Granit',[[660,-390],[720,-505],[760,-610]]),
+ access('Accès Scierie',[[340,-300],[165,-420],[20,-560]],true),
+ access('Accès Carrière',[[-1360,-540],[-1220,-510],[-1060,-420]]),
+ access('Accès Pins',[[660,-390],[650,-270],[640,-160]],true),
+ access('Navette Aiguille',[[780,630],[815,850],[930,1050],[1180,1050]],true),
+ access('Sortie Aiguille',[[1190,405],[1190,350]],true),
+ access('Retour Roche Noire',[[460,1390],[640,1260],[680,1030],[625,900],[510,770]]),
+ access('Accès Plateau',[[-1180,-820],[-1100,-790],[-1030,-760]])
  ],
- pois:[poi('Refuge du Val','Garage','garage',180,-1150,'Garage au pied du massif.'),poi('Ferme des Sapins','Village','village',-780,-990,'Hameau de montagne.'),poi('Col des Érables','Belvédère','view',-1330,310,'Accès à la traversée nord.'),poi('Refuge de l’Aiguille','Sommet','view',-730,1030,'Départ vers la descente.'),poi('Vieille Scierie','Village','village',-60,-305,'Carrefour de vallée.'),poi('Col de Roche Noire','Sommet','view',620,1080,'Arrivée de l’ascension.'),poi('Hameau des Pins','Village','village',610,370,'Accès aux chemins et lacets.'),poi('Plateau des Figures','Zone sportive','stunt',120,-720,'Plateforme dédiée à l’entraînement.')]
+ pois:[poi('Refuge du Val','Garage','garage',-900,-1000,'Le garage de la vallée.'),poi('Carrière du Val','Carrière','view',-1360,-540,'Ancienne exploitation minérale.'),poi('Col des Épingles','Belvédère','view',-1090,710,'Point de vue sur les crêtes.'),poi('Refuge du Torrent','Village','village',-120,-30,'Hameau de montagne.'),poi('Les Pins','Village','village',660,-390,'Accès à la vallée orientale.'),poi('Sommet Aiguille','Sommet','view',1180,1050,'Départ de la descente.'),poi('Roche Noire','Col','view',460,1390,'Arrivée de l’ascension.'),poi('Plateau des Figures','Zone sportive','stunt',-1030,-760,'Aire réservée aux figures.')]
  };
  const sport={
- id:'arena',name:'Autodrome Horizon',tag:'Complexe sportif',description:'Circuits regroupés par discipline, paddocks, accès distincts et pistes séparées des voies de circulation.',
- theme:{map:'#8c9465',ground:['687d48','9aab63','65784a'],vegetation:.46,palms:.27,shape:[.022,.018,.012],base:13,rolling:1.25,mountains:[[-1120,900,450,390,13],[1100,900,410,410,12]]},
- world:{rx:1810,rd:1500},
+ id:'arena',name:'Autodrome Horizon',tag:'Circuit · Paddocks & tribunes',description:'Un véritable parc de compétition compact, entièrement à terre : grand circuit, ovale, MX, paddocks asphaltés et équipements sportifs.',
+ theme:{map:'#7d8b63',ground:['697e48','9aaa65','7b8058'],vegetation:.19,palms:0,shape:[0,0,0],inland:true,base:12,rolling:.45,mountains:[[-1560,1200,600,450,9],[1600,1250,670,550,13]],paved:[[-130,-850,112,62],[475,-390,67,47],[-545,-560,90,25],[570,300,75,38],[-405,530,88,35],[0,770,90,46]]},
+ world:{minX:-1440,maxX:1440,minD:-1200,maxD:1200,rx:1440,rd:1200},
  routes:[
- road('Anneau de Service Horizon',[[0,-1120],[-520,-1080],[-980,-850],[-1270,-550],[-1350,-310],[-1370,70],[-1340,320],[-1170,680],[-770,965],[-260,1100],[0,1120],[520,1080],[960,880],[1250,560],[1350,320],[1380,0],[1350,-310],[1190,-650],[850,-900],[440,-1080]],4.9,true),
- road('Avenue des Paddocks',[[0,-1120],[0,-890],[0,-710],[0,-330],[0,0],[0,330],[0,700],[0,1120]],4.8),
- road('Voie des Ateliers',[[-1350,-310],[-1010,-340],[-700,-330],[-340,-330],[0,-330],[340,-330],[650,-330],[1020,-340],[1350,-310]],4.2),
- road('Voie des Pilotages',[[-1340,320],[-1010,350],[-650,330],[-325,330],[0,330],[325,330],[650,330],[990,350],[1350,320]],4.2),
- course('horizon_gp','Grand Circuit Horizon','moto-road',[[-700,-455],[-1015,-470],[-1120,-600],[-980,-800],[-825,-875],[-505,-875],[-350,-735],[-390,-610],[-550,-545],[-575,-650],[-710,-695],[-810,-600]],{width:6.7,spacing:35,level:'Difficile',desc:'Circuit principal avec longue ligne droite, épingle et chicane'}),
- course('horizon_velo','Anneau du Club','velo-road',[[650,-455],[430,-480],[345,-640],[450,-830],[720,-875],[975,-780],[1080,-600],[915,-455]],{width:4.5,spacing:32,level:'Accessible',desc:'Circuit cycliste rapide, virages larges et réguliers'}),
- course('horizon_kart','Supermotard Apex','moto-supermot',[[-700,-210],[-1000,-210],[-1075,-55],[-1000,155],[-830,215],[-765,95],[-880,15],[-725,-65],[-560,40],[-465,200],[-365,90],[-410,-125],[-560,-205]],{width:4.2,profile:'supermot',difficulty:1,spacing:25,dirtSegments:[4,5,6,7],jumpSegments:[6],desc:'Chicanes asphaltées, terre et rampe de franchissement'}),
- course('horizon_mx','MX Stadium','moto-dirt',[[650,215],[420,200],[360,90],[515,30],[435,-85],[540,-215],[700,-145],[800,-220],[1005,-140],[1065,0],[925,125],[820,65],[755,205]],{width:4.2,profile:'mx',difficulty:1,spacing:24,desc:'Terrain de motocross dédié, sauts et virages relevés',jumps:[[100,.82,5,10],[285,.98,6,11],[520,.8,5,10],[805,.95,6,11]]}),
- course('horizon_xc','Tech Trail','velo-dirt',[[-650,470],[-880,475],[-1040,610],[-975,735],[-805,690],[-860,840],[-690,925],[-500,850],[-400,735],[-560,635],[-435,530]],{width:2.8,profile:'xc',difficulty:1,spacing:23,desc:'Cross-country technique, virages décalés et petites bosses',jumps:[[230,.45,4,8]]}),
- course('horizon_enduro','Enduro Arena','mixte',[[650,470],[455,515],[420,685],[550,775],[660,670],[750,810],[910,850],[1035,715],[960,560],[810,505]],{width:3.0,difficulty:2,spacing:25,desc:'Zone d’enduro de précision, bosses et ornières'}),
- stunt('Esplanade Freestyle',[[120,-710],[170,-800],[255,-800],[305,-725],[310,-600],[245,-535],[160,-565],[110,-620]]),
- access('Accès Grand Circuit',[[-700,-330],[-700,-395],[-700,-455]]),
- access('Accès Club',[[650,-330],[650,-390],[650,-455]]),
- access('Accès Apex',[[-700,-330],[-700,-270],[-700,-210]]),
- access('Accès MX',[[650,330],[650,270],[650,215]],true),
- access('Accès Tech Trail',[[-650,330],[-650,400],[-650,470]],true),
- access('Accès Enduro',[[650,330],[650,400],[650,470]],true),
- access('Accès Freestyle',[[0,-710],[60,-710],[120,-710]])
+ road('Voie des Paddocks',[[-130,-850],[300,-850],[530,-650],[480,-390],[240,-210],[180,70],[430,300],[470,520],[200,760],[-120,770],[-260,530],[-160,250],[-260,-30],[-470,-270],[-430,-560],[-300,-730]],4.8,true),
+ course('horizon_gp','Grand Circuit Horizon','moto-road',[[-630,-560],[-625,-40],[-740,120],[-970,160],[-1170,-50],[-1190,-410],[-1090,-750],[-930,-875],[-770,-780],[-850,-670],[-710,-650]],{width:6.4,spacing:35,level:'Difficile',desc:'Grand circuit à longue ligne droite, épingle et chicane'}),
+ course('horizon_velo','Anneau du Club','velo-road',[[730,-650],[745,-815],[930,-915],[1130,-865],[1240,-700],[1200,-560],[1020,-475],[830,-495]],{width:4.7,spacing:30,level:'Accessible',desc:'Ovale rapide, régulier et propice aux groupes'}),
+ course('horizon_kart','Supermotard Apex','moto-supermot',[[-180,-620],[-165,-735],[40,-750],[150,-655],[70,-580],[160,-500],[75,-420],[-75,-455],[-110,-540]],{width:3.7,profile:'supermot',difficulty:1,spacing:22,dirtSegments:[4,5,6,7],jumpSegments:[5],desc:'Karting supermotard compact, chicanes et terre'}),
+ course('horizon_mx','MX Stadium','moto-dirt',[[700,300],[660,150],[825,105],[1000,150],[950,275],[1120,330],[1220,475],[1065,615],[930,545],[875,705],[700,640],[785,470]],{width:4.0,profile:'mx',difficulty:1,spacing:23,desc:'Véritable stade MX serpentin, sauts et virages relevés',jumps:[[112,.82,5,10],[290,.98,6,11],[525,.8,5,10],[790,.95,6,11]]}),
+ course('horizon_xc','Tech Trail','velo-dirt',[[-550,530],[-625,355],[-850,325],[-1080,430],[-1160,610],[-1050,850],[-850,930],[-690,810],[-790,650],[-625,625]],{width:2.65,profile:'xc',difficulty:1,spacing:22,desc:'Cross-country rapide et technique',jumps:[[230,.42,4,8]]}),
+ course('horizon_enduro','Enduro Arena','mixte',[[150,230],[30,180],[-40,295],[35,380],[-55,505],[65,610],[235,575],[315,460],[230,345]],{width:2.8,difficulty:2,spacing:24,desc:'Atelier d’enduro de précision, bosses et ornières'}),
+ stunt('Esplanade Freestyle',[[760,-150],[820,-225],[965,-220],[1030,-135],[1010,-30],[900,10],[800,-40]]),
+ access('Accès Grand Circuit',[[-430,-560],[-525,-560],[-630,-560]]),
+ access('Accès Club',[[530,-650],[640,-650],[730,-650]]),
+ access('Accès Apex',[[-300,-730],[-245,-680],[-180,-620]]),
+ access('Accès MX',[[430,300],[570,300],[700,300]],true),
+ access('Accès Tech Trail',[[-260,530],[-400,530],[-550,530]],true),
+ access('Accès Enduro',[[180,70],[155,150],[150,230]],true),
+ access('Accès Freestyle',[[480,-390],[650,-250],[760,-150]])
  ],
- pois:[poi('Paddock Horizon','Garage','garage',0,-1120,'Garage et zone de préparation.'),poi('Entrée Grand Circuit','Accueil','paddock',-700,-330,'Accès aux pistes asphaltées.'),poi('Accueil Club','Accueil','paddock',650,-330,'Circuit cycliste et paddock.'),poi('Centre Technique','Ateliers','paddock',0,-330,'Ateliers et voies de service.'),poi('Village MX','Paddock','paddock',650,330,'Accès terre et enduro.'),poi('Parc Technique','Paddock','paddock',-650,330,'Accès au cross-country.'),poi('Tribune Horizon','Belvédère','view',0,1120,'Vue sur le complexe.'),poi('Esplanade Freestyle','Zone sportive','stunt',120,-710,'Zone fermée pour les figures.')]
+ pois:[poi('Paddock Horizon','Garage','garage',-130,-850,'Zone de préparation asphaltée.'),poi('Tribune Grand Circuit','Tribune','view',-630,-560,'Vue sur la ligne droite.'),poi('Accueil Club','Accueil','paddock',530,-650,'Ovale du club.'),poi('Pôle Technique','Ateliers','paddock',480,-390,'Ateliers et stands.'),poi('Village MX','Paddock','paddock',430,300,'Accès motocross.'),poi('Parc Technique','Paddock','paddock',-260,530,'Cross-country.'),poi('Tribune centrale','Tribune','view',200,760,'Vue sur l’enduro et les paddocks.'),poi('Esplanade Freestyle','Zone sportive','stunt',760,-150,'Aire de figures bitumée.')]
  };
  const all=[coast,mountain,sport];
  return {all,select(id){return all.find(w=>w.id===id)||all[0]}};
