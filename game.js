@@ -178,57 +178,59 @@ function v103DrawSky(env,eye,look,fov,aspect){
 // no per-frame particle allocations, no CSS repeating pattern.
 const rainProgram=makeProgram(`
 attribute vec4 aRainSeed;attribute vec2 aRainCorner;
-uniform mat4 uRainVP;uniform vec3 uRainEye,uRainCameraVelocity;
+uniform mat4 uRainVP;uniform vec3 uRainEye,uRainRight,uRainUp;
 uniform float uRainTime,uRainWet,uRainDay;
-varying vec2 vRainUV;varying float vRainAlpha;
+varying vec2 vRainUV;varying float vRainAlpha,vRainSize;
 void main(){
- vec3 span=vec3(34.,20.,34.);
+ // A compact world-space rain volume keeps more drops near the rider.
+ vec3 span=vec3(23.,15.,23.);
  float r=aRainSeed.w;
- vec3 vel=vec3(1.65+r*.7,-(5.5+3.6*r),.65+r*.42);
- vec3 shift=vec3(aRainSeed.xyz)*span+vel*uRainTime;
+ vec3 vel=vec3(1.25+r*.8,-(5.2+3.8*r),.55+r*.5);
+ vec3 shift=aRainSeed.xyz*span+vel*uRainTime;
  vec3 relative=mod(shift-uRainEye+span*.5,span)-span*.5;
  vec3 center=uRainEye+relative;
- vec3 relativeVel=vel-uRainCameraVelocity;
- vec3 trail=relativeVel*(.022+r*.009);
- float trailLength=length(trail);if(trailLength>.72)trail*=.72/trailLength;
- vec3 side=cross(normalize(relative+vec3(.001)),normalize(trail+vec3(.001)));
- if(length(side)<.001)side=vec3(1.,0.,0.);else side=normalize(side);
- float width=.005+r*.0065;
- vec3 p=center+trail*(aRainCorner.y-.5)+side*aRainCorner.x*width;
  float dist=length(relative);
- float edge=(1.-smoothstep(12.,17.,abs(relative.x)))*(1.-smoothstep(12.,17.,abs(relative.z)))*(1.-smoothstep(7.,10.,abs(relative.y)));
- float nearFade=smoothstep(.35,1.30,dist),farFade=1.-smoothstep(16.,24.,dist);
- vRainAlpha=(.25+.27*r)*nearFade*farFade*edge*mix(.44,1.,uRainDay)*smoothstep(.05,.52,uRainWet);
- vRainUV=aRainCorner;gl_Position=uRainVP*vec4(p,1.);
+ // Rounded water particles: no velocity-stretched tails and no line geometry.
+ // A subtle visibility floor is used for sub-pixel drops on a phone display.
+ float radius=max(.0045+.015*r*r,dist*.00235);
+ float flatten=mix(.98,.77,r*r);
+ vec3 p=center+uRainRight*aRainCorner.x*radius+uRainUp*aRainCorner.y*radius*flatten;
+ float edge=(1.-smoothstep(8.,11.5,abs(relative.x)))*(1.-smoothstep(8.,11.5,abs(relative.z)))*(1.-smoothstep(5.,7.5,abs(relative.y)));
+ float nearFade=smoothstep(.22,.58,dist),farFade=1.-smoothstep(8.,16.,dist);
+ vRainAlpha=(.57+.27*r)*nearFade*farFade*edge*mix(.48,1.,uRainDay)*smoothstep(.055,.60,uRainWet);
+ vRainSize=r;vRainUV=aRainCorner;gl_Position=uRainVP*vec4(p,1.);
 }`,`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 vRainUV;varying float vRainAlpha;uniform float uRainDay;
+varying vec2 vRainUV;varying float vRainAlpha,vRainSize;uniform float uRainDay;
 void main(){
- float lateral=1.-smoothstep(.05,1.,abs(vRainUV.x));
- float taper=smoothstep(0.,.21,vRainUV.y)*(1.-smoothstep(.73,1.,vRainUV.y));
- vec3 tint=mix(vec3(.58,.65,.76),vec3(.82,.87,.91),uRainDay);
- gl_FragColor=vec4(tint,vRainAlpha*lateral*taper);
+ float r=length(vRainUV);
+ // Soft liquid silhouette, darker optical boundary, transparent centre and tiny sky glint.
+ float silhouette=1.-smoothstep(.77,1.02,r);
+ float rim=smoothstep(.51,.91,r)*(1.-smoothstep(.88,1.02,r));
+ float glint=exp(-dot(vRainUV-vec2(-.26,.36),vRainUV-vec2(-.26,.36))*18.);
+ float lower=exp(-dot(vRainUV-vec2(.16,-.58),vRainUV-vec2(.16,-.58))*12.);
+ float optical=clamp(.23+.42*rim+.46*glint+.16*lower,0.,1.);
+ vec3 liquid=mix(vec3(.48,.56,.63),vec3(.69,.77,.82),uRainDay);
+ liquid=mix(liquid,vec3(.35,.43,.50),rim*.50);
+ liquid=mix(liquid,vec3(.91,.95,.98),clamp(glint*.95+lower*.45,0.,1.));
+ gl_FragColor=vec4(liquid,vRainAlpha*silhouette*optical);
 }`);
-const rainU=Object.fromEntries(['uRainVP','uRainEye','uRainCameraVelocity','uRainTime','uRainWet','uRainDay'].map(n=>[n,gl.getUniformLocation(rainProgram,n)]));
-const rainSeedAttr=gl.getAttribLocation(rainProgram,'aRainSeed'),rainCornerAttr=gl.getAttribLocation(rainProgram,'aRainCorner'),rainMax=2400,rainBuffer=gl.createBuffer();
+const rainU=Object.fromEntries(['uRainVP','uRainEye','uRainRight','uRainUp','uRainTime','uRainWet','uRainDay'].map(n=>[n,gl.getUniformLocation(rainProgram,n)]));
+const rainSeedAttr=gl.getAttribLocation(rainProgram,'aRainSeed'),rainCornerAttr=gl.getAttribLocation(rainProgram,'aRainCorner'),rainMax=3200,rainBuffer=gl.createBuffer();
 {
- const vertices=new Float32Array(rainMax*6*6),corners=[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]];
+ const vertices=new Float32Array(rainMax*6*6),corners=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
  let rng=617352,next=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296},i=0;
  for(let k=0;k<rainMax;k++){const a=[next(),next(),next(),next()];for(const c of corners){vertices.set(a,i);vertices.set(c,i+4);i+=6}}
  gl.bindBuffer(gl.ARRAY_BUFFER,rainBuffer);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
 }
-function v103DrawRain(vp,cam,env,dt,preview){
- // Camera velocity is smoothed and reset on teleport/menu changes.
- const previous=v10.rainEye,delta=previous?sub(cam,previous):[0,0,0];
- let velocity=dt>.001&&dt<.25&&Math.hypot(...delta)<6?mul(delta,1/dt):[0,0,0];
- const speed=Math.hypot(...velocity);if(speed>55)velocity=mul(velocity,55/speed);
- v10.rainEye=cam.slice();v10.rainVelocity=lerpVec(v10.rainVelocity||[0,0,0],velocity,clamp(dt*9,0,1));
+function v103DrawRain(vp,cam,look,env,preview){
  if(preview||env.wet<.055)return;
- const count=Math.floor((quality===1?1050:quality===2?1700:rainMax)*smooth(.04,1,env.wet));if(count<2)return;
- gl.useProgram(rainProgram);gl.uniformMatrix4fv(rainU.uRainVP,false,vp);gl.uniform3fv(rainU.uRainEye,cam);gl.uniform3fv(rainU.uRainCameraVelocity,v10.rainVelocity);gl.uniform1f(rainU.uRainTime,v10.weatherClock);gl.uniform1f(rainU.uRainWet,env.wet);gl.uniform1f(rainU.uRainDay,env.day);
+ const count=Math.floor((quality===1?1500:quality===2?2350:rainMax)*smooth(.04,1,env.wet));if(count<2)return;
+ const forward=unit(sub(look,cam)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward);
+ gl.useProgram(rainProgram);gl.uniformMatrix4fv(rainU.uRainVP,false,vp);gl.uniform3fv(rainU.uRainEye,cam);gl.uniform3fv(rainU.uRainRight,right);gl.uniform3fv(rainU.uRainUp,up);gl.uniform1f(rainU.uRainTime,v10.weatherClock);gl.uniform1f(rainU.uRainWet,env.wet);gl.uniform1f(rainU.uRainDay,env.day);
  for(const attr of [loc.pos,loc.normal,loc.color,loc.mat])if(attr>=0)gl.disableVertexAttribArray(attr);gl.bindBuffer(gl.ARRAY_BUFFER,rainBuffer);gl.enableVertexAttribArray(rainSeedAttr);gl.enableVertexAttribArray(rainCornerAttr);gl.vertexAttribPointer(rainSeedAttr,4,gl.FLOAT,false,24,0);gl.vertexAttribPointer(rainCornerAttr,2,gl.FLOAT,false,24,16);
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,count*6);gl.depthMask(true);gl.disable(gl.BLEND);
  gl.disableVertexAttribArray(rainSeedAttr);gl.disableVertexAttribArray(rainCornerAttr);gl.useProgram(program);
@@ -2047,7 +2049,7 @@ function render(dt,t){let preview=game==='menu'||game==='settings'||game==='gara
  const ra=config.ducati||config.tracer?HM.rake:config.sport?.43:config.imported?.47:0,turn=matmul(matmul(rotX(ra),rotY(-steerVis)),rotX(-ra)),at=config.imported?HM.steer:[0,config.barY-.08,-.43],steering=pivot(turn,...at);renderMotorRider(model,steering,HM,config,bike,s.riderWeight);
  }else if(fallen){let slide=smooth(.12,1.0,s.crashT),riderPoint=add([s.x,ground+.09,-s.d],add(mul(rt,-s.crashSide*(.30+slide*1.95)),mul(fw,slide*1.2)));riderPoint[1]=contactHeight(riderPoint[0],-riderPoint[2])+.055+(.90*(1-slide));let riderRot=matmul(rotY(-s.crashHeading),rotZ(s.crashSide*lerp(.30,1.52,slide)));draw(bike.rider,matmul(trans(...riderPoint),riderRot))}
  if(!preview&&cameraMode&&!fallen&&(!config.imported||config.hybrid)&&!config.roadbike){let digits=String(Math.round(s.speed*3.6)).padStart(3,'0');for(let i=0;i<3;i++)draw(lcdDigits[Number(digits[i])],matmul(model,trans(-.067+i*.026,config.dashY-.002,config.dashZ+.032)));draw(lcdDigits[s.gear],matmul(model,trans(.067,config.dashY-.002,config.dashZ+.032)))}if((!config.imported||config.hybrid)&&!config.roadbike)drawTransparent(bike.wind,model);
- v103DrawRain(vp,eye,env,dt,preview);
+ v103DrawRain(vp,eye,look,env,preview);
 }
 
 // TRACE V10 - world, garage, activities, photo and replay integration.
