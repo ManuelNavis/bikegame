@@ -59,7 +59,7 @@ varying vec3 c,n,p;varying float m,d;uniform vec3 uFog,uEye;uniform float uTime,
  }else if(m<18.5){col=c*(.45+.50*kd+.16*fd)+ambient*(.09+.13*fres)+.11*broad;
  }else if(m<19.5){col=c*(.72+.28*kd)+ambient*.11*fres+vec3(.22,.08,.07)*gloss;}else col=c;
  }if(m>9.5&&m<10.5&&uPaint.a>.5){float lum=dot(col,vec3(.30,.59,.11));col=mix(col,uPaint.rgb*(.35+lum*1.25),.80);}
- if(m>22.5&&m<23.5){float puddle=smoothstep(.25,.68,texture2D(uAsphaltTex,p.xz/24.).r);vec3 V=normalize(uEye-p);float fres=pow(1.-clamp(abs(dot(V,normal)),0.,1.),3.);float shine=pow(max(dot(V,reflect(-sun,normal)),0.),16.);vec3 reflected=mix(vec3(.12,.17,.20),uFog,.45);col=mix(col,col*.54+reflected*fres*(.22+.56*puddle)+vec3(.25,.26,.23)*shine*(.3+puddle),uWeather.y*.85);}
+ if(m>22.5&&m<23.5){float puddle=smoothstep(.25,.68,texture2D(uAsphaltTex,p.xz/24.).r);vec3 V=normalize(uEye-p);float fres=pow(1.-clamp(abs(dot(V,normal)),0.,1.),3.);float shine=pow(max(dot(V,reflect(-sun,normal)),0.),16.);vec3 reflected=mix(vec3(.12,.17,.20),uFog,.45);col=mix(col,col*.54+reflected*fres*(.22+.56*puddle)+vec3(.25,.26,.23)*shine*(.3+puddle),uWeather.y*.85);if(uWeather.y>.25&&d<22.){vec2 q=p.xz*4.;vec2 id=floor(q);float h0=hash(id),phase=fract(uTime*1.35+h0);vec2 center=vec2(.35+.30*hash(id+vec2(17.,8.)),.35+.30*hash(id+vec2(5.,29.)));float dist=length(fract(q)-center),radius=.045+phase*.40;float ripple=(1.-smoothstep(.012,.065,abs(dist-radius)))*(1.-phase)*smoothstep(.12,.28,h0);col+=vec3(.08,.10,.12)*ripple*uWeather.y*(.3+.7*puddle)*(1.-smoothstep(8.,22.,d));}}
  float sunLevel=mix(uWeather.x,1.,uStudio);col*=mix(vec3(.62,.75,1.),vec3(1.),sunLevel)*sunLevel*(1.-uWeather.y*.18*(1.-uStudio));
  if(uHead>.5&&uStudio<.5){vec3 ray=p-uHeadOrigin;float len=length(ray);float cone=smoothstep(.81,.985,dot(normalize(ray),uHeadDir));col+=vec3(.64,.59,.42)*cone*(1.-smoothstep(4.,56.,len))*(.85+.2*uWeather.y);}
  if(m>27.5)col=c*(.85+.35*(1.-uWeather.x));else if(uStudio<.5)col=mix(col,col*vec3(1.09,.99,.87),clamp((1.-uSun.y)*uWeather.x*.43,0.,.45));float fogDistance=d*(.00097+uWeather.y*.0015);float fog=1.-exp(-fogDistance*fogDistance);col=mix(col,uFog,clamp(fog,0.,.99));gl_FragColor=vec4(col,m>5.5&&m<6.5?.24:m>4.5&&m<5.5?.48:m>16.5&&m<17.5?.30:m>19.5&&m<21.5?clamp(21.-m,0.,.54):1.);}`);
@@ -68,9 +68,146 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 uv;uniform float tilt,uSkyTime,uSkyHeading;uniform vec2 uWeather;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float t=clamp((uv.y+1.)*.6+tilt,0.,1.);vec3 col=mix(vec3(.74,.87,.82),vec3(.16,.47,.70),pow(t,.75));vec2 p=vec2(uv.x*3.1+sin(uSkyHeading)*7.+uSkyTime*.012,uv.y*4.4+tilt+cos(uSkyHeading)*5.);float cloud=ns(p*1.6)*.57+ns(p*3.2)*.28+ns(p*6.4)*.15;float shape=smoothstep(.51,.74,cloud)*smoothstep(-.45,.20,uv.y);vec3 cloudCol=mix(vec3(.50,.57,.60),vec3(.98,.98,.93),smoothstep(.52,.78,cloud));col=mix(col,cloudCol,shape*.90);col=mix(vec3(.026,.043,.095),col,uWeather.x);col=mix(col,vec3(.22,.29,.34)*(.6+.4*uWeather.x),uWeather.y*.72);gl_FragColor=vec4(col,1.);}`);
-const skyBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,skyBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const sa=gl.getAttribLocation(skyProgram,'a'),st=gl.getUniformLocation(skyProgram,'tilt');const loc={pos:gl.getAttribLocation(program,'aPos'),normal:gl.getAttribLocation(program,'aNormal'),color:gl.getAttribLocation(program,'aColor'),mat:gl.getAttribLocation(program,'aMat'),model:gl.getUniformLocation(program,'uModel'),vp:gl.getUniformLocation(program,'uVP'),eye:gl.getUniformLocation(program,'uEye'),fog:gl.getUniformLocation(program,'uFog'),time:gl.getUniformLocation(program,'uTime'),studio:gl.getUniformLocation(program,'uStudio'),grass:gl.getUniformLocation(program,'uGrassTex'),asphalt:gl.getUniformLocation(program,'uAsphaltTex'),dirt:gl.getUniformLocation(program,'uDirtTex')};
-loc.weather=gl.getUniformLocation(program,'uWeather');loc.sun=gl.getUniformLocation(program,'uSun');loc.paint=gl.getUniformLocation(program,'uPaint');loc.headOrigin=gl.getUniformLocation(program,'uHeadOrigin');loc.headDir=gl.getUniformLocation(program,'uHeadDir');loc.head=gl.getUniformLocation(program,'uHead');const skyWeather=gl.getUniformLocation(skyProgram,'uWeather'),skyTime=gl.getUniformLocation(skyProgram,'uSkyTime'),skyHeading=gl.getUniformLocation(skyProgram,'uSkyHeading');
+varying vec2 uv;
+uniform vec3 uSkyForward,uSkyRight,uSkyUp,uSkyEye,uSkySun,uSkyFog;
+uniform vec2 uSkyFov,uWeather;
+uniform float uSkyTime;
+uniform sampler2D uCloudNoise;
+float cloudDensity(vec2 p,float height,float wet){
+ vec4 n=texture2D(uCloudNoise,p);
+ float detail=texture2D(uCloudNoise,p*2.7+vec2(.132,.319)).g;
+ float shape=n.r*.78+n.g*.16+detail*.06;
+ float threshold=mix(.535,.295,wet);
+ float edge=smoothstep(threshold,threshold+.135,shape);
+ float layer=smoothstep(0.,.19,height)*(1.-smoothstep(.72,1.,height));
+ return edge*layer;
+}
+void main(){
+ vec3 ray=normalize(uSkyForward+uSkyRight*uv.x*uSkyFov.x+uSkyUp*uv.y*uSkyFov.y);
+ float elevation=max(ray.y,0.);
+ float daylight=smoothstep(-.12,.15,uSkySun.y);
+ float dusk=(1.-smoothstep(.035,.43,abs(uSkySun.y)))*smoothstep(-.20,.015,uSkySun.y);
+ float sunDot=max(0.,dot(ray,uSkySun));
+ vec3 horizon=mix(vec3(.045,.065,.115),vec3(.69,.80,.89),daylight);
+ vec3 zenith=mix(vec3(.007,.016,.047),vec3(.12,.38,.69),daylight);
+ vec3 sky=mix(horizon,zenith,pow(elevation,.43));
+ sky=mix(sky,vec3(.96,.57,.30),dusk*exp(-elevation*5.0)*pow(sunDot,4.)*.66);
+ sky+=vec3(.96,.71,.40)*pow(sunDot,34.)*(.055+.16*dusk)*daylight;
+ float disc=smoothstep(.99989,.999966,sunDot)*smoothstep(-.02,.04,uSkySun.y);
+ sky+=vec3(1.,.85,.61)*disc*(1.-uWeather.y)*.65;
+ vec3 overcast=mix(vec3(.035,.05,.08),mix(vec3(.50,.57,.64),vec3(.33,.40,.48),pow(elevation,.55)),daylight);
+ sky=mix(sky,overcast,uWeather.y*.64);
+ // World-aligned cloud layers. Analytic light and shadow from the density gradient
+ // avoid visible ray-march stripes even on the lowest mobile quality.
+ if(ray.y>.018){
+  float elev=max(.055,ray.y),haze=smoothstep(.024,.135,ray.y);
+  vec2 wind=vec2(8.,3.5)*uSkyTime;
+  vec2 p=(uSkyEye.xz+ray.xz*(1850.-uSkyEye.y)/elev+wind)/13200.;
+  vec4 n=texture2D(uCloudNoise,p);
+  float small=texture2D(uCloudNoise,p*2.7+vec2(.132,.319)).g;
+  float fine=texture2D(uCloudNoise,p*6.2+vec2(.41,.19)).r;
+  float field=n.r*.74+n.g*.12+small*.10+fine*.04;
+  float threshold=mix(.475,.315,uWeather.y);
+  float cover=smoothstep(threshold-.025,threshold+.11,field);
+  float core=smoothstep(threshold+.01,threshold+.27,field);
+  // Sunlit edge of the cloud and a darker, denser base.
+  vec2 lightStep=normalize(uSkySun.xz+vec2(.001))*.022;
+  float side=texture2D(uCloudNoise,p+lightStep).r;
+  float shading=clamp(.65+(field-side)*2.5-core*.26,0.,1.);
+  vec3 cloudClear=mix(vec3(.57,.64,.73),vec3(.99,.99,.96),shading);
+  vec3 cloudStorm=mix(vec3(.23,.28,.35),vec3(.65,.70,.75),shading*.72);
+  vec3 cloud=mix(cloudClear,cloudStorm,uWeather.y)*mix(.19,1.,daylight);
+  cloud=mix(cloud,cloud*vec3(1.16,.94,.77),dusk*.55);
+  // Wispy high cirrus, drifting independently above the lower cumulus.
+  vec2 p2=(uSkyEye.xz+ray.xz*(5200.-uSkyEye.y)/max(.09,elev)+wind*.6)/28500.;
+  vec2 wispy=vec2(p2.x*1.35+p2.y*.38,p2.y*.64);
+  float veil=smoothstep(.56,.76,texture2D(uCloudNoise,wispy).g)*.26*(1.-uWeather.y);
+  sky=mix(sky,mix(vec3(.14,.16,.22),vec3(.92,.94,.96),daylight),veil*haze);
+  sky=mix(sky,cloud,cover*haze);
+ }
+ // Seamless horizon: distant terrain and atmosphere share the same haze colour.
+ sky=mix(uSkyFog,sky,smoothstep(-.035,.13,ray.y));
+ gl_FragColor=vec4(clamp(sky,0.,1.),1.);
+}`);
+const skyBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,skyBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const sa=gl.getAttribLocation(skyProgram,'a');const loc={pos:gl.getAttribLocation(program,'aPos'),normal:gl.getAttribLocation(program,'aNormal'),color:gl.getAttribLocation(program,'aColor'),mat:gl.getAttribLocation(program,'aMat'),model:gl.getUniformLocation(program,'uModel'),vp:gl.getUniformLocation(program,'uVP'),eye:gl.getUniformLocation(program,'uEye'),fog:gl.getUniformLocation(program,'uFog'),time:gl.getUniformLocation(program,'uTime'),studio:gl.getUniformLocation(program,'uStudio'),grass:gl.getUniformLocation(program,'uGrassTex'),asphalt:gl.getUniformLocation(program,'uAsphaltTex'),dirt:gl.getUniformLocation(program,'uDirtTex')};
+loc.weather=gl.getUniformLocation(program,'uWeather');loc.sun=gl.getUniformLocation(program,'uSun');loc.paint=gl.getUniformLocation(program,'uPaint');loc.headOrigin=gl.getUniformLocation(program,'uHeadOrigin');loc.headDir=gl.getUniformLocation(program,'uHeadDir');loc.head=gl.getUniformLocation(program,'uHead');const skyU=Object.fromEntries(['uSkyForward','uSkyRight','uSkyUp','uSkyEye','uSkySun','uSkyFog','uSkyFov','uWeather','uSkyTime','uCloudNoise'].map(n=>[n,gl.getUniformLocation(skyProgram,n)]));
+// Tileable multi-scale density field: no screen-space texture, no seams at camera rotation.
+function v103CloudPixels(N=256){
+ const data=new Uint8Array(N*N*4);
+ const rand=(x,y,n,salt)=>{x=(x%n+n)%n;y=(y%n+n)%n;let v=Math.imul(x+salt,374761393)^Math.imul(y+salt*13,668265263);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295};
+ function tile(x,y,n,salt){x*=n;y*=n;const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return lerp(lerp(rand(i,j,n,salt),rand(i+1,j,n,salt),a),lerp(rand(i,j+1,n,salt),rand(i+1,j+1,n,salt),a),b)}
+ function field(x,y,salt){return tile(x,y,5,salt)*.48+tile(x,y,11,salt+7)*.28+tile(x,y,23,salt+19)*.15+tile(x,y,47,salt+31)*.07+tile(x,y,97,salt+53)*.02}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=(y*N+x)*4,u=x/N,v=y/N,warp=tile(u,v,8,7)*.055;data[k]=Math.round(field(u+warp,v-warp,20)*255);data[k+1]=Math.round(field(u,v,93)*255);data[k+2]=0;data[k+3]=255}
+ return data;
+}
+const skyCloudTexture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,skyCloudTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,v103CloudPixels());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
+function v103Sun(hour){const phase=(hour-6)*PI/12;return unit([-Math.cos(phase)*.93,Math.sin(phase),.28])}
+function v103DrawSky(env,eye,look,fov,aspect){
+ const forward=unit(sub(look,eye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward),tangent=Math.tan(fov*PI/360);
+ gl.uniform3fv(skyU.uSkyForward,forward);gl.uniform3fv(skyU.uSkyRight,right);gl.uniform3fv(skyU.uSkyUp,up);gl.uniform3fv(skyU.uSkyEye,eye);gl.uniform3fv(skyU.uSkySun,env.sun);gl.uniform3fv(skyU.uSkyFog,v10.fog);
+ gl.uniform2f(skyU.uSkyFov,tangent*aspect,tangent);gl.uniform2f(skyU.uWeather,env.day,env.wet);gl.uniform1f(skyU.uSkyTime,v10.weatherClock);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,skyCloudTexture);gl.uniform1i(skyU.uCloudNoise,0);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+}
+// World-space rainfall. The static GPU seed buffer generates all drop quads;
+// no per-frame particle allocations, no CSS repeating pattern.
+const rainProgram=makeProgram(`
+attribute vec4 aRainSeed;attribute vec2 aRainCorner;
+uniform mat4 uRainVP;uniform vec3 uRainEye,uRainCameraVelocity;
+uniform float uRainTime,uRainWet,uRainDay;
+varying vec2 vRainUV;varying float vRainAlpha;
+void main(){
+ vec3 span=vec3(34.,20.,34.);
+ float r=aRainSeed.w;
+ vec3 vel=vec3(1.65+r*.7,-(5.5+3.6*r),.65+r*.42);
+ vec3 shift=vec3(aRainSeed.xyz)*span+vel*uRainTime;
+ vec3 relative=mod(shift-uRainEye+span*.5,span)-span*.5;
+ vec3 center=uRainEye+relative;
+ vec3 relativeVel=vel-uRainCameraVelocity;
+ vec3 trail=relativeVel*(.022+r*.009);
+ float trailLength=length(trail);if(trailLength>.72)trail*=.72/trailLength;
+ vec3 side=cross(normalize(relative+vec3(.001)),normalize(trail+vec3(.001)));
+ if(length(side)<.001)side=vec3(1.,0.,0.);else side=normalize(side);
+ float width=.005+r*.0065;
+ vec3 p=center+trail*(aRainCorner.y-.5)+side*aRainCorner.x*width;
+ float dist=length(relative);
+ float edge=(1.-smoothstep(12.,17.,abs(relative.x)))*(1.-smoothstep(12.,17.,abs(relative.z)))*(1.-smoothstep(7.,10.,abs(relative.y)));
+ float nearFade=smoothstep(.35,1.30,dist),farFade=1.-smoothstep(16.,24.,dist);
+ vRainAlpha=(.25+.27*r)*nearFade*farFade*edge*mix(.44,1.,uRainDay)*smoothstep(.05,.52,uRainWet);
+ vRainUV=aRainCorner;gl_Position=uRainVP*vec4(p,1.);
+}`,`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 vRainUV;varying float vRainAlpha;uniform float uRainDay;
+void main(){
+ float lateral=1.-smoothstep(.05,1.,abs(vRainUV.x));
+ float taper=smoothstep(0.,.21,vRainUV.y)*(1.-smoothstep(.73,1.,vRainUV.y));
+ vec3 tint=mix(vec3(.58,.65,.76),vec3(.82,.87,.91),uRainDay);
+ gl_FragColor=vec4(tint,vRainAlpha*lateral*taper);
+}`);
+const rainU=Object.fromEntries(['uRainVP','uRainEye','uRainCameraVelocity','uRainTime','uRainWet','uRainDay'].map(n=>[n,gl.getUniformLocation(rainProgram,n)]));
+const rainSeedAttr=gl.getAttribLocation(rainProgram,'aRainSeed'),rainCornerAttr=gl.getAttribLocation(rainProgram,'aRainCorner'),rainMax=2400,rainBuffer=gl.createBuffer();
+{
+ const vertices=new Float32Array(rainMax*6*6),corners=[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]];
+ let rng=617352,next=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296},i=0;
+ for(let k=0;k<rainMax;k++){const a=[next(),next(),next(),next()];for(const c of corners){vertices.set(a,i);vertices.set(c,i+4);i+=6}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,rainBuffer);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+}
+function v103DrawRain(vp,cam,env,dt,preview){
+ // Camera velocity is smoothed and reset on teleport/menu changes.
+ const previous=v10.rainEye,delta=previous?sub(cam,previous):[0,0,0];
+ let velocity=dt>.001&&dt<.25&&Math.hypot(...delta)<6?mul(delta,1/dt):[0,0,0];
+ const speed=Math.hypot(...velocity);if(speed>55)velocity=mul(velocity,55/speed);
+ v10.rainEye=cam.slice();v10.rainVelocity=lerpVec(v10.rainVelocity||[0,0,0],velocity,clamp(dt*9,0,1));
+ if(preview||env.wet<.055)return;
+ const count=Math.floor((quality===1?1050:quality===2?1700:rainMax)*smooth(.04,1,env.wet));if(count<2)return;
+ gl.useProgram(rainProgram);gl.uniformMatrix4fv(rainU.uRainVP,false,vp);gl.uniform3fv(rainU.uRainEye,cam);gl.uniform3fv(rainU.uRainCameraVelocity,v10.rainVelocity);gl.uniform1f(rainU.uRainTime,v10.weatherClock);gl.uniform1f(rainU.uRainWet,env.wet);gl.uniform1f(rainU.uRainDay,env.day);
+ for(const attr of [loc.pos,loc.normal,loc.color,loc.mat])if(attr>=0)gl.disableVertexAttribArray(attr);gl.bindBuffer(gl.ARRAY_BUFFER,rainBuffer);gl.enableVertexAttribArray(rainSeedAttr);gl.enableVertexAttribArray(rainCornerAttr);gl.vertexAttribPointer(rainSeedAttr,4,gl.FLOAT,false,24,0);gl.vertexAttribPointer(rainCornerAttr,2,gl.FLOAT,false,24,16);
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,count*6);gl.depthMask(true);gl.disable(gl.BLEND);
+ gl.disableVertexAttribArray(rainSeedAttr);gl.disableVertexAttribArray(rainCornerAttr);gl.useProgram(program);
+}
 const terrainTextures=['grass','asphalt','dirt'].map((key,i)=>{
  const tex=gl.createTexture(),unit=gl.TEXTURE0+3+i;gl.activeTexture(unit);gl.bindTexture(gl.TEXTURE_2D,tex);
  const pixels=[[93,116,53,255],[91,94,93,255],[139,102,65,255]];
@@ -1811,7 +1948,7 @@ function render(dt,t){let preview=game==='menu'||game==='settings'||game==='gara
  else if(cameraMode&&!fallen){let j=Math.sin(t*.032)*Math.min(.018,s.speed*.0007)*(config.mtb?.65:1);targetEye=pointTransform(model,config.mtb?[j,config.seat+.54+j,-.08]:[j,config.seat+.62+j,.235]);targetLook=add(targetEye,add(mul(fw,25),[s.steer*.40,Math.sin(pitch)*13-3.5,0]));}
  else {let dist=config.mtb?(portrait?3.7:3.55):config.imported?(portrait?4.3:4.15):(portrait?4.7:5.0),camHeight=config.imported?(portrait?2.25:1.95):(portrait?2.45:2.30);targetEye=add(origin,add(add(mul(fw,-dist),[0,camHeight+.35*s.wheelAngle,0]),mul(rt,fallen?1.75:(config.imported?1.80:1.10)+1.25*smooth(.10,.62,s.wheelAngle))));targetLook=add(origin,add(mul(fw,fallen?1.25:config.imported?(portrait?3.25:3.25):portrait?4.15:4.7),[0,fallen?.6:portrait?1.32:1.10,0]));}
  let camSmooth=preview||game==='photo'?1:1-Math.exp(-dt*(cameraMode?8:4));if(!eye){eye=targetEye;look=targetLook}else{eye=lerpVec(eye,targetEye,camSmooth);look=lerpVec(look,targetLook,camSmooth)}if(!preview&&(!cameraMode||game==='photo')){let min=contactHeight(eye[0],-eye[2])+1.28;eye[1]=Math.max(eye[1],min)}
- let aspect=canvas.width/canvas.height,fov=inspection&&preview?(portrait?67:45):(portrait?67:(preview&&config.imported?53:58)),vp=matmul(persp(fov*PI/180,aspect,.075,1850),view(eye,look));gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(skyProgram);gl.bindBuffer(gl.ARRAY_BUFFER,skyBuffer);gl.enableVertexAttribArray(sa);gl.vertexAttribPointer(sa,2,gl.FLOAT,false,0,0);const env=v10Weather(dt,preview);gl.uniform1f(st,.08+pitch*.45);gl.uniform2f(skyWeather,env.day,env.wet);gl.uniform1f(skyTime,t*.001);gl.uniform1f(skyHeading,heading);gl.drawArrays(gl.TRIANGLES,0,3);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(program);gl.uniformMatrix4fv(loc.vp,false,vp);gl.uniform3fv(loc.eye,eye);gl.uniform3fv(loc.fog,v10.fog);gl.uniform2f(loc.weather,env.day,env.wet);const az=(env.hour-6)*PI/12;gl.uniform3fv(loc.sun,unit([-Math.cos(az)*.85,Math.max(.14,Math.sin(az)),.47]));gl.uniform4fv(loc.paint,[0,0,0,0]);gl.uniform3fv(loc.headOrigin,add(origin,[0,.86,0]));gl.uniform3fv(loc.headDir,unit([fw[0],-.12,fw[2]]));gl.uniform1f(loc.head,!preview&&v10.light?1:0);gl.uniform1f(loc.time,t*.001);gl.uniform1f(loc.studio,preview?1:0);bindTerrain();if(preview)draw(garageScene);else {drawWorld(s.x,s.d);v10DrawTraffic(s,vp);if(v10.ghost&&TraceV10.settings.ghost){const ghost=TraceV10.ghostAt(v10.ghost,elapsed);if(ghost&&Math.hypot(s.x-ghost.x,s.d-ghost.d)<220)draw(v10Models()[config.mtb?'ghostCycle':'ghost'],matmul(trans(ghost.x,contactHeight(ghost.x,ghost.d),-ghost.d),rotY(-ghost.heading)))}if(mode==='enduro'){let g=activeGoal();if(g&&Math.hypot(s.x-g.x,s.d-g.d)<220){for(let side of [-1,1]){let w=g.e.width+.22,x=g.x+Math.cos(g.heading)*side*w,dd=g.d-Math.sin(g.heading)*side*w;draw(enduroTargetMesh,trans(x,contactHeight(x,dd),-dd))}}}}
+ let aspect=canvas.width/canvas.height,fov=inspection&&preview?(portrait?67:45):(portrait?67:(preview&&config.imported?53:58)),vp=matmul(persp(fov*PI/180,aspect,.075,1850),view(eye,look));gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(skyProgram);gl.bindBuffer(gl.ARRAY_BUFFER,skyBuffer);gl.enableVertexAttribArray(sa);gl.vertexAttribPointer(sa,2,gl.FLOAT,false,0,0);const env=v10Weather(dt,preview);v103DrawSky(env,eye,look,fov,aspect);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(program);gl.uniformMatrix4fv(loc.vp,false,vp);gl.uniform3fv(loc.eye,eye);gl.uniform3fv(loc.fog,v10.fog);gl.uniform2f(loc.weather,env.day,env.wet);gl.uniform3fv(loc.sun,unit([env.sun[0],Math.max(.14,env.sun[1]),env.sun[2]]));gl.uniform4fv(loc.paint,[0,0,0,0]);gl.uniform3fv(loc.headOrigin,add(origin,[0,.86,0]));gl.uniform3fv(loc.headDir,unit([fw[0],-.12,fw[2]]));gl.uniform1f(loc.head,!preview&&v10.light?1:0);gl.uniform1f(loc.time,t*.001);gl.uniform1f(loc.studio,preview?1:0);bindTerrain();if(preview)draw(garageScene);else {drawWorld(s.x,s.d);v10DrawTraffic(s,vp);if(v10.ghost&&TraceV10.settings.ghost){const ghost=TraceV10.ghostAt(v10.ghost,elapsed);if(ghost&&Math.hypot(s.x-ghost.x,s.d-ghost.d)<220)draw(v10Models()[config.mtb?'ghostCycle':'ghost'],matmul(trans(ghost.x,contactHeight(ghost.x,ghost.d),-ghost.d),rotY(-ghost.heading)))}if(mode==='enduro'){let g=activeGoal();if(g&&Math.hypot(s.x-g.x,s.d-g.d)<220){for(let side of [-1,1]){let w=g.e.width+.22,x=g.x+Math.cos(g.heading)*side*w,dd=g.d-Math.sin(g.heading)*side*w;draw(enduroTargetMesh,trans(x,contactHeight(x,dd),-dd))}}}}
  gl.uniform4fv(loc.paint,v10.tune.paint?[...hex(TraceV10.palettes[v10.tune.paint]),1]:[0,0,0,0]);drawTransparent(bikeShadow,matmul(matmul(trans(s.x,ground+.016,-s.d),rotY(-heading)),config.mtb?scale(.75,1,.76):identity()));
 
  let steerVis=s.steer*lerp(config.mtb?.57:config.sport?.49:.56,.15,smooth(2,8,s.speed))*(1-.55*smooth(.05,.70,s.wheelAngle));
@@ -1881,6 +2018,7 @@ function render(dt,t){let preview=game==='menu'||game==='settings'||game==='gara
  const ra=config.ducati||config.tracer?HM.rake:config.sport?.43:config.imported?.47:0,turn=matmul(matmul(rotX(ra),rotY(-steerVis)),rotX(-ra)),at=config.imported?HM.steer:[0,config.barY-.08,-.43],steering=pivot(turn,...at);renderMotorRider(model,steering,HM,config,bike,s.riderWeight);
  }else if(fallen){let slide=smooth(.12,1.0,s.crashT),riderPoint=add([s.x,ground+.09,-s.d],add(mul(rt,-s.crashSide*(.30+slide*1.95)),mul(fw,slide*1.2)));riderPoint[1]=contactHeight(riderPoint[0],-riderPoint[2])+.055+(.90*(1-slide));let riderRot=matmul(rotY(-s.crashHeading),rotZ(s.crashSide*lerp(.30,1.52,slide)));draw(bike.rider,matmul(trans(...riderPoint),riderRot))}
  if(!preview&&cameraMode&&!fallen&&(!config.imported||config.hybrid)&&!config.roadbike){let digits=String(Math.round(s.speed*3.6)).padStart(3,'0');for(let i=0;i<3;i++)draw(lcdDigits[Number(digits[i])],matmul(model,trans(-.067+i*.026,config.dashY-.002,config.dashZ+.032)));draw(lcdDigits[s.gear],matmul(model,trans(.067,config.dashY-.002,config.dashZ+.032)))}if((!config.imported||config.hybrid)&&!config.roadbike)drawTransparent(bike.wind,model);
+ v103DrawRain(vp,eye,env,dt,preview);
 }
 
 // TRACE V10 - world, garage, activities, photo and replay integration.
@@ -1907,9 +2045,9 @@ function v10Weather(dt,preview=false){
   v10.wet=lerp(v10.wet,target,1-Math.exp(-dt*.20));
  }
  const env=preview?{day:1,wet:0,hour:12}:TraceV10.climate(v10.hour,v10.wet);
- v10.climate=env;v10.fog=lerpVec(lerpVec([.08,.12,.19],[.70,.82,.77],env.day),[.30,.38,.43],env.wet*.65*env.day);
+ env.sun=v103Sun(env.hour);v10.climate=env;const skyDay=smooth(-.12,.15,env.sun[1]);v10.fog=lerpVec(lerpVec([.040,.060,.105],[.69,.80,.89],skyDay),lerpVec([.037,.050,.073],[.43,.49,.56],skyDay),env.wet*.92);
  v10.light=TraceV10.settings.light==='on'||(TraceV10.settings.light==='auto'&&env.day<.62);
- const rain=$('v10Rain');rain.hidden=preview||env.wet<.08||game==='photo'||game==='settings';rain.style.opacity=String(env.wet*.62);
+ 
  return env;
 }
 function v10Village(m,i,p){
