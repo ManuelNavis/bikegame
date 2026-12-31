@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>TRACE — Guadeloupe 1:3 — V1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Vue 3D interactive"></canvas>
+<div class="vignette"></div>
+<header>
+  <div class="brand"><div class="wordmark">TRACE<span>.</span></div><div class="brand-sub">GUADELOUPE · 1:3 V1</div></div>
+  <div class="zone-wrap"><label for="zone">Départ</label><select id="zone"><option value="lamentin">Lamentin · Bourg</option><option value="traversee">La Traversée · Mamelles</option><option value="petit-canal">Petit-Canal · Littoral</option></select></div>
+  <div class="actions"><button id="openMap" title="Choisir un point de départ">Carte</button><button id="camera" title="Changer de caméra (C)">Caméra <b>3e</b></button><button id="reset" title="Replacer la moto (R)" aria-label="Replacer la moto">↻</button><button id="quality" title="Modifier la qualité graphique">HD</button></div>
+</header>
+<div id="location" class="location"><span class="dot"></span><span id="locationName">Lamentin</span><span class="divider"></span><span id="surface">Asphalte</span></div>
+<div class="minimap"><canvas id="map" width="220" height="220" aria-label="Mini-carte du secteur"></canvas><div class="map-label"><span>N ↑</span><span>667 m × 667 m</span></div></div>
+<div id="speedPanel" class="speed-panel">
+  <div class="speed-top"><span id="gear">N</span><span class="metric" id="elevation">0 m</span></div>
+  <div class="speed"><span id="speed">0</span><small>km/h</small></div>
+  <div class="bar"><span id="speedbar"></span></div>
+  <div class="speed-caption"><span id="rideStatus">Prêt</span><span id="fps">— FPS</span><span id="distance">0,00 km</span></div>
+</div>
+<div class="keyboard-hint">↑ / W Accélérer · ↓ / S Freiner / reculer · ← → Diriger · C Caméra · R Réinitialiser</div>
+<div class="touch"><div class="steer"><button data-control="left" aria-label="Tourner à gauche">‹</button><button data-control="right" aria-label="Tourner à droite">›</button></div><div class="pedals"><button data-control="brake" aria-label="Freiner / marche arrière">−</button><button data-control="throttle" aria-label="Accélérer">+</button></div></div>
+<div class="credit">TRACE · 1:3 V1 · IGN RGE ALTI, BD TOPO, BD ORTHO · © contributeurs OSM</div>
+<div id="status" class="status" role="status"><div class="loader"></div><strong>Chargement du secteur</strong><span>Relief, routes et textures IGN</span></div>
+<section id="worldMapPanel" class="world-map-panel" hidden><div class="world-map-header"><div><strong>Guadeloupe</strong><span id="worldCount"></span></div><button id="closeMap">Fermer</button></div><p>Sélectionne un endroit sur la carte pour rejoindre le départ routier disponible le plus proche.</p><canvas id="worldMapCanvas" width="900" height="800" aria-label="Carte de la Guadeloupe"></canvas></section><noscript>Active JavaScript pour lancer le prototype.</noscript>
+<script src="game.js"></script>
+</body></html>
