@@ -1,0 +1,57 @@
+TRACE Guadeloupe3D Monde — Bâtiments visuels V1
+================================================
+
+Cette mise à jour s’installe sur la version Monde corrigée (ponts + routes).
+Elle conserve les maillages, les collisions, le relief, les photos et tous
+les secteurs déjà générés. Les toits exploitent la couleur apparente IGN
+BD ORTHO issue du catalogue local (ou une couleur OSM disponible).
+Les façades restent procédurales, avec variations selon les usages connus.
+Le nom d'un lieu proche peut s'afficher dans le jeu. Les hauteurs ne sont
+pas recalculées : elles restent celles du maillage existant.
+
+INSTALLATION MAC
+Décompresser l'archive dans ~/Downloads. Arrêter le serveur local (Ctrl+C).
+Dans le Terminal :
+
+cd ~/Downloads/TRACE_Guadeloupe3D_Monde
+caffeinate -i .venv/bin/python -u ~/Downloads/TRACE_Batiments_Visuels/integrer_batiments.py 2>&1 | tee batiments_visuels.log
+
+Par défaut, le script sélectionne jusqu'à 9 secteurs autour du Lamentin,
+en fonction du manifeste existant. Il vérifie la version exacte du moteur.
+La base SQLite est ouverte en lecture seule et n'est pas copiée dans le jeu.
+Le script utilise Shapely dans l'environnement Python du projet.
+L'installation ne s'active qu'après le traitement demandé. Les résultats
+progressifs sont conservés pour une reprise de la même commande.
+
+Lancer le jeu :
+cd ~/Downloads/TRACE_Guadeloupe3D_Monde/site
+python3 -m http.server 8000 --bind 127.0.0.1
+Ouvrir http://127.0.0.1:8000 puis actualiser la page.
+
+Après validation visuelle au Lamentin, arrêter le serveur et étendre :
+cd ~/Downloads/TRACE_Guadeloupe3D_Monde
+caffeinate -i .venv/bin/python -u ~/Downloads/TRACE_Batiments_Visuels/integrer_batiments.py --tout 2>&1 | tee batiments_visuels.log
+
+Suivi depuis un autre Terminal :
+tail -f ~/Downloads/TRACE_Guadeloupe3D_Monde/batiments_visuels.log
+
+Rapport :
+cat ~/Downloads/TRACE_Guadeloupe3D_Monde/site/world/building_style/rapport.json
+
+Retour arrière (conserve les données de styles pour une réactivation) :
+cd ~/Downloads/TRACE_Guadeloupe3D_Monde
+.venv/bin/python ~/Downloads/TRACE_Batiments_Visuels/integrer_batiments.py --restaurer
+
+Si le moteur ne correspond pas exactement à la version attendue, ne pas
+copier game.js manuellement : transmettre le fichier actuel pour adaptation.
+
+TESTS ET LIMITES
+Tests sur 4 secteurs pilotes, 3 321 bâtiments rapprochés, environ 278 Kio
+de styles. Géométrie d'origine intacte. Données de couleurs/noms de test
+simulées, géométries réelles. Tests binaires et shaders OK; test visuel
+Safari et performance mobile réelle à confirmer. Les vrais styles seront
+générés sur le Mac depuis son catalogue. Les couleurs ne constituent pas
+une identification de matériau; les façades ne sont pas des reproductions
+photographiques. Ne pas publier la base SQLite ni les tuiles brutes sur
+GitHub. Sources : IGN BD TOPO, IGN BD ORTHO et contributeurs OpenStreetMap
+(ODbL), selon les données effectivement présentes dans le catalogue.
