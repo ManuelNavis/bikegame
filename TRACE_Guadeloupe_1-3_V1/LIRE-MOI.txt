@@ -1,0 +1,109 @@
+TRACE GUADELOUPE 1:3 — V1
+========================
+
+Carte expérimentale indépendante, à partir de TRACE Guadeloupe3D Monde
+déjà généré et enrichi (IGN + OSM). La version 1:1 est en lecture seule.
+Le dossier de sortie est indépendant. Aucun fichier 1:1 écrasé.
+
+PRÉREQUIS
+- ~/Downloads/TRACE_Guadeloupe3D_Monde, secteur Monde complet et correctifs
+  ponts, routes et bâtiments installés.
+- ~/Guadeloupe3D/routes/routes_ign.gpkg
+- ~/Guadeloupe3D/export/TRACE_identification_batiments/catalogue.sqlite
+- ogr2ogr (GDAL) dans le PATH, Python 3.12 avec numpy, Pillow, Shapely, ezdxf.
+  Si nécessaire, depuis TRACE_Guadeloupe3D_Monde :
+  .venv/bin/python -m pip install -r ~/Downloads/TRACE_Guadeloupe_1-3_V1/requirements.txt
+
+INSTALLATION
+Décompresser l'archive dans ~/Downloads. Le dossier doit s'appeler
+TRACE_Guadeloupe_1-3_V1. Ne pas remplacer le site existant.
+Le test pilote est conseillé AVANT la génération entière :
+
+cd ~/Downloads/TRACE_Guadeloupe3D_Monde
+caffeinate -i .venv/bin/python -u ~/Downloads/TRACE_Guadeloupe_1-3_V1/generer_13.py --pilote 2>&1 | tee ~/Downloads/trace_13_pilote.log
+
+Le pilote couvre jusqu'à 9 secteurs d'origine autour du Lamentin,
+soit jusqu'à 1 km² en coordonnées de jeu. Le pilote et le monde complet
+utilisent deux dossiers de sortie distincts.
+
+Lancer le pilote (port 8001, donc le 1:1 peut rester sur 8000) :
+cd ~/Downloads/TRACE_Guadeloupe_1-3_Pilote/site
+python3 -m http.server 8001 --bind 127.0.0.1
+Ouvrir http://127.0.0.1:8001
+Tester les virages, les routes, les bâtiments et les FPS.
+Les noms de destination du menu sont rabattus au départ disponible le
+plus proche dans un pilote, sans sortir du secteur généré.
+
+GÉNÉRATION COMPLÈTE
+Après validation visuelle du pilote, arrêter le serveur 8001 (Ctrl+C).
+cd ~/Downloads/TRACE_Guadeloupe3D_Monde
+caffeinate -i .venv/bin/python -u ~/Downloads/TRACE_Guadeloupe_1-3_V1/generer_13.py 2>&1 | tee ~/Downloads/trace_13_generation.log
+
+Suivi depuis un autre Terminal :
+tail -f ~/Downloads/trace_13_generation.log
+
+Lancer le monde complet :
+cd ~/Downloads/TRACE_Guadeloupe_1-3/site
+python3 -m http.server 8001 --bind 127.0.0.1
+Ouvrir http://127.0.0.1:8001
+
+Rapport et poids :
+cat ~/Downloads/TRACE_Guadeloupe_1-3/rapport_13.json
+du -sh ~/Downloads/TRACE_Guadeloupe_1-3/site/world
+
+REPRISE : Ctrl+C arrête le calcul ; relancer exactement la même commande.
+Les secteurs validés (tile.json) sont réutilisés. Ne pas modifier le
+monde 1:1 ni le catalogue pendant le calcul. Un verrou protège le calcul
+simultané. Si le Mac s'est arrêté brutalement et que generation.lock
+reste présent, vérifier d'abord qu'aucun generer_13.py ne tourne.
+En cas de doute, transmettre l'erreur au lieu d'effacer le verrou.
+En cas de changement de paramètres, utiliser --output vers un nouveau
+dossier vide. --secteurs 20_30 20_31 permet un test ciblé.
+--max-batiments (30 à 1000, défaut 260 par secteur) et
+--texture 256|512|768 (défaut 512) nécessitent une sortie indépendante.
+
+CHOIX V1
+- Emprise 30 km × 26,67 km (rectangle de la carte, pas superficie terrestre).
+  Chaque ancienne tuile de 1 km correspond à 333,33 m, mêmes identifiants.
+- X/Z et altitude terrain divisés par 3, pentes générales conservées avant
+  rééchantillonnage; MNT 3,33 m en jeu (10 m dans la source).
+- Axes routiers IGN reconstruits avec la classification du correctif routes :
+  asphalte 4,2–11 m; chemins 1,7–4,5 m. Tunnels/escaliers/bacs exclus.
+  La largeur reste jouable; virages très serrés et raccords à contrôler.
+- Ponts IGN/OSM du correctif conservés comme axes/profils compressés.
+  Tablier élargi, rails, surface de conduite recalculée; dessous simplifiés.
+  Pas de garantie de gabarit sous tous les viaducs ni de présence de tous
+  les ouvrages du territoire. Certains raccords restent à vérifier.
+- Bâtiments du catalogue : priorité aux lieux nommés, puis publics et
+  activités; simplification, toit plat teinté, hauteur à 80 % (2,4–48 m),
+  footprint entre 33 et 60 % de la vraie taille centré sur position 1:3.
+  Écart des empreintes qui se chevauchent, touchent les routes ou les limites
+  de tuile; ce n'est pas une reproduction de chaque bâtiment.
+- Végétation échantillonnée (une instance par cellule de 7 m), hauteurs
+  adaptées, filtrée sur bâtiments et routes. Aucune nouvelle source requise.
+- Occupation recalculée sur 334×334 (environ 1 m), collision avec bâtiments,
+  relief et tabliers. Motos/pilote/caméra restent à taille normale.
+- Q16 compact : 14 octets par sommet au lieu de 36 (positions X/Z
+  à 1/64 m, Y à 1/32 m, couleurs 8 bits, UV 1/16 m). Les données
+  sont décompressées côté jeu avant transfert au GPU.
+  Textures 512px, streaming 3×3, ECO sans ombres, indicateur FPS.
+  Le poids et les performances finales sur téléphone ne sont pas garantis.
+- Les orthophotos restent issues des données 1:1 : les traces de routes
+  et bâtiments photographiés peuvent différer des nouveaux maillages.
+- Le moteur Monde existant contient une moto de démonstration ; le garage,
+  les vélos et les IA de TRACE Worlds ne sont pas fusionnés dans cette V1.
+
+TESTS
+Tests techniques sur quatre secteurs réels du Lamentin avec les routes,
+  relief et empreintes des fichiers pilotes. Couleurs/noms et pont de test
+  issus d'un jeu de données contrôlé (pas une validation des ouvrages réels).
+  750 bâtiments retenus, environ 7,9 Mo générés (4 secteurs, textures 512),
+  tests de reprise et empreintes SHA-256 du monde source inchangées.
+  Runtime JavaScript testé avec WebGL simulé; compilation GLSL réelle EGL.
+  Franchissement d'une limite de secteur, collision bâtiment et tablier
+  synthétique contrôlés. Aucun test visuel Safari/iPhone, aucune génération
+  totale réelle ici : à faire sur le Mac avec ses données.
+- Les fichiers du correctif peuvent être stockés dans GitHub; les données
+  brutes IGN, OSM, tuiles et catalogue SQLite ne sont pas publiées.
+  Sources de rendu : IGN BD TOPO, BD ORTHO, RGE ALTI et contributeurs
+  OpenStreetMap (ODbL), selon les sources réellement présentes.
